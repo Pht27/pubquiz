@@ -8,7 +8,7 @@ import { SoundPlayer } from '../components/SoundPlayer'
 import { Loading, Offline } from '../components/Status'
 import { YouTubePlayer } from '../components/YouTubePlayer'
 import { formatSlot } from '../lib/answers'
-import { formatPoints, roundLabel } from '../lib/format'
+import { formatPoints, pickOptions, roundLabel } from '../lib/format'
 import type { Answer, Media, MediaCommand, Question } from '../lib/types'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type ReceivedView } from '../lib/useQuiz'
@@ -126,7 +126,7 @@ function Lobby({ view }: { view: ReceivedView }) {
 }
 
 function Picking({ view }: { view: ReceivedView }) {
-  const options = view.categories.slice(view.plannedCount)
+  const options = pickOptions(view)
   const picker = view.teams.find((t) => t.id === view.pickerId)
   const isTie = picker && view.teams.filter((t) => t.total === picker.total).length > 1
   return (
@@ -140,11 +140,11 @@ function Picking({ view }: { view: ReceivedView }) {
           {picker ? `${picker.name} wählt die nächste Kategorie` : 'Welche Kategorie kommt als Nächstes?'}
         </h1>
       </div>
-      <ul className="grid grid-cols-3 gap-5">
+      <ul className="grid grid-cols-2 gap-8">
         {options.map((category) => (
-          <li key={category.id} className="border-rail bg-bar rounded-xl border-2 px-6 py-4">
-            <p className="text-3xl font-bold">{category.title}</p>
-            {category.subtitle && <p className="text-muted text-2xl">{category.subtitle}</p>}
+          <li key={category.id} className="border-rail bg-bar space-y-3 rounded-2xl border-2 px-10 py-14">
+            <p className="text-5xl font-bold">{category.title}</p>
+            {category.subtitle && <p className="text-muted text-3xl">{category.subtitle}</p>}
           </li>
         ))}
       </ul>

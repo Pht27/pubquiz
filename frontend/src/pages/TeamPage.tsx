@@ -5,7 +5,7 @@ import { Cloze } from '../components/Cloze'
 import { Countdown } from '../components/Countdown'
 import { rankTeams } from '../components/Standings'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
-import { formatPoints, pointsLabel } from '../lib/format'
+import { formatPoints, pickOptions, pointsLabel } from '../lib/format'
 import { formatSlot } from '../lib/answers'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type ReceivedView } from '../lib/useQuiz'
@@ -145,7 +145,7 @@ function Pick({ view, teamId, connected, callOrThrow }: Parameters<typeof TeamCo
       <h1 className="font-display text-brass text-4xl">Ihr dürft wählen!</h1>
       <p className="text-lg">Welche Kategorie kommt als Nächstes?</p>
       {state === 'failed' && <p className="text-wrong font-semibold">Das hat nicht geklappt. Versucht es noch einmal.</p>}
-      {view.categories.slice(view.plannedCount).map((category) => (
+      {pickOptions(view).map((category) => (
         <button
           key={category.id}
           className="btn w-full py-3 text-left"

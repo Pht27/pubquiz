@@ -11,13 +11,16 @@
       "media": [
         {
           "type": "image",
-          "file": "1.jpg"
+          "file": "edelweiss.jpg"
         }
       ],
       "fields": [
         {
           "label": "Pflanze",
-          "solution": "Zucchini"
+          "solution": "Edelweiß",
+          "accepted": [
+            "Alpen-Edelweiß"
+          ]
         }
       ]
     },
@@ -25,13 +28,17 @@
       "media": [
         {
           "type": "image",
-          "file": "2.jpg"
+          "file": "zitrone.jpg"
         }
       ],
       "fields": [
         {
           "label": "Pflanze",
-          "solution": "Paprika"
+          "solution": "Zitronenbaum",
+          "accepted": [
+            "Zitrone",
+            "Zitronen"
+          ]
         }
       ]
     },
@@ -39,7 +46,7 @@
       "media": [
         {
           "type": "image",
-          "file": "3.jpg"
+          "file": "kartoffel.jpg"
         }
       ],
       "fields": [
@@ -56,15 +63,15 @@
       "media": [
         {
           "type": "image",
-          "file": "4.jpg"
+          "file": "zucchini.jpg"
         }
       ],
       "fields": [
         {
           "label": "Pflanze",
-          "solution": "Zitrone",
+          "solution": "Zucchini",
           "accepted": [
-            "Zitronenbaum"
+            "Zucchinipflanze"
           ]
         }
       ]
@@ -73,29 +80,15 @@
       "media": [
         {
           "type": "image",
-          "file": "5.jpg"
+          "file": "erdnuss.jpg"
         }
       ],
       "fields": [
         {
           "label": "Pflanze",
-          "solution": "Erdnuss"
-        }
-      ]
-    },
-    {
-      "media": [
-        {
-          "type": "image",
-          "file": "6.jpg"
-        }
-      ],
-      "fields": [
-        {
-          "label": "Pflanze",
-          "solution": "Granatapfel",
+          "solution": "Erdnuss",
           "accepted": [
-            "Granatapfelbaum"
+            "Erdnusspflanze"
           ]
         }
       ]

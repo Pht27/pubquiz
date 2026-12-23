@@ -193,11 +193,19 @@ function CategoryPicker({ view, call }: { view: ReceivedView; call: Call }) {
       <section className="space-y-3">
         <h2 className={isPicking ? 'text-xl font-bold' : 'font-display text-3xl'}>{teamsPick ? 'Zur Auswahl' : 'Ablauf'}</h2>
         {selected.length === 0 && <p className="text-muted text-lg">Keine Kategorie ausgewählt.</p>}
+        {teamsPick && (
+          <p className="text-muted">
+            {isPicking
+              ? 'Das Team sieht nur die ausgelosten Kategorien. Entfernst du eine davon, wird eine andere ausgelost.'
+              : 'Vor jeder Runde werden zwei davon ausgelost, das letzte Team wählt eine.'}
+          </p>
+        )}
         <ol className="space-y-2">
           {selected.map((id, i) => (
             <li key={id} className="border-rail bg-bar flex items-center gap-2 rounded-lg border-2 p-2 pl-4">
               {!teamsPick && <span className="text-brass w-6 font-bold">{i + 1}</span>}
               <span className="flex-1 text-lg font-semibold">{title(id)}</span>
+              {isPicking && view.pickOptions.includes(id) && <span className="text-brass font-semibold">ausgelost</span>}
               {isPicking && (
                 <button className="btn" onClick={() => call('PickCategory', view.step, id)}>
                   Spielen

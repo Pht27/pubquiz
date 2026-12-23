@@ -99,6 +99,39 @@ public class QuizTests
     }
 
     [Fact]
+    public void Two_random_unplayed_categories_are_offered()
+    {
+        foreach (var id in new[] { "c", "d", "e" }) catalog[id] = catalog["b"] with { Id = id };
+        quiz.SetCategories(["a", "b", "c", "d", "e"]);
+        quiz.SetTeamsPick(true);
+        quiz.Next(quiz.Step);
+        var options = quiz.State.PickOptions;
+        Assert.Equal(2, options.Distinct().Count());
+
+        // Taking back a choice does not draw again.
+        quiz.PickCategory(quiz.Step, options[0]);
+        quiz.Previous(quiz.Step);
+        Assert.Equal(options, quiz.State.PickOptions);
+
+        // A removed option is replaced, the other one stays.
+        quiz.SetCategories(quiz.State.CategoryIds.Where(id => id != options[0]).ToArray());
+        Assert.Equal(2, quiz.State.PickOptions.Count);
+        Assert.Contains(options[1], quiz.State.PickOptions);
+        Assert.DoesNotContain(options[0], quiz.State.PickOptions);
+
+        var played = quiz.State.PickOptions[0];
+        quiz.PickCategory(quiz.Step, played);
+        while (quiz.State.Phase != Phase.Picking) quiz.Next(quiz.Step);
+        Assert.Equal(2, quiz.State.PickOptions.Count);
+        Assert.DoesNotContain(played, quiz.State.PickOptions);
+
+        // With only one category left, that one is offered.
+        var last = quiz.State.PickOptions[1];
+        quiz.SetCategories([played, last]);
+        Assert.Equal([last], quiz.State.PickOptions);
+    }
+
+    [Fact]
     public void Replaying_an_earlier_category_does_not_offer_played_ones_again()
     {
         void Next() => quiz.Next(quiz.Step);

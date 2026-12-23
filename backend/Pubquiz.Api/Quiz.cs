@@ -36,6 +36,8 @@ public class QuizState
     public int PickedCount { get; set; }
     /// <summary>The team that picks now or picked last; null if there are no teams.</summary>
     public string? PickerId { get; set; }
+    /// <summary>The categories drawn for the team to pick from.</summary>
+    public List<string> PickOptions { get; set; } = [];
     public int CategoryIndex { get; set; }
     public int QuestionIndex { get; set; }
     public bool Locked { get; set; }
@@ -74,6 +76,7 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
     private static readonly TimeSpan Grace = TimeSpan.FromSeconds(2);
     /// <summary>Nobody reacts to a new hint faster than this, so such answers were typed before it.</summary>
     private static readonly TimeSpan HintGrace = TimeSpan.FromSeconds(1);
+    private const int PickOptionCount = 2;
 
     private (string CategoryId, int QuestionIndex, DateTimeOffset Until)? recentlyClosed;
     private DateTimeOffset lastHintAt;
@@ -132,6 +135,7 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
             throw new QuizException("Ungültige Auswahl an Kategorien.");
         state.CategoryIds = [.. ids];
         if (state.Phase == Phase.Lobby) state.PickedCount = 0;
+        else DrawPickOptions();
     }
 
     public void SetTeamsPick(bool enabled)
@@ -140,6 +144,7 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         (state.TeamsPick, state.PickedCount) = (enabled, 0);
     }
 
+    /// <summary>The quizmaster may also choose a category that was not drawn.</summary>
     public void PickCategory(string expectedStep, string categoryId)
     {
         if (expectedStep != Step || state.Phase != Phase.Picking) return;
@@ -161,6 +166,16 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
     {
         Go(Phase.Picking, state.PickedCount);
         DrawPicker();
+        state.PickOptions = [];
+        DrawPickOptions();
+    }
+
+    /// <summary>Fills up the options with random unplayed categories; options that are still available stay.</summary>
+    private void DrawPickOptions()
+    {
+        var unplayed = state.CategoryIds.Skip(state.PickedCount).ToArray();
+        Random.Shared.Shuffle(unplayed);
+        state.PickOptions = state.PickOptions.Intersect(unplayed).Union(unplayed).Take(PickOptionCount).ToList();
     }
 
     /// <summary>The team with the fewest points picks; ties are decided by lot.</summary>

@@ -35,6 +35,7 @@ public record QuizView(
     bool TeamsPick,
     int PlannedCount,
     string? PickerId,
+    string[] PickOptions,
     CategoryView? Category,
     QuestionView? Question,
     bool InputOpen,
@@ -76,7 +77,7 @@ public static class ViewBuilder
         return new QuizView(
             state.Code, state.Version, quiz.Step, state.Phase, state.CategoryIndex, state.QuestionIndex,
             state.CategoryIds.Select(id => ToView(catalog[id])).ToArray(),
-            state.TeamsPick, quiz.PlannedCount, state.PickerId,
+            state.TeamsPick, quiz.PlannedCount, state.PickerId, [.. state.PickOptions],
             category is null ? null : ToView(category),
             quiz.Question is null ? null : ToView(category!, quiz.Question, quiz.HintsShown(category!.Id, state.QuestionIndex), showSolution, isMaster),
             quiz.InputOpen,

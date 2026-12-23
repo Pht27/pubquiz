@@ -121,6 +121,8 @@ export interface QuizView {
   teamsPick: boolean
   plannedCount: number
   pickerId: string | null
+  /** Ids of the categories drawn for the team to pick from. */
+  pickOptions: string[]
   category: Category | null
   question: Question | null
   inputOpen: boolean
