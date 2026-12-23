@@ -1,0 +1,280 @@
+namespace Pubquiz.Api;
+
+public enum Phase { Lobby, Rules, Question, Grading, Reveal, Standings, Final }
+
+public class Team
+{
+    public required string Id { get; init; }
+    public required string Name { get; set; }
+    /// <summary>Manual correction by the quizmaster, on top of the graded answers.</summary>
+    public double Adjustment { get; set; }
+}
+
+/// <summary>One team's answer to one question; one entry per field.</summary>
+public class Answer
+{
+    public required string[] Values { get; set; }
+    /// <summary>Points set by the quizmaster; null means the automatic suggestion counts.</summary>
+    public required double?[] Points { get; init; }
+}
+
+/// <summary>The persisted state of the running quiz.</summary>
+public class QuizState
+{
+    public string Id { get; init; } = Guid.NewGuid().ToString("N");
+    /// <summary>Increases with every change, so clients can drop outdated views.</summary>
+    public long Version { get; set; }
+    public Phase Phase { get; set; }
+    public List<string> CategoryIds { get; set; } = [];
+    public int CategoryIndex { get; set; }
+    public int QuestionIndex { get; set; }
+    public bool Locked { get; set; }
+    public DateTimeOffset? TimerEndsAt { get; set; }
+    public double TimerTotalSeconds { get; set; }
+    public List<Team> Teams { get; init; } = [];
+    /// <summary>Keyed by <see cref="AnswerKey"/>.</summary>
+    public Dictionary<string, Answer> Answers { get; init; } = [];
+    /// <summary>Last play/pause command for the screen.</summary>
+    public MediaCommand? MediaCommand { get; set; }
+
+    public static string AnswerKey(string categoryId, int questionIndex, string teamId) => $"{categoryId}/{questionIndex}/{teamId}";
+}
+
+public enum MediaAction { Play, Pause, Restart }
+
+public record MediaCommand(MediaAction Action, long Nonce);
+
+/// <summary>A rule violation whose message is shown to the user.</summary>
+public class QuizException(string message) : Exception(message);
+
+/// <summary>All rules of the game. Not thread-safe; <see cref="QuizService"/> serializes access.</summary>
+public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog, TimeProvider time)
+{
+    /// <summary>Accepts answers that were typed in time but arrive just after closing.</summary>
+    private static readonly TimeSpan Grace = TimeSpan.FromSeconds(2);
+
+    private (string CategoryId, int QuestionIndex, DateTimeOffset Until)? recentlyClosed;
+
+    public QuizState State => state;
+    public Category? Category => state.Phase is Phase.Lobby or Phase.Final ? null : catalog[state.CategoryIds[state.CategoryIndex]];
+    public Question? Question => state.Phase is Phase.Question or Phase.Reveal ? Category!.Questions[state.QuestionIndex] : null;
+    public bool InputOpen => state.Phase == Phase.Question && !state.Locked;
+    /// <summary>Identifies the current position, so that a double click does not skip a step.</summary>
+    public string Step => $"{state.Phase}:{state.CategoryIndex}:{state.QuestionIndex}";
+
+    // ---- Teams ----
+
+    public Team Join(string name)
+    {
+        var team = new Team { Id = Guid.NewGuid().ToString("N"), Name = CheckName(name, null) };
+        state.Teams.Add(team);
+        return team;
+    }
+
+    public void Rename(string teamId, string name) => FindTeam(teamId).Name = CheckName(name, teamId);
+
+    public void RemoveTeam(string teamId)
+    {
+        state.Teams.Remove(FindTeam(teamId));
+        foreach (var key in state.Answers.Keys.Where(k => k.EndsWith("/" + teamId)).ToList()) state.Answers.Remove(key);
+    }
+
+    public void Adjust(string teamId, double delta)
+    {
+        if (!double.IsFinite(delta)) throw new QuizException("Ungültige Punktzahl.");
+        FindTeam(teamId).Adjustment += delta;
+    }
+
+    private string CheckName(string name, string? ownId)
+    {
+        name = name.Trim();
+        if (name.Length is 0 or > 30) throw new QuizException("Der Teamname muss 1 bis 30 Zeichen haben.");
+        if (state.Teams.Any(t => t.Id != ownId && string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase)))
+            throw new QuizException("Diesen Teamnamen gibt es schon.");
+        return name;
+    }
+
+    public Team FindTeam(string teamId) =>
+        state.Teams.Find(t => t.Id == teamId) ?? throw new QuizException("Dieses Team gibt es nicht mehr.");
+
+    // ---- Flow ----
+
+    public void SetCategories(string[] ids)
+    {
+        if (state.Phase != Phase.Lobby) throw new QuizException("Das Quiz läuft schon.");
+        if (ids.Distinct().Count() != ids.Length || ids.Any(id => !catalog.ContainsKey(id)))
+            throw new QuizException("Ungültige Auswahl an Kategorien.");
+        state.CategoryIds = [.. ids];
+    }
+
+    public void Next(string expectedStep)
+    {
+        if (expectedStep != Step) return;
+        var lastQuestion = Category?.Questions.Length - 1;
+        switch (state.Phase)
+        {
+            case Phase.Lobby:
+                if (state.CategoryIds.Count == 0) throw new QuizException("Wähle zuerst mindestens eine Kategorie.");
+                Go(Phase.Rules, 0);
+                break;
+            case Phase.Rules: Go(Phase.Question, state.CategoryIndex); break;
+            case Phase.Question when state.QuestionIndex < lastQuestion: Go(Phase.Question, state.CategoryIndex, state.QuestionIndex + 1); break;
+            case Phase.Question: Go(Phase.Grading, state.CategoryIndex); break;
+            case Phase.Grading: Go(Phase.Reveal, state.CategoryIndex); break;
+            case Phase.Reveal when state.QuestionIndex < lastQuestion: Go(Phase.Reveal, state.CategoryIndex, state.QuestionIndex + 1); break;
+            case Phase.Reveal: Go(Phase.Standings, state.CategoryIndex); break;
+            case Phase.Standings when state.CategoryIndex < state.CategoryIds.Count - 1: Go(Phase.Rules, state.CategoryIndex + 1); break;
+            case Phase.Standings: Go(Phase.Final, state.CategoryIndex); break;
+        }
+    }
+
+    public void Previous(string expectedStep)
+    {
+        if (expectedStep != Step) return;
+        var lastQuestion = Category?.Questions.Length - 1 ?? 0;
+        switch (state.Phase)
+        {
+            case Phase.Rules when state.CategoryIndex == 0: Go(Phase.Lobby, 0); break;
+            case Phase.Rules: Go(Phase.Standings, state.CategoryIndex - 1); break;
+            case Phase.Question when state.QuestionIndex > 0: Go(Phase.Question, state.CategoryIndex, state.QuestionIndex - 1); break;
+            case Phase.Question: Go(Phase.Rules, state.CategoryIndex); break;
+            case Phase.Grading: Go(Phase.Question, state.CategoryIndex, lastQuestion); break;
+            case Phase.Reveal when state.QuestionIndex > 0: Go(Phase.Reveal, state.CategoryIndex, state.QuestionIndex - 1); break;
+            case Phase.Reveal: Go(Phase.Grading, state.CategoryIndex); break;
+            case Phase.Standings: Go(Phase.Reveal, state.CategoryIndex, lastQuestion); break;
+            case Phase.Final: Go(Phase.Standings, state.CategoryIndex); break;
+        }
+    }
+
+    public void JumpToCategory(int index)
+    {
+        if (index < 0 || index >= state.CategoryIds.Count) throw new QuizException("Diese Kategorie gibt es nicht.");
+        Go(Phase.Rules, index);
+    }
+
+    private void Go(Phase phase, int categoryIndex, int questionIndex = 0)
+    {
+        CloseInput();
+        (state.Phase, state.CategoryIndex, state.QuestionIndex) = (phase, categoryIndex, questionIndex);
+        state.Locked = false;
+        state.MediaCommand = null;
+    }
+
+    // ---- Timer ----
+
+    public void StartTimer()
+    {
+        RequireQuestion();
+        SetTimer(TimeSpan.FromSeconds(Question!.Seconds ?? Category!.Seconds));
+    }
+
+    public void ExtendTimer(int seconds)
+    {
+        RequireQuestion();
+        if (seconds is < 1 or > 600) throw new QuizException("Ungültige Zeit.");
+        var remaining = state.TimerEndsAt - time.GetUtcNow() ?? TimeSpan.Zero;
+        SetTimer((remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero) + TimeSpan.FromSeconds(seconds));
+    }
+
+    public void LockInput()
+    {
+        RequireQuestion();
+        CloseInput();
+        state.Locked = true;
+    }
+
+    /// <summary>Locks the input if the timer has run out. Returns whether anything changed.</summary>
+    public bool ExpireTimer()
+    {
+        if (!InputOpen || state.TimerEndsAt is null || state.TimerEndsAt > time.GetUtcNow()) return false;
+        LockInput();
+        return true;
+    }
+
+    private void SetTimer(TimeSpan duration)
+    {
+        state.TimerEndsAt = time.GetUtcNow() + duration;
+        state.TimerTotalSeconds = duration.TotalSeconds;
+        state.Locked = false;
+    }
+
+    private void CloseInput()
+    {
+        if (InputOpen) recentlyClosed = (Category!.Id, state.QuestionIndex, time.GetUtcNow() + Grace);
+        state.TimerEndsAt = null;
+    }
+
+    private void RequireQuestion()
+    {
+        if (state.Phase != Phase.Question) throw new QuizException("Gerade läuft keine Frage.");
+    }
+
+    public void ControlMedia(MediaAction action) => state.MediaCommand = new MediaCommand(action, state.Version + 1);
+
+    // ---- Answers ----
+
+    public void Submit(string teamId, string categoryId, int questionIndex, string[] values)
+    {
+        FindTeam(teamId);
+        var isCurrent = InputOpen && Category!.Id == categoryId && state.QuestionIndex == questionIndex;
+        var isLate = recentlyClosed is { } closed && closed.CategoryId == categoryId
+            && closed.QuestionIndex == questionIndex && time.GetUtcNow() <= closed.Until;
+        if (!isCurrent && !isLate) throw new QuizException("Die Eingabe ist geschlossen.");
+
+        var question = catalog[categoryId].Questions[questionIndex];
+        if (values.Length != question.Fields.Length || values.Any(v => v is null || v.Length > 300))
+            throw new QuizException("Ungültige Antwort.");
+
+        var key = QuizState.AnswerKey(categoryId, questionIndex, teamId);
+        if (state.Answers.TryGetValue(key, out var answer))
+        {
+            // A changed answer invalidates an earlier manual grade.
+            for (var i = 0; i < values.Length; i++)
+                if (answer.Values[i] != values[i]) answer.Points[i] = null;
+            answer.Values = values;
+        }
+        else
+        {
+            state.Answers[key] = new Answer { Values = values, Points = new double?[values.Length] };
+        }
+    }
+
+    public void Grade(string teamId, string categoryId, int questionIndex, int fieldIndex, double points)
+    {
+        FindTeam(teamId);
+        if (!catalog.TryGetValue(categoryId, out var category)
+            || questionIndex < 0 || questionIndex >= category.Questions.Length
+            || fieldIndex < 0 || fieldIndex >= category.Questions[questionIndex].Fields.Length
+            || !double.IsFinite(points))
+            throw new QuizException("Ungültige Bewertung.");
+
+        var fieldCount = category.Questions[questionIndex].Fields.Length;
+        var key = QuizState.AnswerKey(categoryId, questionIndex, teamId);
+        if (!state.Answers.TryGetValue(key, out var answer))
+            state.Answers[key] = answer = new Answer
+            {
+                Values = Enumerable.Repeat("", fieldCount).ToArray(),
+                Points = new double?[fieldCount],
+            };
+        answer.Points[fieldIndex] = points;
+    }
+
+    public Answer? FindAnswer(string categoryId, int questionIndex, string teamId) =>
+        state.Answers.GetValueOrDefault(QuizState.AnswerKey(categoryId, questionIndex, teamId));
+
+    /// <summary>Points per field: the quizmaster's grade, otherwise the automatic suggestion.</summary>
+    public double[] PointsFor(string categoryId, int questionIndex, string teamId)
+    {
+        var fields = catalog[categoryId].Questions[questionIndex].Fields;
+        var answer = FindAnswer(categoryId, questionIndex, teamId);
+        return fields
+            .Select((field, i) => answer is null ? 0
+                : answer.Points[i] ?? (AnswerMatcher.Matches(field, answer.Values[i]) ? field.Points : 0))
+            .ToArray();
+    }
+
+    public double CategoryPoints(string categoryId, string teamId) =>
+        Enumerable.Range(0, catalog[categoryId].Questions.Length).Sum(q => PointsFor(categoryId, q, teamId).Sum());
+
+    public double Total(Team team) => team.Adjustment + state.CategoryIds.Sum(id => CategoryPoints(id, team.Id));
+}

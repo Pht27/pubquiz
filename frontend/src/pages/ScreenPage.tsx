@@ -1,0 +1,245 @@
+import { QRCodeSVG } from 'qrcode.react'
+import { useEffect, useRef, useState } from 'react'
+import { Cloze } from '../components/Cloze'
+import { Countdown } from '../components/Countdown'
+import { Standings, rankTeams } from '../components/Standings'
+import { Loading, Offline } from '../components/Status'
+import { formatPoints } from '../lib/format'
+import type { Media, MediaCommand } from '../lib/types'
+import { useQuiz, type ReceivedView } from '../lib/useQuiz'
+import { useWakeLock } from '../lib/useWakeLock'
+
+export function ScreenPage() {
+  const { view, connected } = useQuiz('screen')
+  const [started, setStarted] = useState(false)
+  useWakeLock()
+  if (!view) return <Loading />
+
+  if (!started) {
+    const start = () => {
+      setStarted(true)
+      // Not available everywhere (e.g. iPhone); the screen works in a normal window too.
+      document.documentElement.requestFullscreen?.().catch(() => {})
+    }
+    return (
+      <main className="grid min-h-dvh place-content-center gap-4 p-6 text-center">
+        <button className="btn-primary text-3xl" onClick={start} autoFocus>
+          Leinwand starten
+        </button>
+        <p className="text-muted">Der Klick schaltet Vollbild ein und erlaubt dem Browser, Ton abzuspielen.</p>
+      </main>
+    )
+  }
+
+  return (
+    <main className="flex h-dvh flex-col gap-8 overflow-hidden px-16 py-10">
+      <Offline connected={connected} />
+      <ScreenContent view={view} />
+    </main>
+  )
+}
+
+function ScreenContent({ view }: { view: ReceivedView }) {
+  switch (view.phase) {
+    case 'lobby':
+      return <Lobby view={view} />
+    case 'rules':
+      return (
+        <section className="flex flex-1 flex-col justify-center gap-8">
+          <p className="text-muted text-3xl font-semibold">
+            Runde {view.categoryIndex + 1} von {view.categories.length}
+          </p>
+          <h1 className="font-display text-brass text-8xl">{view.category!.title}</h1>
+          {view.category!.subtitle && <p className="text-5xl font-bold">{view.category!.subtitle}</p>}
+          <ul className="mt-4 list-disc space-y-4 pl-10 text-4xl">
+            {view.category!.rules.map((rule) => (
+              <li key={rule}>{rule}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    case 'question':
+      return <QuestionScreen key={view.step} view={view} />
+    case 'grading':
+      return (
+        <section className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
+          <h1 className="font-display text-brass text-8xl">Stifte weg!</h1>
+          <p className="text-4xl">Die Antworten werden ausgewertet.</p>
+        </section>
+      )
+    case 'reveal':
+      return <RevealScreen key={view.step} view={view} />
+    case 'standings':
+      return (
+        <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-8">
+          <h1 className="font-display text-brass text-6xl">Zwischenstand</h1>
+          <Standings teams={view.teams} showCategory />
+        </section>
+      )
+    case 'final': {
+      const winners = rankTeams(view.teams).filter((t) => t.rank === 1)
+      return (
+        <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-8">
+          <p className="text-4xl font-bold">{winners.length > 1 ? 'Unentschieden! Es gewinnen' : 'Es gewinnt'}</p>
+          <h1 className="font-display text-brass text-8xl break-words">{winners.map((t) => t.name).join(' und ')}</h1>
+          <Standings teams={view.teams} />
+        </section>
+      )
+    }
+  }
+}
+
+function Lobby({ view }: { view: ReceivedView }) {
+  const url = `${location.origin}/team`
+  return (
+    <section className="grid flex-1 grid-cols-[1fr_auto] items-center gap-16">
+      <div className="space-y-8">
+        <h1 className="font-display text-brass text-9xl">Pubquiz</h1>
+        {view.teams.length === 0 ? (
+          <p className="text-4xl">Scannt den Code und meldet euer Team an.</p>
+        ) : (
+          <ul className="flex flex-wrap gap-4">
+            {view.teams.map((team) => (
+              <li key={team.id} className="border-brass bg-bar rounded-xl border-2 px-6 py-3 text-4xl font-bold">
+                {team.name}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="space-y-4 text-center">
+        <div className="bg-cream rounded-2xl p-6">
+          <QRCodeSVG value={url} size={360} bgColor="#f5ecd7" fgColor="#0f2a22" title="QR-Code zur Anmeldung" />
+        </div>
+        <p className="text-2xl font-semibold">{url.replace(/^https?:\/\//, '')}</p>
+      </div>
+    </section>
+  )
+}
+
+function Heading({ view, prefix }: { view: ReceivedView; prefix: string }) {
+  return (
+    <header className="flex items-baseline justify-between gap-8">
+      <h1 className="font-display text-brass text-5xl">{view.category!.title}</h1>
+      <p className="text-muted text-3xl font-semibold">
+        {prefix} {view.questionIndex + 1} von {view.category!.questionCount}
+      </p>
+    </header>
+  )
+}
+
+function QuestionScreen({ view }: { view: ReceivedView }) {
+  const question = view.question!
+  const answered = view.teams.filter((t) => t.hasAnswered).length
+  return (
+    <>
+      <Heading view={view} prefix="Frage" />
+      <div className="flex min-h-0 flex-1 flex-col justify-center gap-8">
+        {question.text && <p className="text-4xl font-bold">{question.text}</p>}
+        {question.cloze && (
+          <div className="text-5xl">
+            <Cloze text={question.cloze} fields={question.fields} />
+          </div>
+        )}
+        <MediaList media={question.media} command={view.mediaCommand} />
+      </div>
+      <footer className="space-y-4">
+        <Countdown view={view} large />
+        <p className="text-muted flex justify-between text-2xl font-semibold">
+          <span>{view.inputOpen ? question.fields.map((f) => f.label).join(' · ') : 'Zeit abgelaufen!'}</span>
+          <span>
+            {answered} von {view.teams.length} Teams haben geantwortet
+          </span>
+        </p>
+      </footer>
+    </>
+  )
+}
+
+function RevealScreen({ view }: { view: ReceivedView }) {
+  const question = view.question!
+  const media = question.solutionMedia.length > 0 ? question.solutionMedia : question.media
+  return (
+    <>
+      <Heading view={view} prefix="Auflösung" />
+      <div className="flex min-h-0 flex-1 items-center gap-12">
+        <div className="flex h-full min-w-0 flex-1 flex-col justify-center gap-8">
+          {question.text && <p className="text-3xl font-bold">{question.text}</p>}
+          {question.cloze && (
+            <div className="text-4xl">
+              <Cloze text={question.cloze} fields={question.fields} />
+            </div>
+          )}
+          <MediaList media={media} command={view.mediaCommand} compact />
+          {!question.cloze && (
+            <dl className="space-y-3">
+              {question.fields.map((field, i) => (
+                <div key={i}>
+                  <dt className="text-muted text-2xl">{field.label}</dt>
+                  <dd className="text-5xl font-bold">{field.solution}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+        <ul className="w-2/5 shrink-0 space-y-4">
+          {view.answers.map((answer) => (
+            <li key={answer.teamId} className="border-rail bg-bar rounded-xl border-2 p-5">
+              <p className="text-brass text-2xl font-bold break-words">
+                {view.teams.find((t) => t.id === answer.teamId)?.name}
+              </p>
+              {answer.values.map((value, i) => (
+                <p key={i} className="flex justify-between gap-4 text-2xl">
+                  <span className="min-w-0 break-words">{value.trim() || 'keine Antwort'}</span>
+                  <span className={`font-bold ${answer.points[i] > 0 ? 'text-correct' : 'text-wrong'}`}>
+                    +{formatPoints(answer.points[i])}
+                  </span>
+                </p>
+              ))}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  )
+}
+
+/** Images plus audio and video, which the quizmaster plays remotely. */
+function MediaList({ media, command, compact = false }: { media: Media[]; command: MediaCommand | null; compact?: boolean }) {
+  const container = useRef<HTMLDivElement>(null)
+  const [playing, setPlaying] = useState(false)
+  // A command from before this page was opened must not start any sound.
+  const handled = useRef(command?.nonce)
+
+  useEffect(() => {
+    if (!command || handled.current === command.nonce) return
+    handled.current = command.nonce
+    container.current?.querySelectorAll<HTMLMediaElement>('audio, video').forEach((element) => {
+      if (command.action === 'pause') return element.pause()
+      if (command.action === 'restart') element.currentTime = 0
+      element.play().catch((e) => console.error('Playback failed', e))
+    })
+  }, [command])
+
+  if (media.length === 0) return null
+  const size = `min-w-0 rounded-xl object-contain ${compact ? 'max-h-[50vh]' : 'max-h-full'}`
+  const events = { onPlay: () => setPlaying(true), onPause: () => setPlaying(false), onEnded: () => setPlaying(false) }
+  return (
+    <div ref={container} className={`flex items-center gap-6 ${compact ? '' : 'min-h-0 flex-1 justify-center'}`}>
+      {media.map((item) => {
+        if (item.type === 'image')
+          return <img key={item.url} src={item.url} alt="" className={size} />
+        if (item.type === 'video')
+          return <video key={item.url} src={item.url} preload="auto" className={size} {...events} />
+        return (
+          <div key={item.url} className="text-center">
+            <audio src={item.url} preload="auto" {...events} />
+            <p className={`text-9xl ${playing ? 'motion-safe:animate-pulse' : 'opacity-40'}`} aria-hidden>
+              🔊
+            </p>
+          </div>
+        )
+      })}
+    </div>
+  )
+}

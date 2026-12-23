@@ -1,0 +1,359 @@
+import { useState } from 'react'
+import { Cloze } from '../components/Cloze'
+import { Countdown } from '../components/Countdown'
+import { ErrorMessage, Loading, Offline } from '../components/Status'
+import { formatPoints } from '../lib/format'
+import type { Answer, Category, Question, Team } from '../lib/types'
+import { useQuiz, type Call, type ReceivedView } from '../lib/useQuiz'
+
+export function MasterPage() {
+  const { view, connected, error, clearError, call } = useQuiz('master')
+  if (!view?.master) return <Loading />
+
+  const newQuiz = () => {
+    if (confirm('Neues Quiz starten? Teams, Antworten und Punkte des aktuellen Quiz werden gelöscht.')) void call('NewQuiz')
+  }
+
+  return (
+    <div className="mx-auto max-w-6xl p-5 pb-32">
+      <Offline connected={connected} />
+      <ErrorMessage error={error} onClose={clearError} />
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-display text-brass text-3xl">Quizmaster</h1>
+        <button className="btn" onClick={newQuiz}>
+          Neues Quiz
+        </button>
+      </header>
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
+        <main className="space-y-6">
+          <MasterContent view={view} call={call} />
+        </main>
+        <aside className="space-y-6">
+          <Teams teams={view.teams} showAnswered={view.phase === 'question'} call={call} />
+          {view.phase !== 'lobby' && <Jump view={view} call={call} />}
+        </aside>
+      </div>
+      <nav className="border-rail bg-bottle fixed inset-x-0 bottom-0 z-10 border-t-2 p-4">
+        <div className="mx-auto flex max-w-6xl justify-between gap-4">
+          <button className="btn" disabled={!connected || view.phase === 'lobby'} onClick={() => call('Previous', view.step)}>
+            Zurück
+          </button>
+          <button
+            className="btn-primary"
+            disabled={!connected || view.phase === 'final' || view.categories.length === 0}
+            onClick={() => call('Next', view.step)}
+          >
+            {nextLabel(view)}
+          </button>
+        </div>
+      </nav>
+    </div>
+  )
+}
+
+function nextLabel(view: ReceivedView) {
+  const isLastQuestion = view.questionIndex + 1 === view.category?.questionCount
+  switch (view.phase) {
+    case 'lobby':
+      return view.categories.length === 0 ? 'Erst Kategorien wählen' : 'Quiz starten'
+    case 'rules':
+      return 'Weiter: Frage 1'
+    case 'question':
+      return isLastQuestion ? 'Weiter: Bewertung' : `Weiter: Frage ${view.questionIndex + 2}`
+    case 'grading':
+      return 'Bewertung fertig: Auflösung'
+    case 'reveal':
+      return isLastQuestion ? 'Weiter: Zwischenstand' : `Weiter: Auflösung ${view.questionIndex + 2}`
+    case 'standings':
+      return view.categories[view.categoryIndex + 1]
+        ? `Weiter: ${view.categories[view.categoryIndex + 1].title}`
+        : 'Weiter: Siegerehrung'
+    case 'final':
+      return 'Quiz beendet'
+  }
+}
+
+function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
+  const { category, master } = view
+  const heading = (text: string) => (
+    <div>
+      <p className="text-muted font-semibold">
+        Runde {view.categoryIndex + 1} von {view.categories.length}: {category?.title}
+      </p>
+      <h2 className="font-display text-3xl">{text}</h2>
+    </div>
+  )
+
+  switch (view.phase) {
+    case 'lobby':
+      return <CategoryPicker catalog={master!.catalog} selected={view.categories.map((c) => c.id)} call={call} />
+    case 'rules':
+      return (
+        <>
+          {heading('Regeln')}
+          <ul className="list-disc space-y-1 pl-5 text-lg">
+            {category!.rules.map((rule) => (
+              <li key={rule}>{rule}</li>
+            ))}
+          </ul>
+        </>
+      )
+    case 'question':
+    case 'reveal': {
+      const entry = master!.grading[view.questionIndex]
+      const isQuestion = view.phase === 'question'
+      return (
+        <>
+          {heading(`${isQuestion ? 'Frage' : 'Auflösung'} ${view.questionIndex + 1} von ${category!.questionCount}`)}
+          {isQuestion && <TimerControls view={view} call={call} />}
+          <MediaControls question={entry.question} call={call} />
+          <Grading view={view} {...entry} call={call} />
+        </>
+      )
+    }
+    case 'grading':
+      return (
+        <>
+          {heading('Bewertung')}
+          <p className="text-muted">Die App hat Punkte vorgeschlagen. Ändere, was nicht passt.</p>
+          {master!.grading.map((entry) => (
+            <Grading key={entry.questionIndex} view={view} {...entry} call={call} />
+          ))}
+        </>
+      )
+    case 'standings':
+      return heading('Zwischenstand')
+    case 'final':
+      return heading('Siegerehrung')
+  }
+}
+
+function CategoryPicker({ catalog, selected, call }: { catalog: Category[]; selected: string[]; call: Call }) {
+  const set = (ids: string[]) => call('SetCategories', ids)
+  const swap = (a: number, b: number) => set(selected.with(a, selected[b]).with(b, selected[a]))
+  const available = catalog.filter((c) => !selected.includes(c.id))
+  const title = (id: string) => catalog.find((c) => c.id === id)!.title
+
+  return (
+    <>
+      <section className="space-y-3">
+        <h2 className="font-display text-3xl">Ablauf</h2>
+        {selected.length === 0 && <p className="text-muted text-lg">Noch keine Kategorie ausgewählt.</p>}
+        <ol className="space-y-2">
+          {selected.map((id, i) => (
+            <li key={id} className="border-rail bg-bar flex items-center gap-2 rounded-lg border-2 p-2 pl-4">
+              <span className="text-brass w-6 font-bold">{i + 1}</span>
+              <span className="flex-1 text-lg font-semibold">{title(id)}</span>
+              <button className="btn" aria-label={`${title(id)} nach oben`} disabled={i === 0} onClick={() => swap(i, i - 1)}>
+                ↑
+              </button>
+              <button
+                className="btn"
+                aria-label={`${title(id)} nach unten`}
+                disabled={i === selected.length - 1}
+                onClick={() => swap(i, i + 1)}
+              >
+                ↓
+              </button>
+              <button className="btn" aria-label={`${title(id)} entfernen`} onClick={() => set(selected.filter((s) => s !== id))}>
+                ✕
+              </button>
+            </li>
+          ))}
+        </ol>
+      </section>
+      {available.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold">Kategorie hinzufügen</h2>
+          <div className="flex flex-wrap gap-2">
+            {available.map((c) => (
+              <button key={c.id} className="btn" onClick={() => set([...selected, c.id])}>
+                + {c.title} <span className="text-muted font-normal">({c.questionCount})</span>
+              </button>
+            ))}
+            {available.length > 1 && (
+              <button className="btn" onClick={() => set([...selected, ...available.map((c) => c.id)])}>
+                Alle hinzufügen
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+    </>
+  )
+}
+
+function TimerControls({ view, call }: { view: ReceivedView; call: Call }) {
+  return (
+    <section className="space-y-3">
+      <Countdown view={view} />
+      <div className="flex flex-wrap items-center gap-2">
+        {!view.timer && view.inputOpen && (
+          <button className="btn-primary" onClick={() => call('StartTimer')}>
+            Timer starten
+          </button>
+        )}
+        {(view.timer || !view.inputOpen) && (
+          <button className="btn" onClick={() => call('ExtendTimer', 30)}>
+            +30 Sekunden
+          </button>
+        )}
+        {view.inputOpen ? (
+          <button className="btn" onClick={() => call('LockInput')}>
+            Eingabe schließen
+          </button>
+        ) : (
+          <span className="font-semibold">Eingabe geschlossen</span>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function MediaControls({ question, call }: { question: Question; call: Call }) {
+  if (!question.media.some((m) => m.type !== 'image')) return null
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="font-semibold">Auf der Leinwand:</span>
+      <button className="btn" onClick={() => call('ControlMedia', 'play')}>
+        Abspielen
+      </button>
+      <button className="btn" onClick={() => call('ControlMedia', 'pause')}>
+        Pause
+      </button>
+      <button className="btn" onClick={() => call('ControlMedia', 'restart')}>
+        Von vorn
+      </button>
+    </div>
+  )
+}
+
+interface GradingProps {
+  view: ReceivedView
+  questionIndex: number
+  question: Question
+  answers: Answer[]
+  call: Call
+}
+
+function Grading({ view, questionIndex, question, answers, call }: GradingProps) {
+  const grade = (teamId: string, field: number, points: number) =>
+    call('Grade', teamId, view.category!.id, questionIndex, field, points)
+
+  return (
+    <section className="border-rail space-y-4 rounded-xl border-2 p-4">
+      <div className="flex gap-4">
+        <div className="min-w-0 flex-1 space-y-1">
+          <h3 className="text-muted font-semibold">
+            Frage {questionIndex + 1}
+            {question.text && `: ${question.text}`}
+          </h3>
+          {question.cloze && <Cloze text={question.cloze} fields={question.fields} />}
+          {question.note && <p className="text-brass">{question.note}</p>}
+        </div>
+        {question.media
+          .filter((m) => m.type === 'image')
+          .map((m) => (
+            <img key={m.url} src={m.url} alt="" className="h-24 rounded-lg" />
+          ))}
+      </div>
+      {question.fields.map((field, i) => (
+        <div key={i} className="space-y-2">
+          <p>
+            <span className="text-muted">{field.label}: </span>
+            <strong className="text-lg">{field.solution}</strong>
+          </p>
+          {answers.map((answer) => (
+            <div key={answer.teamId} className="bg-bar flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg p-2 pl-3">
+              <span className="text-muted w-32 truncate">{view.teams.find((t) => t.id === answer.teamId)?.name}</span>
+              <span className="min-w-32 flex-1 font-semibold break-words">
+                {answer.values[i].trim() || <span className="text-muted font-normal">keine Antwort</span>}
+              </span>
+              <div className="flex gap-1" role="group" aria-label="Punkte">
+                {[0, field.points / 2, field.points].map((points) => (
+                  <button
+                    key={points}
+                    aria-pressed={answer.points[i] === points}
+                    className={`btn min-w-12 px-3 ${answer.points[i] === points ? (points > 0 ? 'border-correct bg-correct text-bottle' : 'border-wrong bg-wrong text-bottle') : ''}`}
+                    onClick={() => grade(answer.teamId, i, points)}
+                  >
+                    {formatPoints(points)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
+    </section>
+  )
+}
+
+function Teams({ teams, showAnswered, call }: { teams: Team[]; showAnswered: boolean; call: Call }) {
+  const [editing, setEditing] = useState(false)
+
+  const rename = (team: Team) => {
+    const name = prompt('Neuer Teamname', team.name)
+    if (name) void call('RenameTeam', team.id, name)
+  }
+  const remove = (team: Team) => {
+    if (confirm(`Team „${team.name}“ mit allen Antworten entfernen?`)) void call('RemoveTeam', team.id)
+  }
+
+  return (
+    <section className="border-rail space-y-3 rounded-xl border-2 p-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold">Teams</h2>
+        {teams.length > 0 && (
+          <button className="text-brass font-semibold" onClick={() => setEditing(!editing)}>
+            {editing ? 'Fertig' : 'Bearbeiten'}
+          </button>
+        )}
+      </div>
+      {teams.length === 0 && <p className="text-muted">Noch hat sich kein Team angemeldet.</p>}
+      {teams.map((team) => (
+        <div key={team.id} className="space-y-2">
+          <div className="flex items-baseline gap-2">
+            <span className="min-w-0 flex-1 font-semibold break-words">{team.name}</span>
+            {!team.connected && <span className="text-wrong text-sm">offline</span>}
+            {showAnswered && team.hasAnswered && <span className="text-correct text-sm">hat geantwortet</span>}
+            <span className="font-display text-xl">{formatPoints(team.total)}</span>
+          </div>
+          {editing && (
+            <div className="flex flex-wrap gap-1 text-sm">
+              <button className="btn" onClick={() => call('Adjust', team.id, -0.5)}>
+                −0,5
+              </button>
+              <button className="btn" onClick={() => call('Adjust', team.id, 0.5)}>
+                +0,5
+              </button>
+              <button className="btn" onClick={() => rename(team)}>
+                Umbenennen
+              </button>
+              <button className="btn" onClick={() => remove(team)}>
+                Entfernen
+              </button>
+            </div>
+          )}
+        </div>
+      ))}
+    </section>
+  )
+}
+
+function Jump({ view, call }: { view: ReceivedView; call: Call }) {
+  return (
+    <section className="border-rail space-y-2 rounded-xl border-2 p-4">
+      <h2 className="text-xl font-bold">Zu Kategorie springen</h2>
+      {view.categories.map((c, i) => (
+        <button
+          key={c.id}
+          className={`btn w-full text-left ${i === view.categoryIndex ? 'border-brass' : ''}`}
+          onClick={() => confirm(`Zu „${c.title}“ springen?`) && call('JumpToCategory', i)}
+        >
+          {i + 1}. {c.title}
+        </button>
+      ))}
+    </section>
+  )
+}

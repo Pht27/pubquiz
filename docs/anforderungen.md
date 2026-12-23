@@ -1,0 +1,89 @@
+# Pubquiz: Anforderungen
+
+Stand: 23.12.2026, Entwurf.
+**[fest]** = entschieden, **[Vorschlag]** = noch zu bestätigen.
+
+## Ziel
+
+Web-App für einen Quizabend unter `pubquiz.phtanywhere.org`. Sie ersetzt PowerPoint, Zettel und Punktetabelle.
+
+Rahmen: 2 bis 3 Teams, wenig Vorlaufzeit. Ein durchgängig spielbarer Ablauf geht vor Vollständigkeit.
+
+## Ansichten
+
+| Ansicht | Gerät | Aufgabe |
+|---|---|---|
+| Quizmaster [fest] | Laptop oder Handy | Quiz anlegen, Kategorien wählen und sortieren, Timer, „Weiter“, bewerten; sieht Lösungen und Antworten |
+| Kapitän [fest] | Handy | Teamnamen angeben, Antworten eingeben |
+| Leinwand [fest] | Beamer | Regeln, Frage, Medien, Timer, Auflösung, Punktestand; keine Bedienung |
+
+## Grundsätze
+
+- [fest] Kein Login. Ein Button „Kapitän werden“ genügt, die Rollenverteilung klären die Leute unter sich.
+- [fest] Einfachheit vor Cheat-Schutz.
+- [fest] Fragen werden im Repo gepflegt, es gibt keinen Editor in der App.
+- [fest] Quizmaster wird man ebenso per Button, ohne Passwort.
+- [Vorschlag] Ein Gerät findet nach dem Neuladen von selbst in seine Rolle zurück. Ein neues Gerät kann ein bestehendes Team übernehmen.
+- [Vorschlag] Der Spielstand übersteht einen Neustart des Servers.
+- [Vorschlag] Es läuft immer nur ein Quiz gleichzeitig.
+
+## Ablauf
+
+1. [fest] Der Quizmaster startet ein Quiz und wählt Kategorien samt Reihenfolge.
+2. [fest] Kapitäne treten bei und geben einen Teamnamen an. [Vorschlag] Die Leinwand zeigt dafür einen QR-Code.
+3. [Vorschlag] Je Kategorie: Regeln → alle Fragen → Bewertung → Auflösung → Zwischenstand. [fest] Aufgelöst wird gesammelt am Ende der Kategorie.
+4. [Vorschlag] Je Frage: Frage zeigen → Timer starten → Eingabe gesperrt. Bei Ablauf zählt der letzte Stand. Der Quizmaster kann verlängern oder früher beenden.
+5. [Vorschlag] Am Ende Siegerehrung.
+
+## Bewertung [Vorschlag]
+
+- Zuordnen und Gruppieren wertet die App aus.
+- Bei Freitext schlägt die App richtig/falsch vor, der Quizmaster bestätigt oder ändert.
+- Der Quizmaster kann Punkte jederzeit von Hand korrigieren.
+
+## Kategorien der ersten Version
+
+Dabei zu sein ist [fest] (Exportnationen: vielleicht), Spielmodus und Punkte sind [Vorschlag], sofern nicht anders vermerkt.
+
+| Kategorie | Aufgabe | Eingabe | Punkte | Inhalte |
+|---|---|---|---|---|
+| Flaggenwahnsinn | Flaggen der Menge ihrer Nachbarländer zuordnen | Zuordnen | 1 je Paar | fehlen |
+| Geschichtsträchtige Grüppchen | 9 Daten, Orte oder Bilder in drei 3er-Gruppen teilen | Gruppieren, dazu je Gruppe ein Feld „Was verbindet sie?“ | 1 je Gruppe, 1 je Gemeinsamkeit | Themenideen da |
+| Sounds raten | Bekannte Clips rückwärts erkennen | Freitext | 1 je Clip | 3 Ideen, Audios fehlen |
+| Statistik Tut | [fest] Grafik ohne Titel sehen, erraten, was sie zeigt (wie 2024-07) | Freitext | 1 je Grafik | Grafiken aus 2024-07 (evtl. schon bekannt), 1 Google-Trends-Link |
+| Wortwahnsinn | [fest] Worthäufigkeit über die Zeit: Wörter den Kurven zuordnen | Zuordnen | 1 je Paar | 1 Link |
+| Exportnationen | [fest] Länder ihren wichtigsten Exportgütern zuordnen | Zuordnen | 1 je Paar | fehlen |
+| Vogelperspektive | Stadt von oben erkennen | Freitext | 1 je Stadt | 6 Städte, 4 Bilder in der PowerPoint 2024-12 |
+| Absolute Cinema | Szene in fremder Sprache: Film und Sprache nennen | 2 Freitextfelder | 1 je Feld | 3 YouTube-Links |
+| Literaturlücken | [fest] Lückentext mit bekannten Textstellen | 1 Feld je Lücke | 1 je Lücke | fehlen |
+| Botaniker benötigt! | Pflanze erkennen | Freitext | 1 je Pflanze | 6 Bilder aus 2023-07 (evtl. schon bekannt) |
+
+Weihnachtswahnsinn ist nicht dabei [fest].
+
+### Evtl. dabei, Spielidee offen
+
+**Jeder kann kochen.** Vorschlag: Die Zutaten werden in 4 Stufen aufgedeckt, von unscheinbar bis verräterisch.
+Jedes Team darf einmal einloggen. Stufe 1 bringt 4 Punkte, Stufe 4 noch 1 Punkt, falsch 0.
+
+**Eltern gesucht.** Bisher: Mischbild zweier Promis, 90 Sekunden, 1 Punkt je Elternteil.
+Vorschlag: Alle Babys zusammen zeigen, dazu eine Liste mit mehr Promis als nötig. Teams ordnen je Baby zwei Eltern zu.
+
+## Bausteine, die sich daraus ergeben
+
+- Eingaben: Freitext mit 1 bis n Feldern, Zuordnen, Gruppieren
+- Medien auf der Leinwand: Bild, Audio, Video, Text
+- Stufenweises Aufdecken mit einmaligem Einloggen: nur für „Jeder kann kochen“
+
+## Nicht in der ersten Version
+
+Frageneditor, Benutzerkonten, mehrere Quizze gleichzeitig, Statistiken über mehrere Abende.
+
+## Stand der Umsetzung
+
+- Fertig: kompletter Ablauf, Freitext und Lückentext. Spielbar sind Vogelperspektive, Botaniker benötigt!, Statistik Tut, Absolute Cinema, Sounds raten und Literaturlücken, vorerst mit altem Material als Filler.
+- Offen: Zuordnen, Gruppieren, stufenweises Aufdecken.
+
+## Offene Fragen
+
+1. Videos und Sounds: YouTube einbetten oder als Datei ablegen? Dateien laufen auch bei schlechtem WLAN und ohne Werbung und verraten keinen Titel.
+2. Wer erstellt die fehlenden Inhalte?

@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-bottle: #0f2a22;
+  --color-bar: #18392f;
+  --color-rail: #2f5a4b;
+  --color-cream: #f5ecd7;
+  --color-muted: #a9bfb1;
+  --color-brass: #e6ae3c;
+  --color-correct: #7ccf8a;
+  --color-wrong: #f0806a;
+  --font-display: 'Alfa Slab One', serif;
+  --font-sans: 'Barlow', sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-bottle text-cream font-sans;
+  }
+  button {
+    @apply cursor-pointer disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  :focus-visible {
+    @apply outline-brass outline-2 outline-offset-2;
+  }
+}
+
+@utility btn {
+  @apply border-rail bg-bar hover:border-brass rounded-lg border-2 px-4 py-2 font-semibold transition-colors;
+}
+
+@utility btn-primary {
+  @apply border-brass bg-brass text-bottle rounded-lg border-2 px-5 py-3 text-lg font-bold transition-[filter] hover:brightness-110;
+}
+
+@utility field {
+  @apply border-rail bg-bar placeholder:text-muted/60 focus:border-brass w-full rounded-lg border-2 px-4 py-3 text-lg outline-none disabled:opacity-60;
+}

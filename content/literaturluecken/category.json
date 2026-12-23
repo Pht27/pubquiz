@@ -1,0 +1,65 @@
+{
+  "title": "Literaturlücken",
+  "subtitle": "Füllt die Lücken!",
+  "rules": [
+    "Aus bekannten Textstellen sind Wörter verschwunden.",
+    "1 Punkt pro richtig gefüllter Lücke."
+  ],
+  "seconds": 60,
+  "questions": [
+    {
+      "text": "Goethe, Faust",
+      "cloze": "Habe nun, ach! ___, Juristerei und ___, und leider auch ___ durchaus studiert, mit heißem Bemühn.",
+      "fields": [
+        {
+          "label": "Lücke 1",
+          "solution": "Philosophie"
+        },
+        {
+          "label": "Lücke 2",
+          "solution": "Medizin"
+        },
+        {
+          "label": "Lücke 3",
+          "solution": "Theologie"
+        }
+      ]
+    },
+    {
+      "text": "Goethe, Erlkönig",
+      "cloze": "Wer reitet so spät durch ___ und ___? Es ist der Vater mit seinem ___.",
+      "fields": [
+        {
+          "label": "Lücke 1",
+          "solution": "Nacht"
+        },
+        {
+          "label": "Lücke 2",
+          "solution": "Wind"
+        },
+        {
+          "label": "Lücke 3",
+          "solution": "Kind"
+        }
+      ]
+    },
+    {
+      "text": "Kafka, Die Verwandlung",
+      "cloze": "Als ___ eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren ___ verwandelt.",
+      "fields": [
+        {
+          "label": "Lücke 1",
+          "solution": "Gregor Samsa",
+          "accepted": [
+            "Samsa",
+            "Gregor"
+          ]
+        },
+        {
+          "label": "Lücke 2",
+          "solution": "Ungeziefer"
+        }
+      ]
+    }
+  ]
+}

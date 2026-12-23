@@ -1,0 +1,73 @@
+{
+  "title": "Absolute Cinema",
+  "subtitle": "Nennt den Film und die Sprache!",
+  "rules": [
+    "Ihr hört eine Szene in einer fremden Sprache.",
+    "1 Punkt für Film oder Serie, 1 Punkt für die Sprache."
+  ],
+  "seconds": 60,
+  "questions": [
+    {
+      "media": [
+        {
+          "type": "audio",
+          "file": "1.mp3"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Film oder Serie",
+          "solution": "Pulp Fiction"
+        },
+        {
+          "label": "Sprache",
+          "solution": "TODO: Sprache nachtragen"
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "audio",
+          "file": "2.mp3"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Film oder Serie",
+          "solution": "Die Eiskönigin",
+          "accepted": [
+            "Frozen",
+            "Eiskönigin",
+            "Die Eiskönigin – Völlig unverfroren"
+          ]
+        },
+        {
+          "label": "Sprache",
+          "solution": "Tschechisch"
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "audio",
+          "file": "3.mp3"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Film oder Serie",
+          "solution": "The Office",
+          "accepted": [
+            "Das Büro"
+          ]
+        },
+        {
+          "label": "Sprache",
+          "solution": "TODO: Sprache nachtragen"
+        }
+      ]
+    }
+  ]
+}

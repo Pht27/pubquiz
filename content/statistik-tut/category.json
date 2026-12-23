@@ -1,0 +1,73 @@
+{
+  "title": "Statistik-Tutorium",
+  "subtitle": "Was zeigt diese Grafik?",
+  "rules": [
+    "Ihr seht eine Statistik, bei der das Entscheidende fehlt.",
+    "Beschreibt möglichst genau, was sie zeigt.",
+    "1 Punkt pro Grafik, halbe Punkte sind möglich."
+  ],
+  "seconds": 90,
+  "questions": [
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "1.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Was zeigt die Grafik?",
+          "solution": "Verkaufte Schallplatten in den USA",
+          "accepted": [
+            "Schallplatten",
+            "Vinyl",
+            "LP Verkäufe"
+          ]
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "2.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Was zeigt die Grafik?",
+          "solution": "Wasserdruck in New York während des Super Bowls (Klospülungen in den Pausen)",
+          "accepted": [
+            "Super Bowl"
+          ]
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "3.jpg"
+        }
+      ],
+      "solutionMedia": [
+        {
+          "type": "image",
+          "file": "3-loesung.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Was zeigt die Grafik?",
+          "solution": "Hochzeiten pro Tag in England und Wales",
+          "accepted": [
+            "Hochzeiten",
+            "Heiraten",
+            "Eheschließungen"
+          ]
+        }
+      ]
+    }
+  ]
+}

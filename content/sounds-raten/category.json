@@ -1,0 +1,86 @@
+{
+  "title": "Sounds raten",
+  "subtitle": "Was hört ihr?",
+  "rules": [
+    "Die Sounds können verfremdet sein: Tempo, Tonhöhe oder rückwärts.",
+    "Jeder Sound wird zweimal gespielt.",
+    "1 Punkt pro Sound."
+  ],
+  "seconds": 45,
+  "questions": [
+    {
+      "media": [
+        {
+          "type": "audio",
+          "file": "1.mp3"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Was ist das?",
+          "solution": "Tagesthemen-Melodie",
+          "accepted": [
+            "Tagesthemen"
+          ]
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "audio",
+          "file": "2.mp3"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Was ist das?",
+          "solution": "Röhrender Wapiti (Elk)",
+          "accepted": [
+            "Elch",
+            "Hirsch",
+            "Wapiti",
+            "Elk"
+          ]
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "audio",
+          "file": "3.mp3"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Was ist das?",
+          "solution": "Tagesschau: Jugendwort 2022",
+          "accepted": [
+            "Jugendwort",
+            "Bre"
+          ]
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "audio",
+          "file": "4.mp3"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Was ist das?",
+          "solution": "Coca-Cola-Zero-Werbung mit Manuel Neuer",
+          "accepted": [
+            "Coca Cola Zero",
+            "Coca Cola Werbung",
+            "Cola Werbung"
+          ]
+        }
+      ]
+    }
+  ]
+}

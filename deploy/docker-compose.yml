@@ -1,0 +1,26 @@
+# Fixed name: the default (the folder name) could collide with other stacks on the server.
+name: pubquiz
+
+services:
+  pubquiz-app:
+    container_name: pubquiz-app
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    volumes:
+      - pubquiz_data:/data
+    networks:
+      - doko-net
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+volumes:
+  pubquiz_data:
+
+networks:
+  # Shared with Caddy, created by the infra repo.
+  doko-net:
+    external: true

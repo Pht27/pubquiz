@@ -1,0 +1,4 @@
+pubquiz.phtanywhere.org {
+    encode
+    reverse_proxy pubquiz-app:8080
+}

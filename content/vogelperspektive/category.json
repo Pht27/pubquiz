@@ -1,0 +1,70 @@
+{
+  "title": "Vogelperspektive",
+  "subtitle": "Erratet die Stadt!",
+  "rules": [
+    "Ihr seht eine Stadt von oben.",
+    "1 Punkt pro richtiger Stadt."
+  ],
+  "seconds": 60,
+  "questions": [
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "1.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Stadt",
+          "solution": "Kairo",
+          "accepted": [
+            "Cairo"
+          ]
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "2.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Stadt",
+          "solution": "Madrid"
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "3.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Stadt",
+          "solution": "Stockholm"
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "4.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Stadt",
+          "solution": "Istanbul"
+        }
+      ]
+    }
+  ]
+}

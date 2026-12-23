@@ -1,0 +1,232 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Cloze } from '../components/Cloze'
+import { Countdown } from '../components/Countdown'
+import { rankTeams } from '../components/Standings'
+import { ErrorMessage, Loading, Offline } from '../components/Status'
+import { formatPoints, pointsLabel } from '../lib/format'
+import { useQuiz, type ReceivedView } from '../lib/useQuiz'
+import { useWakeLock } from '../lib/useWakeLock'
+
+const STORAGE_KEY = 'pubquiz.teamId'
+
+export function TeamPage() {
+  const [teamId, setTeamId] = useState(() => localStorage.getItem(STORAGE_KEY))
+
+  const enter = (id: string) => {
+    localStorage.setItem(STORAGE_KEY, id)
+    setTeamId(id)
+  }
+  const leave = useCallback(() => {
+    localStorage.removeItem(STORAGE_KEY)
+    setTeamId(null)
+  }, [])
+
+  return teamId ? <Play teamId={teamId} onGone={leave} /> : <Join onJoined={enter} />
+}
+
+function Join({ onJoined }: { onJoined: (teamId: string) => void }) {
+  const { view, connected, error, clearError, call } = useQuiz('screen')
+  const [name, setName] = useState('')
+  if (!view) return <Loading />
+
+  const join = async (event: FormEvent) => {
+    event.preventDefault()
+    const id = await call<string>('Join', name)
+    if (id) onJoined(id)
+  }
+
+  return (
+    <main className="mx-auto max-w-md space-y-8 p-6 pt-12">
+      <Offline connected={connected} />
+      <ErrorMessage error={error} onClose={clearError} />
+      <form onSubmit={join} className="space-y-4">
+        <h1 className="font-display text-brass text-4xl">Kapitän werden</h1>
+        <label className="block space-y-2">
+          <span className="font-semibold">Wie heißt euer Team?</span>
+          <input className="field" value={name} maxLength={30} required onChange={(e) => setName(e.target.value)} />
+        </label>
+        <button className="btn-primary w-full" disabled={!name.trim() || !connected}>
+          Team anmelden
+        </button>
+      </form>
+
+      {view.teams.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="font-semibold">Oder ein bestehendes Team übernehmen</h2>
+          {view.teams.map((team) => (
+            <button key={team.id} className="btn w-full text-left" onClick={() => onJoined(team.id)}>
+              {team.name}
+            </button>
+          ))}
+        </section>
+      )}
+    </main>
+  )
+}
+
+function Play({ teamId, onGone }: { teamId: string; onGone: () => void }) {
+  const { view, connected, callOrThrow } = useQuiz('team', teamId, onGone)
+  useWakeLock()
+  const team = view?.teams.find((t) => t.id === teamId)
+  if (!view || !team) return <Loading />
+
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 p-5">
+      <Offline connected={connected} />
+      <header className="border-rail flex items-baseline justify-between gap-4 border-b-2 pb-3">
+        <span className="min-w-0 text-lg font-bold break-words">{team.name}</span>
+        {view.category && <span className="text-muted text-right">{view.category.title}</span>}
+      </header>
+      <TeamContent view={view} teamId={teamId} connected={connected} callOrThrow={callOrThrow} />
+    </main>
+  )
+}
+
+type SubmitCall = (method: string, ...args: unknown[]) => Promise<unknown>
+
+function TeamContent(props: { view: ReceivedView; teamId: string; connected: boolean; callOrThrow: SubmitCall }) {
+  const { view, teamId } = props
+  switch (view.phase) {
+    case 'lobby':
+      return <Message title="Ihr seid dabei!" text="Gleich geht es los. Schaut auf die Leinwand." />
+    case 'rules':
+      return (
+        <section className="space-y-4">
+          <h1 className="font-display text-brass text-4xl">{view.category!.title}</h1>
+          <ul className="list-disc space-y-2 pl-5 text-lg">
+            {view.category!.rules.map((rule) => (
+              <li key={rule}>{rule}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    case 'question':
+      return <AnswerForm key={`${view.quizId}/${view.category!.id}/${view.questionIndex}`} {...props} />
+    case 'grading':
+      return <Message title="Stifte weg!" text="Eure Antworten werden gerade ausgewertet." />
+    case 'reveal':
+      return <OwnResult view={view} teamId={teamId} />
+    case 'standings':
+    case 'final': {
+      const ranked = rankTeams(view.teams)
+      const own = ranked.find((t) => t.id === teamId)!
+      return (
+        <Message
+          title={view.phase === 'final' && own.rank === 1 ? 'Gewonnen!' : `Platz ${own.rank}`}
+          text={`Ihr habt ${pointsLabel(own.total)}.`}
+        />
+      )
+    }
+  }
+}
+
+function Message({ title, text }: { title: string; text: string }) {
+  return (
+    <section className="flex flex-1 flex-col justify-center gap-3 pb-24 text-center">
+      <h1 className="font-display text-brass text-4xl">{title}</h1>
+      <p className="text-xl">{text}</p>
+    </section>
+  )
+}
+
+const SAVE_DELAY_MS = 300
+
+/** Saves while typing, so the last state counts when the time is up. */
+function AnswerForm({ view, teamId, connected, callOrThrow }: {
+  view: ReceivedView
+  teamId: string
+  connected: boolean
+  callOrThrow: SubmitCall
+}) {
+  const question = view.question!
+  const { id: categoryId } = view.category!
+  const { questionIndex, inputOpen } = view
+  const [values, setValues] = useState(
+    () => view.answers.find((a) => a.teamId === teamId)?.values ?? question.fields.map(() => ''),
+  )
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
+  const unsaved = useRef<string[] | null>(null)
+
+  const save = useCallback(async () => {
+    const pending = unsaved.current
+    if (!pending) return
+    unsaved.current = null
+    try {
+      await callOrThrow('Submit', teamId, categoryId, questionIndex, pending)
+      if (!unsaved.current) setStatus('saved')
+    } catch {
+      unsaved.current ??= pending
+      setStatus('failed')
+    }
+  }, [callOrThrow, teamId, categoryId, questionIndex])
+
+  useEffect(() => {
+    if (!unsaved.current || !connected) return
+    // Once the input closes there is only a short grace period, so do not wait any longer.
+    const timeout = setTimeout(() => void save(), inputOpen ? SAVE_DELAY_MS : 0)
+    return () => clearTimeout(timeout)
+  }, [values, inputOpen, connected, save])
+
+  // The quizmaster may move on while the last keystrokes are still waiting.
+  useEffect(() => () => void save(), [save])
+
+  const change = (index: number, value: string) => {
+    const next = values.with(index, value)
+    unsaved.current = next
+    setValues(next)
+    setStatus('saving')
+  }
+
+  return (
+    <section className="space-y-5">
+      <div className="space-y-2">
+        <h1 className="font-display text-brass text-3xl">Frage {questionIndex + 1}</h1>
+        {question.text && <p className="text-lg">{question.text}</p>}
+        {question.cloze && <Cloze text={question.cloze} fields={question.fields} />}
+      </div>
+      <Countdown view={view} />
+      {question.fields.map((field, i) => (
+        <label key={i} className="block space-y-2">
+          <span className="font-semibold">{field.label}</span>
+          <input
+            className="field"
+            value={values[i]}
+            maxLength={300}
+            disabled={!inputOpen}
+            autoComplete="off"
+            autoCorrect="off"
+            onChange={(e) => change(i, e.target.value)}
+          />
+        </label>
+      ))}
+      <p role="status" className={`font-semibold ${status === 'failed' ? 'text-wrong' : 'text-muted'}`}>
+        {!inputOpen
+          ? status === 'failed'
+            ? 'Zeit abgelaufen. Eure letzte Änderung kam nicht mehr an.'
+            : 'Zeit abgelaufen, eure Antwort ist abgegeben.'
+          : { idle: 'Eure Antwort wird beim Tippen gespeichert.', saving: 'Speichert …', saved: 'Gespeichert ✓', failed: 'Noch nicht gespeichert.' }[status]}
+      </p>
+    </section>
+  )
+}
+
+function OwnResult({ view, teamId }: { view: ReceivedView; teamId: string }) {
+  const answer = view.answers.find((a) => a.teamId === teamId)
+  return (
+    <section className="space-y-5">
+      <h1 className="font-display text-brass text-3xl">Auflösung {view.questionIndex + 1}</h1>
+      {view.question!.fields.map((field, i) => (
+        <div key={i} className="border-rail bg-bar space-y-1 rounded-xl border-2 p-4">
+          <p className="text-muted">{field.label}</p>
+          <p className="text-xl font-bold">{field.solution}</p>
+          <p className="flex justify-between gap-4">
+            <span className="min-w-0 break-words">Eure Antwort: {answer?.values[i].trim() || 'keine'}</span>
+            <span className={`shrink-0 font-bold ${answer?.points[i] ? 'text-correct' : 'text-wrong'}`}>
+              +{formatPoints(answer?.points[i] ?? 0)}
+            </span>
+          </p>
+        </div>
+      ))}
+    </section>
+  )
+}

@@ -1,0 +1,104 @@
+{
+  "title": "Botaniker benötigt!",
+  "subtitle": "Erkennt die Pflanze!",
+  "rules": [
+    "Was wächst hier?",
+    "1 Punkt pro richtiger Pflanze."
+  ],
+  "seconds": 45,
+  "questions": [
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "1.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Pflanze",
+          "solution": "Zucchini"
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "2.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Pflanze",
+          "solution": "Paprika"
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "3.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Pflanze",
+          "solution": "Kartoffel",
+          "accepted": [
+            "Kartoffelpflanze"
+          ]
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "4.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Pflanze",
+          "solution": "Zitrone",
+          "accepted": [
+            "Zitronenbaum"
+          ]
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "5.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Pflanze",
+          "solution": "Erdnuss"
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "6.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Pflanze",
+          "solution": "Granatapfel",
+          "accepted": [
+            "Granatapfelbaum"
+          ]
+        }
+      ]
+    }
+  ]
+}
