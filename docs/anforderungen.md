@@ -54,6 +54,7 @@ Dabei zu sein ist [fest] (Exportnationen: vielleicht), Spielmodus und Punkte sin
 | Statistik Tut | [fest] Grafik ohne Titel sehen, erraten, was sie zeigt (wie 2024-07) | Freitext | 1 je Grafik | Grafiken aus 2024-07 (evtl. schon bekannt), 1 Google-Trends-Link |
 | Wortwahnsinn | [fest] Worthäufigkeit über die Zeit: Wörter den Kurven zuordnen | Zuordnen | 1 je Paar | 1 Link |
 | Exportnationen | [fest] Länder ihren wichtigsten Exportgütern zuordnen | Zuordnen | 1 je Paar | fehlen |
+| Weltgeschehen | [fest] Jahr anhand von drei Bildern erraten, alle 60 Sekunden oder per Klick eines mehr | Jahreszahl | [fest] 3 minus 1 je weiterem Hinweis; bis 2 Jahre daneben 0,5 weniger, sonst 0 | 2011 und 1996 |
 | Vogelperspektive | Stadt von oben erkennen | Freitext | 1 je Stadt | 6 Städte, 4 Bilder in der PowerPoint 2024-12 |
 | Absolute Cinema | Szene in fremder Sprache: Film und Sprache nennen | 2 Freitextfelder | 1 je Feld | 3 YouTube-Links |
 | Literaturlücken | [fest] Lückentext mit bekannten Textstellen | 1 Feld je Lücke | 1 je Lücke | fehlen |
@@ -81,7 +82,7 @@ Frageneditor, Benutzerkonten, Statistiken über mehrere Abende.
 
 ## Stand der Umsetzung
 
-- Fertig: kompletter Ablauf, mehrere Quizze gleichzeitig, alle Eingabetypen und alle 12 Kategorien als Blaupause.
+- Fertig: kompletter Ablauf, mehrere Quizze gleichzeitig, alle Eingabetypen und alle 13 Kategorien als Blaupause.
 - Offen: endgültige Inhalte. Alles in `content/` ist Filler; die Angaben bei Exportnationen sind ungeprüft, bei Absolute Cinema fehlen zwei Sprachen.
 
 ## Offene Fragen

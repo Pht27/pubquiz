@@ -27,11 +27,11 @@ public static class Scoring
         return values.Select((value, i) =>
         {
             var field = question.AnyOrder
-                ? open.Find(f => AnswerMatcher.Matches(f, value))
-                : AnswerMatcher.Matches(question.Fields![i], value) ? question.Fields[i] : null;
-            if (field is null) return 0;
+                ? open.Find(f => AnswerMatcher.Deduction(f, value) is not null)
+                : question.Fields![i];
+            if (field is null || AnswerMatcher.Deduction(field, value) is not { } deduction) return 0;
             open.Remove(field);
-            return Math.Max(0, field.Points - (hintsUsed - 1));
+            return Math.Max(0, field.Points - deduction - (hintsUsed - 1));
         }).ToArray();
     }
 

@@ -73,6 +73,10 @@ Ein Element ist entweder nur ein Text oder ein Objekt mit `text`, `images` und `
 { "hints": ["Eier, Zucker", "Mehl"], "fields": [{ "label": "Gericht", "solution": "Frankfurter Kranz", "points": 4 }] }
 ```
 
+Hinweise können wie andere Elemente auch Bilder haben. Mit `"autoHints": true` gilt der Timer pro Hinweis: Läuft er ab,
+erscheint der nächste. Mit `"tolerance": 2` an einem Feld mit Zahl zählen auch Antworten, die um höchstens 2 abweichen,
+mit einem halben Punkt weniger (anpassbar über `toleranceDeduction`). Beispiel: `content/weltgeschehen`.
+
 Quellen: Flaggen aus [flag-icons](https://github.com/lipis/flag-icons) (MIT), Wortkurven aus dem Google Books Ngram Viewer.
 
 ## Deployment

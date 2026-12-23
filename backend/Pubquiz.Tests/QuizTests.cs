@@ -2,14 +2,14 @@ using Pubquiz.Api;
 
 namespace Pubquiz.Tests;
 
+public class FakeTime : TimeProvider
+{
+    public DateTimeOffset Now = new(2026, 12, 23, 20, 0, 0, TimeSpan.Zero);
+    public override DateTimeOffset GetUtcNow() => Now;
+}
+
 public class QuizTests
 {
-    private class FakeTime : TimeProvider
-    {
-        public DateTimeOffset Now = new(2026, 12, 23, 20, 0, 0, TimeSpan.Zero);
-        public override DateTimeOffset GetUtcNow() => Now;
-    }
-
     private readonly FakeTime time = new();
     private readonly Dictionary<string, Category> catalog = new()
     {
@@ -216,11 +216,12 @@ public class ScoringTests
     [Fact]
     public void Each_further_hint_costs_a_point_once_the_answer_changes()
     {
+        var time = new FakeTime();
         var catalog = new Dictionary<string, Category>
         {
-            ["a"] = new("A", [new Question([new Field("Gericht", "Pho", Points: 3)], Hints: ["Wasser", "Nudeln", "Rind"])]) { Id = "a" },
+            ["a"] = new("A", [new Question([new Field("Gericht", "Pho", Points: 3)], Hints: [new("Wasser"), new("Nudeln"), new("Rind")])]) { Id = "a" },
         };
-        var quiz = new Quiz(new QuizState { Code = "TEST" }, catalog, TimeProvider.System);
+        var quiz = new Quiz(new QuizState { Code = "TEST" }, catalog, time);
         var team = quiz.Join("Team");
         quiz.SetCategories(["a"]);
         quiz.Next(quiz.Step);
@@ -231,13 +232,58 @@ public class ScoringTests
         Assert.Equal(3, quiz.Total(team));
 
         var view = ViewBuilder.Build(quiz, catalog, new HashSet<string>(), DateTimeOffset.UtcNow, Role.Screen);
-        Assert.Equal(["Wasser", "Nudeln"], view.Question!.Hints!.Texts);
+        Assert.Equal(["Wasser", "Nudeln"], view.Question!.Hints!.Items.Select(i => i.Text));
 
+        // Typed before the hint but arrived just after it
         quiz.Submit(team.Id, "a", 0, ["pho"]);
+        Assert.Equal(3, quiz.Total(team));
+
+        time.Now += TimeSpan.FromSeconds(2);
+        quiz.Submit(team.Id, "a", 0, ["Pho"]);
         Assert.Equal(2, quiz.Total(team));
         quiz.ShowNextHint();
         Assert.Throws<QuizException>(quiz.ShowNextHint);
     }
+
+    [Fact]
+    public void Automatic_hints_appear_when_the_time_is_up_or_on_request()
+    {
+        var time = new FakeTime();
+        var catalog = new Dictionary<string, Category>
+        {
+            ["a"] = new("A", [new Question([new Field("Jahr", "1996", Points: 3, Tolerance: 2)], Hints: [new("1"), new("2"), new("3")], AutoHints: true)]) { Id = "a" },
+        };
+        var quiz = new Quiz(new QuizState { Code = "TEST" }, catalog, time);
+        quiz.SetCategories(["a"]);
+        quiz.Next(quiz.Step);
+        quiz.Next(quiz.Step);
+        quiz.StartTimer();
+
+        time.Now += TimeSpan.FromSeconds(60);
+        Assert.True(quiz.ExpireTimer());
+        Assert.Equal(2, quiz.HintsShown("a", 0));
+        Assert.True(quiz.InputOpen);
+
+        time.Now += TimeSpan.FromSeconds(10);
+        quiz.ShowNextHint();
+        Assert.Equal(3, quiz.HintsShown("a", 0));
+        Assert.Equal(time.Now + TimeSpan.FromSeconds(60), quiz.State.TimerEndsAt);
+
+        time.Now += TimeSpan.FromSeconds(60);
+        Assert.True(quiz.ExpireTimer());
+        Assert.False(quiz.InputOpen);
+    }
+
+    [Theory]
+    [InlineData("1996", 1, 3)]
+    [InlineData("1996", 3, 1)]
+    [InlineData("1994", 1, 2.5)]
+    [InlineData("1998", 2, 1.5)]
+    [InlineData(" 1997 ", 3, 0.5)]
+    [InlineData("1993", 1, 0)]
+    [InlineData("", 1, 0)]
+    public void Years_may_be_slightly_off(string answer, int hints, double expected) =>
+        Assert.Equal([expected], Scoring.Suggest(new Question([new Field("Jahr", "1996", Points: 3, Tolerance: 2)]), [answer], hints));
 
     [Fact]
     public void Item_names_and_solutions_stay_hidden()

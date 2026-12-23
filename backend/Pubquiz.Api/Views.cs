@@ -4,17 +4,17 @@ public enum Role { Screen, Team, Master }
 
 public record CategoryView(string Id, string Title, string? Subtitle, string[] Rules, int QuestionCount);
 // Solutions and item names are only set for the quizmaster and during the reveal.
-public record FieldView(string Label, double Points, string? Solution);
+public record FieldView(string Label, double Points, string? Solution, bool IsNumber = false);
 public record ItemView(string Label, string? Text, string[] Images, string? Name);
 /// <summary><paramref name="Counts"/>: how many options belong to each prompt.</summary>
 public record MatchingView(ItemView[] Prompts, ItemView[] Options, int[] Counts, int[][]? Solutions);
 public record GroupSolutionView(string Title, int[] Items);
 public record GroupingView(ItemView[] Items, int GroupCount, int GroupSize, GroupSolutionView[]? Solutions);
 /// <summary>
-/// <paramref name="Texts"/> has only the visible hints unless solutions may be seen;
+/// <paramref name="Items"/> has only the visible hints unless solutions may be seen;
 /// <paramref name="Worth"/> is what an answer given now is worth.
 /// </summary>
-public record HintsView(string[] Texts, int Shown, int Total, double Worth);
+public record HintsView(ItemView[] Items, int Shown, int Total, double Worth, bool Auto);
 public record MediaView(MediaType Type, string Url);
 public record QuestionView(string? Text, string? Cloze, MediaView[] Media, MediaView[] SolutionMedia, YouTubeVideo? SolutionVideo,
     FieldView[] Fields, MatchingView? Matching, GroupingView? Grouping, HintsView? Hints, string? Note);
@@ -105,7 +105,7 @@ public static class ViewBuilder
 
         var points = Scoring.MaxPoints(q);
         FieldView[] fields = q.Fields is not null
-            ? q.Fields.Select(f => new FieldView(f.Label, f.Points, showSolution ? f.Solution : null)).ToArray()
+            ? q.Fields.Select(f => new FieldView(f.Label, f.Points, showSolution ? f.Solution : null, f.Tolerance is not null)).ToArray()
             : q.Matching is not null
                 ? points.Select((p, i) => new FieldView((i + 1).ToString(), p, null)).ToArray()
                 : points.Select((p, i) => new FieldView(i % 2 == 0 ? $"Gruppe {i / 2 + 1}" : $"Gemeinsamkeit {i / 2 + 1}", p, null)).ToArray();
@@ -120,7 +120,8 @@ public static class ViewBuilder
                 ToItems(board.Items), board.Solutions.Length, board.Items.Length / board.Solutions.Length,
                 showSolution ? q.Grouping!.Groups.Select((g, i) => new GroupSolutionView(g.Title, board.Solutions[i])).ToArray() : null),
             q.Hints is null ? null : new HintsView(
-                showSolution ? q.Hints : q.Hints.Take(hintsShown).ToArray(), hintsShown, q.Hints.Length, Math.Max(0, points.Max() - (hintsShown - 1))),
+                ToItems(showSolution ? q.Hints : q.Hints.Take(hintsShown).ToArray()), hintsShown, q.Hints.Length,
+                Math.Max(0, points.Max() - (hintsShown - 1)), q.AutoHints),
             isMaster ? q.Note : null);
     }
 }

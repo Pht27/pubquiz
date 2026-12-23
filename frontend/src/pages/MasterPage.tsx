@@ -6,7 +6,7 @@ import { Countdown } from '../components/Countdown'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
 import { formatSlot } from '../lib/answers'
 import { formatPoints } from '../lib/format'
-import type { Answer, Category, Matching, Question, Sound, Team } from '../lib/types'
+import type { Answer, Category, Field, Matching, Question, Sound, Team } from '../lib/types'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type Call, type ReceivedView } from '../lib/useQuiz'
 
@@ -228,7 +228,7 @@ function TimerControls({ view, call }: { view: ReceivedView; call: Call }) {
 function HintControls({ question, call }: { question: Question; call: Call }) {
   const [busy, setBusy] = useState(false)
   if (!question.hints) return null
-  const { texts, shown, total } = question.hints
+  const { items, shown, total, auto } = question.hints
   const showNext = async () => {
     setBusy(true)
     await call('ShowNextHint')
@@ -237,11 +237,12 @@ function HintControls({ question, call }: { question: Question; call: Call }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <button className="btn" disabled={busy || shown >= total} onClick={showNext}>
-        Nächste Stufe aufdecken
+        Nächsten Hinweis aufdecken
       </button>
-      <span>
-        Stufe {shown} von {total}: {texts[shown - 1]}
+      <span className="flex items-center gap-2">
+        Hinweis {shown} von {total}: <ItemContent item={items[shown - 1]} imageClass="h-14" />
       </span>
+      {auto && shown < total && <span className="text-muted">Kommt sonst von selbst, wenn der Timer abläuft.</span>}
     </div>
   )
 }
@@ -270,8 +271,12 @@ function MediaControls({ question, isReveal, call }: { question: Question; isRev
   )
 }
 
-/** Half points for single-point answers, otherwise whole steps. */
-const pointSteps = (max: number) => (max <= 1 ? [0, max / 2, max] : [...Array(Math.ceil(max)).keys(), max])
+/** Half points where they can occur or for single-point answers, otherwise whole steps. */
+function pointSteps({ points: max, isNumber }: Field) {
+  if (max <= 1) return [0, max / 2, max]
+  const step = isNumber ? 0.5 : 1
+  return [...Array.from({ length: Math.ceil(max / step) }, (_, i) => i * step), max]
+}
 
 function MatchSolution({ matching, prompt }: { matching: Matching; prompt: number }) {
   return (
@@ -339,7 +344,7 @@ function Grading({ view, questionIndex, question, answers, call }: GradingProps)
                 {formatSlot(question, i, answer.values[i]) || <span className="text-muted font-normal">keine Antwort</span>}
               </span>
               <div className="flex gap-1" role="group" aria-label="Punkte">
-                {pointSteps(field.points).map((points) => (
+                {pointSteps(field).map((points) => (
                   <button
                     key={points}
                     aria-pressed={answer.points[i] === points}

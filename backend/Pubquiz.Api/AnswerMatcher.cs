@@ -13,6 +13,16 @@ public static class AnswerMatcher
         return (field.Accepted ?? []).Prepend(field.Solution).Select(Normalize).Any(expected => IsClose(expected, given));
     }
 
+    /// <summary>Points to deduct for a correct or nearly correct answer; null if it is wrong.</summary>
+    public static double? Deduction(Field field, string answer)
+    {
+        if (Matches(field, answer)) return 0;
+        return field.Tolerance is { } tolerance
+            && int.TryParse(answer.Trim(), out var given)
+            && Math.Abs((long)given - int.Parse(field.Solution)) <= tolerance
+            ? field.ToleranceDeduction : null;
+    }
+
     private static bool IsClose(string expected, string given)
     {
         if (expected == given) return true;

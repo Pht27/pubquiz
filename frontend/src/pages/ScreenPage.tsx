@@ -1,6 +1,6 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState } from 'react'
-import { GroupingBoard, MatchingBoard } from '../components/Boards'
+import { GroupingBoard, HintsBoard, MatchingBoard } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
 import { Countdown } from '../components/Countdown'
 import { Standings, rankTeams } from '../components/Standings'
@@ -147,7 +147,7 @@ function QuestionScreen({ view }: { view: ReceivedView }) {
             <Cloze text={question.cloze} fields={question.fields} />
           </div>
         )}
-        {question.hints && <Hints hints={question.hints} />}
+        {question.hints && <HintsBoard hints={question.hints} />}
         {question.matching && <MatchingBoard matching={question.matching} />}
         {question.grouping && <GroupingBoard grouping={question.grouping} />}
         <MediaList media={question.media} command={view.mediaCommand} />
@@ -168,20 +168,9 @@ function QuestionScreen({ view }: { view: ReceivedView }) {
 function instruction(question: Question) {
   if (question.matching) return 'Ordnet zu!'
   if (question.grouping) return `Bildet ${question.grouping.groupCount} Gruppen und sagt, was sie verbindet!`
-  return question.fields.map((f) => f.label).join(' · ')
-}
-
-function Hints({ hints }: { hints: NonNullable<Question['hints']> }) {
-  return (
-    <ol className="space-y-5 text-5xl font-bold">
-      {Array.from({ length: hints.total }, (_, i) => (
-        <li key={i} className="border-rail flex gap-6 rounded-xl border-2 px-6 py-4">
-          <span className="text-brass">{i + 1}</span>
-          {hints.texts[i] ?? <span className="text-rail">…</span>}
-        </li>
-      ))}
-    </ol>
-  )
+  const labels = question.fields.map((f) => f.label).join(' · ')
+  const { hints } = question
+  return hints?.auto && hints.shown < hints.total ? `${labels} · Nach Ablauf der Zeit kommt der nächste Hinweis` : labels
 }
 
 /** Matching answers are short enough for one line; everything else gets a line per slot. */
@@ -222,7 +211,7 @@ function RevealScreen({ view }: { view: ReceivedView }) {
           )}
           {question.matching && <MatchingBoard matching={question.matching} />}
           {question.grouping && <GroupingBoard grouping={question.grouping} />}
-          {question.hints && <p className="text-3xl">{question.hints.texts.join(' · ')}</p>}
+          {question.hints && <HintsBoard hints={question.hints} compact />}
           {question.solutionVideo ? (
             <YouTubePlayer video={question.solutionVideo} command={view.mediaCommand} />
           ) : (

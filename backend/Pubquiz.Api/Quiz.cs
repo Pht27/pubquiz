@@ -65,8 +65,11 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
 {
     /// <summary>Accepts answers that were typed in time but arrive just after closing.</summary>
     private static readonly TimeSpan Grace = TimeSpan.FromSeconds(2);
+    /// <summary>Nobody reacts to a new hint faster than this, so such answers were typed before it.</summary>
+    private static readonly TimeSpan HintGrace = TimeSpan.FromSeconds(1);
 
     private (string CategoryId, int QuestionIndex, DateTimeOffset Until)? recentlyClosed;
+    private DateTimeOffset lastHintAt;
 
     public QuizState State => state;
     public Category? Category => state.Phase is Phase.Lobby or Phase.Final ? null : catalog[state.CategoryIds[state.CategoryIndex]];
@@ -211,11 +214,12 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         PlaySound(Sound.InputClosed);
     }
 
-    /// <summary>Locks the input if the timer has run out. Returns whether anything changed.</summary>
+    /// <summary>Shows the next automatic hint or locks the input if the timer has run out. Returns whether anything changed.</summary>
     public bool ExpireTimer()
     {
         if (!InputOpen || state.TimerEndsAt is null || state.TimerEndsAt > time.GetUtcNow()) return false;
-        LockInput();
+        if (Question!.AutoHints && HasMoreHints) ShowNextHint();
+        else LockInput();
         return true;
     }
 
@@ -244,9 +248,19 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
     public void ShowNextHint()
     {
         RequireQuestion();
-        var shown = HintsShown(Category!.Id, state.QuestionIndex);
-        if (shown >= (Question!.Hints?.Length ?? 0)) throw new QuizException("Es gibt keinen weiteren Hinweis.");
-        state.HintsShown[$"{Category.Id}/{state.QuestionIndex}"] = shown + 1;
+        if (!HasMoreHints) throw new QuizException("Es gibt keinen weiteren Hinweis.");
+        state.HintsShown[$"{Category!.Id}/{state.QuestionIndex}"] = HintsShown(Category.Id, state.QuestionIndex) + 1;
+        lastHintAt = time.GetUtcNow();
+        // The next hint gets its full time, also if the quizmaster shows this one early.
+        if (Question!.AutoHints && state.TimerEndsAt is not null) SetTimer(TimeSpan.FromSeconds(Question.Seconds ?? Category.Seconds));
+    }
+
+    private bool HasMoreHints => HintsShown(Category!.Id, state.QuestionIndex) < (Question!.Hints?.Length ?? 0);
+
+    private int HintsUsedNow(string categoryId, int questionIndex)
+    {
+        var shown = HintsShown(categoryId, questionIndex);
+        return shown > 1 && time.GetUtcNow() - lastHintAt < HintGrace ? shown - 1 : shown;
     }
 
     // ---- Media and sounds on the screen ----
@@ -293,7 +307,7 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
             for (var i = 0; i < values.Length; i++)
                 if (answer.Values[i] != values[i]) answer.Points[i] = null;
             answer.Values = values;
-            answer.HintsUsed = HintsShown(categoryId, questionIndex);
+            answer.HintsUsed = HintsUsedNow(categoryId, questionIndex);
         }
         else
         {
@@ -301,7 +315,7 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
             {
                 Values = values,
                 Points = new double?[values.Length],
-                HintsUsed = HintsShown(categoryId, questionIndex),
+                HintsUsed = HintsUsedNow(categoryId, questionIndex),
             };
         }
     }

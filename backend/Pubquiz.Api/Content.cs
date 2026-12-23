@@ -8,7 +8,13 @@ public enum MediaType { Image, Audio, Video }
 
 public record Media(MediaType Type, string File);
 
-public record Field(string Label, string Solution, string[]? Accepted = null, double Points = 1);
+/// <summary>
+/// With <paramref name="Tolerance"/>, the solution is a number, and answers that are off by at most that much
+/// get <paramref name="ToleranceDeduction"/> points less.
+/// </summary>
+public record Field(
+    string Label, string Solution, string[]? Accepted = null, double Points = 1,
+    int? Tolerance = null, double ToleranceDeduction = 0.5);
 
 /// <summary>Something to match or group. <paramref name="Name"/> stays hidden until the reveal.</summary>
 [JsonConverter(typeof(ItemConverter))]
@@ -27,6 +33,7 @@ public record Grouping(ItemGroup[] Groups, double GroupPoints = 1, double TitleP
 /// <summary>
 /// Exactly one of <paramref name="Fields"/>, <paramref name="Matching"/> and <paramref name="Grouping"/> is set.
 /// With <paramref name="AnyOrder"/>, each answer may go into any of the fields.
+/// With <paramref name="AutoHints"/>, the timer runs per hint and shows the next one when it ends.
 /// </summary>
 public record Question(
     Field[]? Fields = null,
@@ -35,7 +42,8 @@ public record Question(
     string? Text = null,
     string? Cloze = null,
     bool AnyOrder = false,
-    string[]? Hints = null,
+    Item[]? Hints = null,
+    bool AutoHints = false,
     Media[]? Media = null,
     Media[]? SolutionMedia = null,
     string? SolutionVideo = null,
@@ -178,7 +186,10 @@ public static class ContentLoader
         if (new object?[] { question.Fields, question.Matching, question.Grouping }.Count(x => x is not null) != 1)
             return "needs exactly one of fields, matching and grouping";
         if (question.Fields?.Length == 0) return "has no fields";
-        if (question.Hints is not null && (question.Hints.Length == 0 || question.Fields is null)) return "hints need text and fields";
+        if (question.Hints is not null && (question.Hints.Length == 0 || question.Fields is null)) return "hints need content and fields";
+        if (question.AutoHints && question.Hints is null) return "autoHints needs hints";
+        if (question.Fields?.Any(f => f.Tolerance is not null && !int.TryParse(f.Solution, out _)) == true)
+            return "tolerance needs a whole number as solution";
         if (question.SolutionVideo is not null && question.YouTubeVideo is null) return "solutionVideo is not a YouTube link";
         if (question.Cloze is { } cloze && cloze.Split("___").Length - 1 != question.Fields?.Length)
             return "number of gaps and fields differs";
@@ -186,6 +197,7 @@ public static class ContentLoader
             return "matching needs pairs with answers";
 
         Item[] items = [
+            .. question.Hints ?? [],
             .. question.Matching?.Pairs.SelectMany(p => p.Answers.Prepend(p.Prompt)) ?? [],
             .. question.Matching?.Distractors ?? [],
             .. question.Grouping?.Groups.SelectMany(g => g.Items) ?? [],

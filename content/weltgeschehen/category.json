@@ -1,0 +1,75 @@
+{
+  "title": "Weltgeschehen",
+  "subtitle": "Erratet das Jahr!",
+  "rules": [
+    "Pro Jahr gibt es drei Hinweise. Alle 60 Sekunden kommt der nächste.",
+    "Richtiges Jahr: 3 Punkte nach dem ersten Hinweis, 2 nach dem zweiten, 1 nach dem dritten.",
+    "Bis zu 2 Jahre daneben: ein halber Punkt weniger.",
+    "Es zählt der Zeitpunkt eurer letzten Änderung."
+  ],
+  "seconds": 60,
+  "questions": [
+    {
+      "hints": [
+        {
+          "images": [
+            "2011-1.jpg"
+          ],
+          "name": "Letzter Flug eines Space Shuttles"
+        },
+        {
+          "images": [
+            "2011-2.jpg"
+          ],
+          "name": "Adele veröffentlicht „21“"
+        },
+        {
+          "images": [
+            "2011-3.jpg"
+          ],
+          "name": "Reaktorkatastrophe von Fukushima"
+        }
+      ],
+      "autoHints": true,
+      "fields": [
+        {
+          "label": "Jahr",
+          "solution": "2011",
+          "points": 3,
+          "tolerance": 2
+        }
+      ]
+    },
+    {
+      "hints": [
+        {
+          "images": [
+            "1996-1.jpg"
+          ],
+          "name": "Klonschaf Dolly wird geboren"
+        },
+        {
+          "images": [
+            "1996-2.jpg"
+          ],
+          "name": "Bill Clinton wird wiedergewählt"
+        },
+        {
+          "images": [
+            "1996-3.jpg"
+          ],
+          "name": "Bierhoff schießt das Golden Goal im EM-Finale"
+        }
+      ],
+      "autoHints": true,
+      "fields": [
+        {
+          "label": "Jahr",
+          "solution": "1996",
+          "points": 3,
+          "tolerance": 2
+        }
+      ]
+    }
+  ]
+}

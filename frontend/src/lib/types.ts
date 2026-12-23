@@ -27,6 +27,7 @@ export interface Field {
   label: string
   points: number
   solution: string | null
+  isNumber: boolean
 }
 
 export interface Item {
@@ -41,6 +42,14 @@ export interface Matching {
   options: Item[]
   counts: number[]
   solutions: number[][] | null
+}
+
+export interface Hints {
+  items: Item[]
+  shown: number
+  total: number
+  worth: number
+  auto: boolean
 }
 
 export interface Grouping {
@@ -60,7 +69,7 @@ export interface Question {
   fields: Field[]
   matching: Matching | null
   grouping: Grouping | null
-  hints: { texts: string[]; shown: number; total: number; worth: number } | null
+  hints: Hints | null
   note: string | null
 }
 

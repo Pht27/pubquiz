@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { GroupingInput, MatchingInput } from '../components/AnswerInputs'
+import { ItemContent } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
 import { Countdown } from '../components/Countdown'
 import { rankTeams } from '../components/Standings'
@@ -188,12 +189,14 @@ function AnswerForm({ view, teamId, connected, callOrThrow }: {
       </div>
       {question.hints && (
         <div className="border-rail space-y-2 border-l-4 pl-4">
-          <ul className="space-y-1 text-lg">
-            {question.hints.texts.map((hint) => (
-              <li key={hint}>{hint}</li>
+          <ul className={question.hints.items.some((hint) => hint.images.length) ? 'flex flex-wrap gap-2' : 'space-y-1 text-lg'}>
+            {question.hints.items.map((hint) => (
+              <li key={hint.label}>
+                <ItemContent item={hint} imageClass="h-24" />
+              </li>
             ))}
           </ul>
-          <p className="text-brass font-semibold">Eine Antwort oder Änderung zählt jetzt {pointsLabel(question.hints.worth)}.</p>
+          <p className="text-brass font-semibold">Eine Antwort oder Änderung bringt jetzt höchstens {pointsLabel(question.hints.worth)}.</p>
         </div>
       )}
       <Countdown view={view} />
@@ -210,6 +213,7 @@ function AnswerForm({ view, teamId, connected, callOrThrow }: {
             className="field"
             value={values[i]}
             maxLength={300}
+            inputMode={field.isNumber ? 'numeric' : undefined}
             disabled={!inputOpen}
             autoComplete="off"
             autoCorrect="off"
