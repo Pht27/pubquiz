@@ -1,0 +1,84 @@
+{
+  "title": "Wortwahnsinn",
+  "subtitle": "Welches Wort gehört zu welcher Kurve?",
+  "rules": [
+    "Die Kurven zeigen, wie häufig ein Wort in deutschen Büchern vorkommt.",
+    "Jede Kurve hat ihre eigene Höhe. Es zählt nur der Verlauf.",
+    "Zwei Wörter bleiben übrig.",
+    "1 Punkt pro richtiger Zuordnung."
+  ],
+  "seconds": 180,
+  "questions": [
+    {
+      "note": "Quelle: Google Books Ngram Viewer, deutscher Korpus",
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "images": [
+                "kurve-1.svg"
+              ]
+            },
+            "answers": [
+              "Eisenbahn"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "kurve-2.svg"
+              ]
+            },
+            "answers": [
+              "Computer"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "kurve-3.svg"
+              ]
+            },
+            "answers": [
+              "Telegramm"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "kurve-4.svg"
+              ]
+            },
+            "answers": [
+              "Fernsehen"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "kurve-5.svg"
+              ]
+            },
+            "answers": [
+              "Sputnik"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "kurve-6.svg"
+              ]
+            },
+            "answers": [
+              "Droschke"
+            ]
+          }
+        ],
+        "distractors": [
+          "Internet",
+          "Smartphone"
+        ]
+      }
+    }
+  ]
+}

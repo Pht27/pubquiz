@@ -10,18 +10,21 @@ public class Team
     public double Adjustment { get; set; }
 }
 
-/// <summary>One team's answer to one question; one entry per field.</summary>
+/// <summary>One team's answer to one question; one entry per slot, see <see cref="Scoring"/>.</summary>
 public class Answer
 {
     public required string[] Values { get; set; }
     /// <summary>Points set by the quizmaster; null means the automatic suggestion counts.</summary>
     public required double?[] Points { get; init; }
+    /// <summary>How many hints were visible when the answer was last changed.</summary>
+    public int HintsUsed { get; set; } = 1;
 }
 
 /// <summary>The persisted state of the running quiz.</summary>
 public class QuizState
 {
-    public string Id { get; init; } = Guid.NewGuid().ToString("N");
+    public required string Code { get; init; }
+    public DateTimeOffset CreatedAt { get; init; }
     /// <summary>Increases with every change, so clients can drop outdated views.</summary>
     public long Version { get; set; }
     public Phase Phase { get; set; }
@@ -34,6 +37,8 @@ public class QuizState
     public List<Team> Teams { get; init; } = [];
     /// <summary>Keyed by <see cref="AnswerKey"/>.</summary>
     public Dictionary<string, Answer> Answers { get; init; } = [];
+    /// <summary>Number of visible hints per question ("categoryId/questionIndex"); the first is always visible.</summary>
+    public Dictionary<string, int> HintsShown { get; init; } = [];
     /// <summary>Last play/pause command for the screen.</summary>
     public MediaCommand? MediaCommand { get; set; }
 
@@ -47,7 +52,7 @@ public record MediaCommand(MediaAction Action, long Nonce);
 /// <summary>A rule violation whose message is shown to the user.</summary>
 public class QuizException(string message) : Exception(message);
 
-/// <summary>All rules of the game. Not thread-safe; <see cref="QuizService"/> serializes access.</summary>
+/// <summary>All rules of the game. Not thread-safe; <see cref="QuizSession"/> serializes access.</summary>
 public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog, TimeProvider time)
 {
     /// <summary>Accepts answers that were typed in time but arrive just after closing.</summary>
@@ -209,6 +214,18 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         if (state.Phase != Phase.Question) throw new QuizException("Gerade läuft keine Frage.");
     }
 
+    // ---- Hints ----
+
+    public int HintsShown(string categoryId, int questionIndex) => state.HintsShown.GetValueOrDefault($"{categoryId}/{questionIndex}", 1);
+
+    public void ShowNextHint()
+    {
+        RequireQuestion();
+        var shown = HintsShown(Category!.Id, state.QuestionIndex);
+        if (shown >= (Question!.Hints?.Length ?? 0)) throw new QuizException("Es gibt keinen weiteren Hinweis.");
+        state.HintsShown[$"{Category.Id}/{state.QuestionIndex}"] = shown + 1;
+    }
+
     public void ControlMedia(MediaAction action) => state.MediaCommand = new MediaCommand(action, state.Version + 1);
 
     // ---- Answers ----
@@ -222,55 +239,60 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         if (!isCurrent && !isLate) throw new QuizException("Die Eingabe ist geschlossen.");
 
         var question = catalog[categoryId].Questions[questionIndex];
-        if (values.Length != question.Fields.Length || values.Any(v => v is null || v.Length > 300))
+        if (values.Length != Scoring.MaxPoints(question).Length || values.Any(v => v is null || v.Length > 300))
             throw new QuizException("Ungültige Antwort.");
 
         var key = QuizState.AnswerKey(categoryId, questionIndex, teamId);
         if (state.Answers.TryGetValue(key, out var answer))
         {
             // A changed answer invalidates an earlier manual grade.
+            if (answer.Values.SequenceEqual(values)) return;
             for (var i = 0; i < values.Length; i++)
                 if (answer.Values[i] != values[i]) answer.Points[i] = null;
             answer.Values = values;
+            answer.HintsUsed = HintsShown(categoryId, questionIndex);
         }
         else
         {
-            state.Answers[key] = new Answer { Values = values, Points = new double?[values.Length] };
+            state.Answers[key] = new Answer
+            {
+                Values = values,
+                Points = new double?[values.Length],
+                HintsUsed = HintsShown(categoryId, questionIndex),
+            };
         }
     }
 
-    public void Grade(string teamId, string categoryId, int questionIndex, int fieldIndex, double points)
+    public void Grade(string teamId, string categoryId, int questionIndex, int slot, double points)
     {
         FindTeam(teamId);
         if (!catalog.TryGetValue(categoryId, out var category)
             || questionIndex < 0 || questionIndex >= category.Questions.Length
-            || fieldIndex < 0 || fieldIndex >= category.Questions[questionIndex].Fields.Length
+            || slot < 0 || slot >= Scoring.MaxPoints(category.Questions[questionIndex]).Length
             || !double.IsFinite(points))
             throw new QuizException("Ungültige Bewertung.");
 
-        var fieldCount = category.Questions[questionIndex].Fields.Length;
+        var slotCount = Scoring.MaxPoints(category.Questions[questionIndex]).Length;
         var key = QuizState.AnswerKey(categoryId, questionIndex, teamId);
         if (!state.Answers.TryGetValue(key, out var answer))
             state.Answers[key] = answer = new Answer
             {
-                Values = Enumerable.Repeat("", fieldCount).ToArray(),
-                Points = new double?[fieldCount],
+                Values = Enumerable.Repeat("", slotCount).ToArray(),
+                Points = new double?[slotCount],
             };
-        answer.Points[fieldIndex] = points;
+        answer.Points[slot] = points;
     }
 
     public Answer? FindAnswer(string categoryId, int questionIndex, string teamId) =>
         state.Answers.GetValueOrDefault(QuizState.AnswerKey(categoryId, questionIndex, teamId));
 
-    /// <summary>Points per field: the quizmaster's grade, otherwise the automatic suggestion.</summary>
+    /// <summary>Points per slot: the quizmaster's grade, otherwise the automatic suggestion.</summary>
     public double[] PointsFor(string categoryId, int questionIndex, string teamId)
     {
-        var fields = catalog[categoryId].Questions[questionIndex].Fields;
+        var question = catalog[categoryId].Questions[questionIndex];
         var answer = FindAnswer(categoryId, questionIndex, teamId);
-        return fields
-            .Select((field, i) => answer is null ? 0
-                : answer.Points[i] ?? (AnswerMatcher.Matches(field, answer.Values[i]) ? field.Points : 0))
-            .ToArray();
+        if (answer is null) return new double[Scoring.MaxPoints(question).Length];
+        return Scoring.Suggest(question, answer.Values, answer.HintsUsed).Select((points, i) => answer.Points[i] ?? points).ToArray();
     }
 
     public double CategoryPoints(string categoryId, string teamId) =>

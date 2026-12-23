@@ -1,0 +1,137 @@
+{
+  "title": "Flaggenwahnsinn",
+  "subtitle": "Welches Land hat diese Nachbarn?",
+  "rules": [
+    "Links seht ihr Flaggen, rechts die Flaggen von Nachbarländern.",
+    "Ordnet jedem Land seine Nachbarn zu. Zwei Antworten bleiben übrig.",
+    "1 Punkt pro richtiger Zuordnung."
+  ],
+  "seconds": 180,
+  "questions": [
+    {
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "images": [
+                "ch.svg"
+              ],
+              "name": "Schweiz"
+            },
+            "answers": [
+              {
+                "images": [
+                  "de.svg",
+                  "fr.svg",
+                  "it.svg",
+                  "at.svg",
+                  "li.svg"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "be.svg"
+              ],
+              "name": "Belgien"
+            },
+            "answers": [
+              {
+                "images": [
+                  "fr.svg",
+                  "de.svg",
+                  "lu.svg",
+                  "nl.svg"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "cz.svg"
+              ],
+              "name": "Tschechien"
+            },
+            "answers": [
+              {
+                "images": [
+                  "de.svg",
+                  "pl.svg",
+                  "sk.svg",
+                  "at.svg"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "py.svg"
+              ],
+              "name": "Paraguay"
+            },
+            "answers": [
+              {
+                "images": [
+                  "ar.svg",
+                  "bo.svg",
+                  "br.svg"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "uy.svg"
+              ],
+              "name": "Uruguay"
+            },
+            "answers": [
+              {
+                "images": [
+                  "ar.svg",
+                  "br.svg"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "mn.svg"
+              ],
+              "name": "Mongolei"
+            },
+            "answers": [
+              {
+                "images": [
+                  "ru.svg",
+                  "cn.svg"
+                ]
+              }
+            ]
+          }
+        ],
+        "distractors": [
+          {
+            "images": [
+              "lv.svg",
+              "ru.svg"
+            ]
+          },
+          {
+            "images": [
+              "be.svg",
+              "fr.svg",
+              "de.svg"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

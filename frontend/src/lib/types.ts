@@ -23,12 +23,37 @@ export interface Field {
   solution: string | null
 }
 
+export interface Item {
+  label: string
+  text: string | null
+  images: string[]
+  name: string | null
+}
+
+export interface Matching {
+  prompts: Item[]
+  options: Item[]
+  counts: number[]
+  solutions: number[][] | null
+}
+
+export interface Grouping {
+  items: Item[]
+  groupCount: number
+  groupSize: number
+  solutions: { title: string; items: number[] }[] | null
+}
+
 export interface Question {
   text: string | null
   cloze: string | null
   media: Media[]
   solutionMedia: Media[]
+  /** One entry per slot of an answer. */
   fields: Field[]
+  matching: Matching | null
+  grouping: Grouping | null
+  hints: { texts: string[]; shown: number; total: number; worth: number } | null
   note: string | null
 }
 
@@ -53,8 +78,15 @@ export interface MediaCommand {
   nonce: number
 }
 
+export interface QuizSummary {
+  code: string
+  createdAt: string
+  phase: Phase
+  teams: string[]
+}
+
 export interface QuizView {
-  quizId: string
+  code: string
   version: number
   step: string
   phase: Phase

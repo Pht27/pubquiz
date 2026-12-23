@@ -1,0 +1,95 @@
+import type { Grouping, Item, Matching } from '../lib/types'
+
+/** Pictures and text of an item, plus its name once that is known. */
+export function ItemContent({ item, imageClass }: { item: Item; imageClass: string }) {
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-2">
+      {item.images.map((url) => (
+        <img key={url} src={url} alt="" className={`rounded-sm object-contain ${imageClass}`} />
+      ))}
+      {item.text && <span className="min-w-0 break-words">{item.text}</span>}
+      {item.name && <span className="text-brass font-bold">{item.name}</span>}
+    </span>
+  )
+}
+
+export function Label({ children }: { children: string }) {
+  return <span className="font-display text-brass w-[1.4em] shrink-0 text-center">{children}</span>
+}
+
+/** Prompts and options side by side for the screen; the options move to their prompts during the reveal. */
+export function MatchingBoard({ matching }: { matching: Matching }) {
+  const { prompts, options, solutions } = matching
+  // Few items get more room.
+  const dense = options.length > 6
+  const imageClass = (count: number) => (count === 1 ? 'h-[14vh]' : count === 2 ? 'h-[9vh]' : 'h-[5vh]')
+  const cell = `border-rail bg-bar flex min-h-0 items-center gap-3 rounded-xl border-2 px-4 py-1 ${dense ? 'text-3xl' : 'text-4xl'}`
+
+  if (solutions)
+    return (
+      <ul className="grid content-center gap-2">
+        {prompts.map((prompt, i) => (
+          <li key={prompt.label} className={cell}>
+            <Label>{prompt.label}</Label>
+            <ItemContent item={prompt} imageClass="h-[7vh]" />
+            <span className="text-muted" aria-hidden>
+              →
+            </span>
+            {solutions[i].map((option) => (
+              <span key={option} className="flex min-w-0 items-center">
+                <Label>{options[option].label}</Label>
+                <ItemContent item={options[option]} imageClass={options[option].images.length > 3 ? 'h-[4vh]' : 'h-[7vh]'} />
+              </span>
+            ))}
+          </li>
+        ))}
+      </ul>
+    )
+
+  return (
+    <div className="grid min-h-0 flex-1 grid-cols-2 gap-10">
+      {[prompts, options].map((items, column) => (
+        <ul key={column} className={`grid min-h-0 auto-rows-fr gap-2 ${items.length > 4 ? 'grid-cols-2' : ''}`}>
+          {items.map((item) => (
+            <li key={item.label} className={cell}>
+              <Label>{item.label}</Label>
+              <ItemContent item={item} imageClass={imageClass(item.images.length)} />
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  )
+}
+
+export function GroupingBoard({ grouping }: { grouping: Grouping }) {
+  const { items, solutions, groupSize } = grouping
+  if (solutions)
+    return (
+      <ul className="space-y-4">
+        {solutions.map((group) => (
+          <li key={group.title} className="border-rail bg-bar space-y-2 rounded-xl border-2 p-4">
+            <p className="text-4xl font-bold">{group.title}</p>
+            <ul className="flex flex-wrap gap-x-8 gap-y-1 text-2xl">
+              {group.items.map((i) => (
+                <li key={i} className="flex items-center gap-1">
+                  <Label>{items[i].label}</Label>
+                  <ItemContent item={items[i]} imageClass="h-[8vh]" />
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    )
+  return (
+    <ul className="grid min-h-0 flex-1 auto-rows-fr gap-5" style={{ gridTemplateColumns: `repeat(${groupSize}, 1fr)` }}>
+      {items.map((item) => (
+        <li key={item.label} className="border-rail bg-bar flex min-h-0 items-center gap-4 rounded-xl border-2 p-5 text-5xl font-bold">
+          <Label>{item.label}</Label>
+          <ItemContent item={item} imageClass="h-[16vh]" />
+        </li>
+      ))}
+    </ul>
+  )
+}

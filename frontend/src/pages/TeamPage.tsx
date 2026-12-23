@@ -1,33 +1,36 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { GroupingInput, MatchingInput } from '../components/AnswerInputs'
 import { Cloze } from '../components/Cloze'
 import { Countdown } from '../components/Countdown'
 import { rankTeams } from '../components/Standings'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
 import { formatPoints, pointsLabel } from '../lib/format'
+import { formatSlot } from '../lib/answers'
+import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type ReceivedView } from '../lib/useQuiz'
 import { useWakeLock } from '../lib/useWakeLock'
 
-const STORAGE_KEY = 'pubquiz.teamId'
-
 export function TeamPage() {
-  const [teamId, setTeamId] = useState(() => localStorage.getItem(STORAGE_KEY))
+  const code = useQuizCode()
+  const storageKey = `pubquiz.team.${code}`
+  const [teamId, setTeamId] = useState(() => localStorage.getItem(storageKey))
 
   const enter = (id: string) => {
-    localStorage.setItem(STORAGE_KEY, id)
+    localStorage.setItem(storageKey, id)
     setTeamId(id)
   }
   const leave = useCallback(() => {
-    localStorage.removeItem(STORAGE_KEY)
+    localStorage.removeItem(storageKey)
     setTeamId(null)
-  }, [])
+  }, [storageKey])
 
-  return teamId ? <Play teamId={teamId} onGone={leave} /> : <Join onJoined={enter} />
+  return teamId ? <Play code={code} teamId={teamId} onGone={leave} /> : <Join code={code} onJoined={enter} />
 }
 
-function Join({ onJoined }: { onJoined: (teamId: string) => void }) {
-  const { view, connected, error, clearError, call } = useQuiz('screen')
+function Join({ code, onJoined }: { code: string; onJoined: (teamId: string) => void }) {
+  const { view, gone, connected, error, clearError, call } = useQuiz(code, 'screen')
   const [name, setName] = useState('')
-  if (!view) return <Loading />
+  if (gone || !view) return <Loading gone={gone} />
 
   const join = async (event: FormEvent) => {
     event.preventDefault()
@@ -64,11 +67,11 @@ function Join({ onJoined }: { onJoined: (teamId: string) => void }) {
   )
 }
 
-function Play({ teamId, onGone }: { teamId: string; onGone: () => void }) {
-  const { view, connected, callOrThrow } = useQuiz('team', teamId, onGone)
+function Play({ code, teamId, onGone }: { code: string; teamId: string; onGone: () => void }) {
+  const { view, gone, connected, callOrThrow } = useQuiz(code, 'team', teamId, onGone)
   useWakeLock()
   const team = view?.teams.find((t) => t.id === teamId)
-  if (!view || !team) return <Loading />
+  if (gone || !view || !team) return <Loading gone={gone} />
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 p-5">
@@ -101,7 +104,7 @@ function TeamContent(props: { view: ReceivedView; teamId: string; connected: boo
         </section>
       )
     case 'question':
-      return <AnswerForm key={`${view.quizId}/${view.category!.id}/${view.questionIndex}`} {...props} />
+      return <AnswerForm key={`${view.category!.id}/${view.questionIndex}`} {...props} />
     case 'grading':
       return <Message title="Stifte weg!" text="Eure Antworten werden gerade ausgewertet." />
     case 'reveal':
@@ -170,8 +173,7 @@ function AnswerForm({ view, teamId, connected, callOrThrow }: {
   // The quizmaster may move on while the last keystrokes are still waiting.
   useEffect(() => () => void save(), [save])
 
-  const change = (index: number, value: string) => {
-    const next = values.with(index, value)
+  const change = (next: string[]) => {
     unsaved.current = next
     setValues(next)
     setStatus('saving')
@@ -184,8 +186,24 @@ function AnswerForm({ view, teamId, connected, callOrThrow }: {
         {question.text && <p className="text-lg">{question.text}</p>}
         {question.cloze && <Cloze text={question.cloze} fields={question.fields} />}
       </div>
+      {question.hints && (
+        <div className="border-rail space-y-2 border-l-4 pl-4">
+          <ul className="space-y-1 text-lg">
+            {question.hints.texts.map((hint) => (
+              <li key={hint}>{hint}</li>
+            ))}
+          </ul>
+          <p className="text-brass font-semibold">Eine Antwort oder Änderung zählt jetzt {pointsLabel(question.hints.worth)}.</p>
+        </div>
+      )}
       <Countdown view={view} />
-      {question.fields.map((field, i) => (
+      {question.matching && (
+        <MatchingInput matching={question.matching} values={values} disabled={!inputOpen} onChange={change} />
+      )}
+      {question.grouping && (
+        <GroupingInput grouping={question.grouping} values={values} disabled={!inputOpen} onChange={change} />
+      )}
+      {!question.matching && !question.grouping && question.fields.map((field, i) => (
         <label key={i} className="block space-y-2">
           <span className="font-semibold">{field.label}</span>
           <input
@@ -195,7 +213,7 @@ function AnswerForm({ view, teamId, connected, callOrThrow }: {
             disabled={!inputOpen}
             autoComplete="off"
             autoCorrect="off"
-            onChange={(e) => change(i, e.target.value)}
+            onChange={(e) => change(values.with(i, e.target.value))}
           />
         </label>
       ))}
@@ -212,15 +230,21 @@ function AnswerForm({ view, teamId, connected, callOrThrow }: {
 
 function OwnResult({ view, teamId }: { view: ReceivedView; teamId: string }) {
   const answer = view.answers.find((a) => a.teamId === teamId)
+  const question = view.question!
+  const { matching } = question
+  const solution = (slot: number) =>
+    matching?.solutions
+      ? [matching.prompts[slot].name, matching.solutions[slot].map((o) => matching.options[o].label).join(' + ')].filter(Boolean).join(': ')
+      : question.fields[slot].solution
   return (
     <section className="space-y-5">
       <h1 className="font-display text-brass text-3xl">Auflösung {view.questionIndex + 1}</h1>
-      {view.question!.fields.map((field, i) => (
+      {question.fields.map((field, i) => (
         <div key={i} className="border-rail bg-bar space-y-1 rounded-xl border-2 p-4">
           <p className="text-muted">{field.label}</p>
-          <p className="text-xl font-bold">{field.solution}</p>
+          {solution(i) && <p className="text-xl font-bold">{solution(i)}</p>}
           <p className="flex justify-between gap-4">
-            <span className="min-w-0 break-words">Eure Antwort: {answer?.values[i].trim() || 'keine'}</span>
+            <span className="min-w-0 break-words">Eure Antwort: {formatSlot(question, i, answer?.values[i] ?? '') || 'keine'}</span>
             <span className={`shrink-0 font-bold ${answer?.points[i] ? 'text-correct' : 'text-wrong'}`}>
               +{formatPoints(answer?.points[i] ?? 0)}
             </span>

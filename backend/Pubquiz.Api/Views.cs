@@ -3,10 +3,21 @@ namespace Pubquiz.Api;
 public enum Role { Screen, Team, Master }
 
 public record CategoryView(string Id, string Title, string? Subtitle, string[] Rules, int QuestionCount);
-/// <summary><paramref name="Solution"/> is only set for the quizmaster and during the reveal.</summary>
+// Solutions and item names are only set for the quizmaster and during the reveal.
 public record FieldView(string Label, double Points, string? Solution);
+public record ItemView(string Label, string? Text, string[] Images, string? Name);
+/// <summary><paramref name="Counts"/>: how many options belong to each prompt.</summary>
+public record MatchingView(ItemView[] Prompts, ItemView[] Options, int[] Counts, int[][]? Solutions);
+public record GroupSolutionView(string Title, int[] Items);
+public record GroupingView(ItemView[] Items, int GroupCount, int GroupSize, GroupSolutionView[]? Solutions);
+/// <summary>
+/// <paramref name="Texts"/> has only the visible hints unless solutions may be seen;
+/// <paramref name="Worth"/> is what an answer given now is worth.
+/// </summary>
+public record HintsView(string[] Texts, int Shown, int Total, double Worth);
 public record MediaView(MediaType Type, string Url);
-public record QuestionView(string? Text, string? Cloze, MediaView[] Media, MediaView[] SolutionMedia, FieldView[] Fields, string? Note);
+public record QuestionView(string? Text, string? Cloze, MediaView[] Media, MediaView[] SolutionMedia,
+    FieldView[] Fields, MatchingView? Matching, GroupingView? Grouping, HintsView? Hints, string? Note);
 public record TimerView(double RemainingMs, double TotalMs);
 public record AnswerView(string TeamId, string[] Values, double[] Points, bool[] Graded);
 public record TeamView(string Id, string Name, bool Connected, bool HasAnswered, double Total, double CategoryPoints);
@@ -14,7 +25,7 @@ public record GradingView(int QuestionIndex, QuestionView Question, AnswerView[]
 public record MasterView(CategoryView[] Catalog, GradingView[] Grading);
 
 public record QuizView(
-    string QuizId,
+    string Code,
     long Version,
     string Step,
     Phase Phase,
@@ -59,10 +70,10 @@ public static class ViewBuilder
             .ToArray();
 
         return new QuizView(
-            state.Id, state.Version, quiz.Step, state.Phase, state.CategoryIndex, state.QuestionIndex,
+            state.Code, state.Version, quiz.Step, state.Phase, state.CategoryIndex, state.QuestionIndex,
             state.CategoryIds.Select(id => ToView(catalog[id])).ToArray(),
             category is null ? null : ToView(category),
-            quiz.Question is null ? null : ToView(category!, quiz.Question, showSolution, isMaster),
+            quiz.Question is null ? null : ToView(category!, quiz.Question, quiz.HintsShown(category!.Id, state.QuestionIndex), showSolution, isMaster),
             quiz.InputOpen,
             state.TimerEndsAt is { } end ? new TimerView(Math.Max(0, (end - now).TotalMilliseconds), state.TimerTotalSeconds * 1000) : null,
             state.MediaCommand,
@@ -75,21 +86,39 @@ public static class ViewBuilder
             !isMaster ? null : new MasterView(
                 catalog.Values.Select(ToView).ToArray(),
                 category is null ? [] : category.Questions
-                    .Select((q, i) => new GradingView(i, ToView(category, q, true, true),
+                    .Select((q, i) => new GradingView(i, ToView(category, q, quiz.HintsShown(category.Id, i), true, true),
                         state.Teams.Select(t => BuildAnswer(category.Id, i, t, true)).ToArray()))
                     .ToArray()));
     }
 
     private static CategoryView ToView(Category c) => new(c.Id, c.Title, c.Subtitle, c.Rules ?? [], c.Questions.Length);
 
-    private static QuestionView ToView(Category category, Question q, bool showSolution, bool isMaster)
+    private static QuestionView ToView(Category category, Question q, int hintsShown, bool showSolution, bool isMaster)
     {
-        MediaView[] ToMedia(Media[]? media) =>
-            (media ?? []).Select(m => new MediaView(m.Type, $"/media/{category.Id}/{Uri.EscapeDataString(m.File)}")).ToArray();
+        string Url(string file) => $"/media/{category.Id}/{Uri.EscapeDataString(file)}";
+        MediaView[] ToMedia(Media[]? media) => (media ?? []).Select(m => new MediaView(m.Type, Url(m.File))).ToArray();
+        ItemView[] ToItems(Item[] items, bool letters = false) => items.Select((item, i) => new ItemView(
+            letters ? ((char)('A' + i)).ToString() : (i + 1).ToString(),
+            item.Text, (item.Images ?? []).Select(Url).ToArray(), showSolution ? item.Name : null)).ToArray();
+
+        var points = Scoring.MaxPoints(q);
+        FieldView[] fields = q.Fields is not null
+            ? q.Fields.Select(f => new FieldView(f.Label, f.Points, showSolution ? f.Solution : null)).ToArray()
+            : q.Matching is not null
+                ? points.Select((p, i) => new FieldView((i + 1).ToString(), p, null)).ToArray()
+                : points.Select((p, i) => new FieldView(i % 2 == 0 ? $"Gruppe {i / 2 + 1}" : $"Gemeinsamkeit {i / 2 + 1}", p, null)).ToArray();
 
         return new QuestionView(
             q.Text, q.Cloze, ToMedia(q.Media), showSolution ? ToMedia(q.SolutionMedia) : [],
-            q.Fields.Select(f => new FieldView(f.Label, f.Points, showSolution ? f.Solution : null)).ToArray(),
+            fields,
+            q.MatchBoard is not { } match ? null : new MatchingView(
+                ToItems(match.Prompts), ToItems(match.Options, letters: true),
+                match.Solutions.Select(s => s.Length).ToArray(), showSolution ? match.Solutions : null),
+            q.GroupBoard is not { } board ? null : new GroupingView(
+                ToItems(board.Items), board.Solutions.Length, board.Items.Length / board.Solutions.Length,
+                showSolution ? q.Grouping!.Groups.Select((g, i) => new GroupSolutionView(g.Title, board.Solutions[i])).ToArray() : null),
+            q.Hints is null ? null : new HintsView(
+                showSolution ? q.Hints : q.Hints.Take(hintsShown).ToArray(), hintsShown, q.Hints.Length, Math.Max(0, points.Max() - (hintsShown - 1))),
             isMaster ? q.Note : null);
     }
 }

@@ -1,0 +1,59 @@
+{
+  "title": "Exportnationen",
+  "subtitle": "Wer verkauft was?",
+  "rules": [
+    "Links seht ihr typische Exportgüter eines Landes.",
+    "Ordnet das passende Land zu. Zwei Länder bleiben übrig.",
+    "1 Punkt pro richtiger Zuordnung."
+  ],
+  "seconds": 180,
+  "questions": [
+    {
+      "note": "Filler ohne Quelle, vor dem Quiz prüfen!",
+      "matching": {
+        "pairs": [
+          {
+            "prompt": "Kupfer, Lachs, Kirschen, Lithium",
+            "answers": [
+              "Chile"
+            ]
+          },
+          {
+            "prompt": "Aluminium, Fischfilet, Ferrosilizium",
+            "answers": [
+              "Island"
+            ]
+          },
+          {
+            "prompt": "Kakaobohnen, Kautschuk, Gold, Cashewkerne",
+            "answers": [
+              "Elfenbeinküste"
+            ]
+          },
+          {
+            "prompt": "T-Shirts, Hosen, Pullover",
+            "answers": [
+              "Bangladesch"
+            ]
+          },
+          {
+            "prompt": "Milchpulver, Butter, Lammfleisch, Holz",
+            "answers": [
+              "Neuseeland"
+            ]
+          },
+          {
+            "prompt": "Diamanten, Kupfer, Rindfleisch",
+            "answers": [
+              "Botswana"
+            ]
+          }
+        ],
+        "distractors": [
+          "Norwegen",
+          "Peru"
+        ]
+      }
+    }
+  ]
+}

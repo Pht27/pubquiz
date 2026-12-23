@@ -16,9 +16,10 @@ function readableError(error: unknown) {
 }
 
 /** Keeps a live connection to the quiz, reconnecting for as long as the page is open. */
-export function useQuiz(role: Role, teamId: string | null = null, onTeamGone?: () => void) {
+export function useQuiz(code: string, role: Role, teamId: string | null = null, onTeamGone?: () => void) {
   const [view, setView] = useState<ReceivedView | null>(null)
   const [connected, setConnected] = useState(false)
+  const [gone, setGone] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const connectionRef = useRef<HubConnection | null>(null)
   const onTeamGoneRef = useRef(onTeamGone)
@@ -46,11 +47,15 @@ export function useQuiz(role: Role, teamId: string | null = null, onTeamGone?: (
       // The server may have restarted, so versions are only comparable within one connection.
       newest = -1
       try {
-        accept(await connection.invoke<QuizView>('Watch', role, teamId))
+        accept(await connection.invoke<QuizView>('Watch', code, role, teamId))
         if (!disposed) setConnected(true)
       } catch (e) {
         if (disposed) return
-        if (role === 'team' && String(e).includes('HubException')) onTeamGoneRef.current?.()
+        if (String(e).includes('HubException')) {
+          // The join page finds out whether only the team is gone or the whole quiz.
+          if (role === 'team') onTeamGoneRef.current?.()
+          else setGone(true)
+        }
         else setTimeout(() => !disposed && connection.state === 'Connected' && void watch(), RETRY_MS)
       }
     }
@@ -68,6 +73,7 @@ export function useQuiz(role: Role, teamId: string | null = null, onTeamGone?: (
 
     connection.on('view', accept)
     connection.on('teamGone', () => !disposed && onTeamGoneRef.current?.())
+    connection.on('quizGone', () => !disposed && setGone(true))
     connection.onreconnecting(() => !disposed && setConnected(false))
     connection.onreconnected(watch)
     void start()
@@ -76,9 +82,10 @@ export function useQuiz(role: Role, teamId: string | null = null, onTeamGone?: (
       disposed = true
       setView(null)
       setConnected(false)
+      setGone(false)
       if (connection.state === 'Connected') void connection.stop()
     }
-  }, [role, teamId])
+  }, [code, role, teamId])
 
   /** Calls the server. Shows errors to the user and returns undefined in that case. */
   const call = useCallback(async <T = void>(method: string, ...args: unknown[]): Promise<T | undefined> => {
@@ -100,7 +107,7 @@ export function useQuiz(role: Role, teamId: string | null = null, onTeamGone?: (
 
   const clearError = useCallback(() => setError(null), [])
 
-  return { view, connected, error, clearError, call, callOrThrow }
+  return { view, gone, connected, error, clearError, call, callOrThrow }
 }
 
 export type Call = ReturnType<typeof useQuiz>['call']

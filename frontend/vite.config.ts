@@ -10,6 +10,7 @@ export default defineConfig({
     proxy: {
       '/hub': { target: backend, ws: true },
       '/media': backend,
+      '/api': backend,
     },
   },
 })

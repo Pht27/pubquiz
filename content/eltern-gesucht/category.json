@@ -1,0 +1,96 @@
+{
+  "title": "Eltern gesucht",
+  "subtitle": "Wer sind die Eltern?",
+  "rules": [
+    "Jedes Baby ist eine Mischung aus zwei Promis.",
+    "Ordnet jedem Baby zwei Eltern zu.",
+    "1 Punkt pro richtigem Elternteil."
+  ],
+  "seconds": 240,
+  "questions": [
+    {
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "images": [
+                "baby-1.jpg"
+              ]
+            },
+            "answers": [
+              {
+                "images": [
+                  "1a.jpg"
+                ]
+              },
+              {
+                "images": [
+                  "1b.jpg"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "baby-2.jpg"
+              ]
+            },
+            "answers": [
+              {
+                "images": [
+                  "2a.jpg"
+                ]
+              },
+              {
+                "images": [
+                  "2b.jpg"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "baby-3.jpg"
+              ]
+            },
+            "answers": [
+              {
+                "images": [
+                  "3a.jpg"
+                ],
+                "name": "Markus Söder"
+              },
+              {
+                "images": [
+                  "3b.jpg"
+                ],
+                "name": "Robert Habeck"
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "baby-4.jpg"
+              ]
+            },
+            "answers": [
+              {
+                "images": [
+                  "4a.jpg"
+                ]
+              },
+              {
+                "images": [
+                  "4b.jpg"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

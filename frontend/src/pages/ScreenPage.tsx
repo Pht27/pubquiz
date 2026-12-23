@@ -1,19 +1,22 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState } from 'react'
+import { GroupingBoard, MatchingBoard } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
 import { Countdown } from '../components/Countdown'
 import { Standings, rankTeams } from '../components/Standings'
 import { Loading, Offline } from '../components/Status'
+import { formatSlot } from '../lib/answers'
 import { formatPoints } from '../lib/format'
-import type { Media, MediaCommand } from '../lib/types'
+import type { Answer, Media, MediaCommand, Question } from '../lib/types'
+import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type ReceivedView } from '../lib/useQuiz'
 import { useWakeLock } from '../lib/useWakeLock'
 
 export function ScreenPage() {
-  const { view, connected } = useQuiz('screen')
+  const { view, gone, connected } = useQuiz(useQuizCode(), 'screen')
   const [started, setStarted] = useState(false)
   useWakeLock()
-  if (!view) return <Loading />
+  if (gone || !view) return <Loading gone={gone} />
 
   if (!started) {
     const start = () => {
@@ -90,7 +93,7 @@ function ScreenContent({ view }: { view: ReceivedView }) {
 }
 
 function Lobby({ view }: { view: ReceivedView }) {
-  const url = `${location.origin}/team`
+  const url = `${location.origin}/${view.code}/team`
   return (
     <section className="grid flex-1 grid-cols-[1fr_auto] items-center gap-16">
       <div className="space-y-8">
@@ -141,12 +144,15 @@ function QuestionScreen({ view }: { view: ReceivedView }) {
             <Cloze text={question.cloze} fields={question.fields} />
           </div>
         )}
+        {question.hints && <Hints hints={question.hints} />}
+        {question.matching && <MatchingBoard matching={question.matching} />}
+        {question.grouping && <GroupingBoard grouping={question.grouping} />}
         <MediaList media={question.media} command={view.mediaCommand} />
       </div>
       <footer className="space-y-4">
         <Countdown view={view} large />
         <p className="text-muted flex justify-between text-2xl font-semibold">
-          <span>{view.inputOpen ? question.fields.map((f) => f.label).join(' · ') : 'Zeit abgelaufen!'}</span>
+          <span>{view.inputOpen ? instruction(question) : 'Zeit abgelaufen!'}</span>
           <span>
             {answered} von {view.teams.length} Teams haben geantwortet
           </span>
@@ -154,6 +160,47 @@ function QuestionScreen({ view }: { view: ReceivedView }) {
       </footer>
     </>
   )
+}
+
+function instruction(question: Question) {
+  if (question.matching) return 'Ordnet zu!'
+  if (question.grouping) return `Bildet ${question.grouping.groupCount} Gruppen und sagt, was sie verbindet!`
+  return question.fields.map((f) => f.label).join(' · ')
+}
+
+function Hints({ hints }: { hints: NonNullable<Question['hints']> }) {
+  return (
+    <ol className="space-y-5 text-5xl font-bold">
+      {Array.from({ length: hints.total }, (_, i) => (
+        <li key={i} className="border-rail flex gap-6 rounded-xl border-2 px-6 py-4">
+          <span className="text-brass">{i + 1}</span>
+          {hints.texts[i] ?? <span className="text-rail">…</span>}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** Matching answers are short enough for one line; everything else gets a line per slot. */
+function TeamAnswer({ question, answer }: { question: Question; answer: Answer }) {
+  const color = (slot: number) => (answer.points[slot] > 0 ? 'text-correct' : 'text-wrong')
+  if (question.matching)
+    return (
+      <p className="flex flex-wrap items-baseline gap-x-6 text-2xl font-bold">
+        {answer.values.map((value, i) => (
+          <span key={i} className={color(i)}>
+            {i + 1}: {formatSlot(question, i, value) || '–'}
+          </span>
+        ))}
+        <span className="ml-auto">+{formatPoints(answer.points.reduce((sum, p) => sum + p, 0))}</span>
+      </p>
+    )
+  return answer.values.map((value, i) => (
+    <p key={i} className={`flex justify-between gap-4 ${question.grouping ? 'text-xl' : 'text-2xl'}`}>
+      <span className="min-w-0 break-words">{formatSlot(question, i, value) || 'keine Antwort'}</span>
+      <span className={`font-bold ${color(i)}`}>+{formatPoints(answer.points[i])}</span>
+    </p>
+  ))
 }
 
 function RevealScreen({ view }: { view: ReceivedView }) {
@@ -170,8 +217,11 @@ function RevealScreen({ view }: { view: ReceivedView }) {
               <Cloze text={question.cloze} fields={question.fields} />
             </div>
           )}
+          {question.matching && <MatchingBoard matching={question.matching} />}
+          {question.grouping && <GroupingBoard grouping={question.grouping} />}
+          {question.hints && <p className="text-3xl">{question.hints.texts.join(' · ')}</p>}
           <MediaList media={media} command={view.mediaCommand} compact />
-          {!question.cloze && (
+          {!question.cloze && !question.matching && !question.grouping && (
             <dl className="space-y-3">
               {question.fields.map((field, i) => (
                 <div key={i}>
@@ -182,20 +232,13 @@ function RevealScreen({ view }: { view: ReceivedView }) {
             </dl>
           )}
         </div>
-        <ul className="w-2/5 shrink-0 space-y-4">
+        <ul className={`shrink-0 space-y-4 ${question.matching ? 'w-1/3' : 'w-2/5'}`}>
           {view.answers.map((answer) => (
-            <li key={answer.teamId} className="border-rail bg-bar rounded-xl border-2 p-5">
+            <li key={answer.teamId} className="border-rail bg-bar rounded-xl border-2 p-4">
               <p className="text-brass text-2xl font-bold break-words">
                 {view.teams.find((t) => t.id === answer.teamId)?.name}
               </p>
-              {answer.values.map((value, i) => (
-                <p key={i} className="flex justify-between gap-4 text-2xl">
-                  <span className="min-w-0 break-words">{value.trim() || 'keine Antwort'}</span>
-                  <span className={`font-bold ${answer.points[i] > 0 ? 'text-correct' : 'text-wrong'}`}>
-                    +{formatPoints(answer.points[i])}
-                  </span>
-                </p>
-              ))}
+              <TeamAnswer question={question} answer={answer} />
             </li>
           ))}
         </ul>

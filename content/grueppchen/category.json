@@ -1,0 +1,159 @@
+{
+  "title": "Geschichtsträchtige Grüppchen",
+  "subtitle": "Was gehört zusammen?",
+  "rules": [
+    "Teilt die neun Felder in drei Dreiergruppen ein.",
+    "1 Punkt pro richtiger Gruppe.",
+    "1 Punkt, wenn ihr sagen könnt, was die Gruppe verbindet."
+  ],
+  "seconds": 240,
+  "questions": [
+    {
+      "text": "Neun Daten",
+      "grouping": {
+        "groups": [
+          {
+            "title": "Geburtstage von Bundeskanzlern",
+            "items": [
+              {
+                "text": "17.07.1954",
+                "name": "Angela Merkel"
+              },
+              {
+                "text": "07.04.1944",
+                "name": "Gerhard Schröder"
+              },
+              {
+                "text": "03.04.1930",
+                "name": "Helmut Kohl"
+              }
+            ],
+            "accepted": [
+              "Geburtstage Kanzler",
+              "Bundeskanzler",
+              "Kanzler"
+            ]
+          },
+          {
+            "title": "Kriegsenden",
+            "items": [
+              {
+                "text": "08.05.1945",
+                "name": "Zweiter Weltkrieg in Europa"
+              },
+              {
+                "text": "11.11.1918",
+                "name": "Erster Weltkrieg"
+              },
+              {
+                "text": "24.10.1648",
+                "name": "Dreißigjähriger Krieg"
+              }
+            ],
+            "accepted": [
+              "Kriegsende",
+              "Ende von Kriegen",
+              "Frieden"
+            ]
+          },
+          {
+            "title": "Staatsgründungen",
+            "items": [
+              {
+                "text": "23.05.1949",
+                "name": "Bundesrepublik Deutschland"
+              },
+              {
+                "text": "04.07.1776",
+                "name": "USA"
+              },
+              {
+                "text": "18.01.1871",
+                "name": "Deutsches Reich"
+              }
+            ],
+            "accepted": [
+              "Gründungen",
+              "Staatsgründung",
+              "Gründungen von Staaten",
+              "Gründungsdaten"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "Neun Orte",
+      "grouping": {
+        "groups": [
+          {
+            "title": "Austragungsorte Olympischer Sommerspiele",
+            "items": [
+              {
+                "text": "Athen",
+                "name": "1896 und 2004"
+              },
+              {
+                "text": "Montreal",
+                "name": "1976"
+              },
+              {
+                "text": "Seoul",
+                "name": "1988"
+              }
+            ],
+            "accepted": [
+              "Olympia",
+              "Olympische Spiele",
+              "Sommerspiele"
+            ]
+          },
+          {
+            "title": "Orte von Friedensverträgen",
+            "items": [
+              {
+                "text": "Versailles",
+                "name": "1919, Erster Weltkrieg"
+              },
+              {
+                "text": "Münster",
+                "name": "1648, Westfälischer Friede"
+              },
+              {
+                "text": "Dayton",
+                "name": "1995, Bosnienkrieg"
+              }
+            ],
+            "accepted": [
+              "Friedensverträge",
+              "Friedensschlüsse",
+              "Frieden"
+            ]
+          },
+          {
+            "title": "Geburtsorte von Komponisten",
+            "items": [
+              {
+                "text": "Bonn",
+                "name": "Beethoven"
+              },
+              {
+                "text": "Salzburg",
+                "name": "Mozart"
+              },
+              {
+                "text": "Eisenach",
+                "name": "Bach"
+              }
+            ],
+            "accepted": [
+              "Komponisten",
+              "Geburtsorte Komponisten",
+              "Musiker"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

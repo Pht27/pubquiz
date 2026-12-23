@@ -3,7 +3,7 @@
 Web-App für den Quizabend: Quizmaster steuern, Teams antworten per Handy, die Leinwand zeigt Fragen und Punkte.
 Was sie können soll, steht in [docs/anforderungen.md](docs/anforderungen.md).
 
-- `backend/`: .NET 10 mit SignalR. Das laufende Quiz liegt im Speicher und in einer JSON-Datei.
+- `backend/`: .NET 10 mit SignalR. Mehrere Quizze können gleichzeitig laufen, jedes mit eigenem Code. Sie liegen im Speicher und je in einer JSON-Datei. Nach 30 Tagen ohne Änderung werden sie beim nächsten Serverstart gelöscht.
 - `frontend/`: React, Vite, Tailwind
 - `content/`: Fragen und Medien
 - `deploy/`: Dockerfile, Compose, Caddy-Config
@@ -47,10 +47,35 @@ Nach Änderungen das Backend neu starten. Fehler, etwa eine fehlende Datei, meld
 }
 ```
 
+Statt `fields` kann eine Frage auch `matching` oder `grouping` haben. Optionen und Felder mischt die App selbst.
+Ein Element ist entweder nur ein Text oder ein Objekt mit `text`, `images` und `name`. Den Namen zeigt erst die Auflösung.
+
+```jsonc
+// Zuordnen: 1 Punkt pro richtiger Antwort, mehrere Antworten pro Paar sind möglich
+{
+  "matching": {
+    "pairs": [{ "prompt": { "images": ["ch.svg"], "name": "Schweiz" }, "answers": [{ "images": ["de.svg", "fr.svg"] }] }],
+    "distractors": ["bleibt übrig"]
+  }
+}
+
+// Gruppieren: 1 Punkt pro richtiger Gruppe, 1 Punkt pro erkannter Gemeinsamkeit
+{
+  "grouping": {
+    "groups": [{ "title": "Kriegsenden", "accepted": ["Frieden"], "items": [{ "text": "11.11.1918", "name": "Erster Weltkrieg" }] }]
+  }
+}
+
+// Stufenweise Hinweise: jede Stufe nach der ersten kostet einen Punkt
+{ "hints": ["Eier, Zucker", "Mehl"], "fields": [{ "label": "Gericht", "solution": "Frankfurter Kranz", "points": 4 }] }
+```
+
+Quellen: Flaggen aus [flag-icons](https://github.com/lipis/flag-icons) (MIT), Wortkurven aus dem Google Books Ngram Viewer.
+
 ## Deployment
 
 Ein Push auf `main` testet, lädt den Code auf den Server, baut dort das Image und bindet die Seite an Caddy an
 (`caddy-site` aus dem Infra-Repo). Nötige Secrets im GitHub-Repo, Werte wie bei Doko:
 `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`.
 
-Ein Deploy startet die App neu. Das laufende Quiz bleibt erhalten, solange die gespielten Fragen noch zum Inhalt passen.
+Ein Deploy startet die App neu. Laufende Quizze bleiben erhalten, solange ihre Fragen noch zum Inhalt passen.

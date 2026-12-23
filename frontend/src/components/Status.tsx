@@ -1,4 +1,15 @@
-export function Loading() {
+import { Link } from 'react-router-dom'
+
+export function Loading({ gone = false }: { gone?: boolean }) {
+  if (gone)
+    return (
+      <main className="grid min-h-dvh place-content-center gap-4 p-6 text-center text-xl">
+        <p>Dieses Quiz gibt es nicht mehr.</p>
+        <Link to="/" className="btn-primary">
+          Alle Quizze
+        </Link>
+      </main>
+    )
   return <p className="text-muted grid min-h-dvh place-items-center text-xl">Verbinde …</p>
 }
 

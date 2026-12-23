@@ -1,0 +1,61 @@
+{
+  "title": "Jeder kann kochen",
+  "subtitle": "Welches Gericht ist das?",
+  "rules": [
+    "Die Zutaten werden in vier Stufen aufgedeckt.",
+    "Eine richtige Antwort bringt 4 Punkte, mit jeder weiteren Stufe einen weniger.",
+    "Es zählt der Zeitpunkt eurer letzten Änderung. Falsch sind 0 Punkte."
+  ],
+  "seconds": 120,
+  "questions": [
+    {
+      "hints": [
+        "Eier, Zucker",
+        "Mehl, Speisestärke, Backpulver",
+        "Butter, Vanillepudding",
+        "Rotes Gelee, Krokant, Belegkirschen"
+      ],
+      "fields": [
+        {
+          "label": "Gericht",
+          "solution": "Frankfurter Kranz",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "hints": [
+        "Salz, Chili",
+        "Süßkartoffel, Mais",
+        "Rote Zwiebel, Koriander",
+        "Limettensaft, roher Fisch"
+      ],
+      "fields": [
+        {
+          "label": "Gericht",
+          "solution": "Ceviche",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "hints": [
+        "Wasser, Salz, Zucker",
+        "Zwiebel, Ingwer",
+        "Sternanis, Zimt, Rinderknochen",
+        "Reisnudeln, Limette, Thai-Basilikum"
+      ],
+      "fields": [
+        {
+          "label": "Gericht",
+          "solution": "Pho",
+          "points": 4,
+          "accepted": [
+            "Pho Bo",
+            "Vietnamesische Nudelsuppe"
+          ]
+        }
+      ]
+    }
+  ]
+}

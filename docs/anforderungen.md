@@ -25,7 +25,7 @@ Rahmen: 2 bis 3 Teams, wenig Vorlaufzeit. Ein durchgängig spielbarer Ablauf geh
 - [fest] Quizmaster wird man ebenso per Button, ohne Passwort.
 - [Vorschlag] Ein Gerät findet nach dem Neuladen von selbst in seine Rolle zurück. Ein neues Gerät kann ein bestehendes Team übernehmen.
 - [Vorschlag] Der Spielstand übersteht einen Neustart des Servers.
-- [Vorschlag] Es läuft immer nur ein Quiz gleichzeitig.
+- [fest] Mehrere Quizze können gleichzeitig laufen. Jedes hat einen Code und eigene Links.
 
 ## Ablauf
 
@@ -60,28 +60,28 @@ Dabei zu sein ist [fest] (Exportnationen: vielleicht), Spielmodus und Punkte sin
 
 Weihnachtswahnsinn ist nicht dabei [fest].
 
-### Evtl. dabei, Spielidee offen
+### Evtl. dabei, als Vorschlag umgesetzt
 
 **Jeder kann kochen.** Vorschlag: Die Zutaten werden in 4 Stufen aufgedeckt, von unscheinbar bis verräterisch.
-Jedes Team darf einmal einloggen. Stufe 1 bringt 4 Punkte, Stufe 4 noch 1 Punkt, falsch 0.
+Es zählt die Stufe, in der ein Team seine Antwort zuletzt geändert hat: Stufe 1 bringt 4 Punkte, Stufe 4 noch 1 Punkt, falsch 0.
 
 **Eltern gesucht.** Bisher: Mischbild zweier Promis, 90 Sekunden, 1 Punkt je Elternteil.
-Vorschlag: Alle Babys zusammen zeigen, dazu eine Liste mit mehr Promis als nötig. Teams ordnen je Baby zwei Eltern zu.
+Vorschlag: Alle Babys zusammen zeigen, dazu Fotos aller Eltern. Teams ordnen je Baby zwei Eltern zu.
 
 ## Bausteine, die sich daraus ergeben
 
 - Eingaben: Freitext mit 1 bis n Feldern, Zuordnen, Gruppieren
 - Medien auf der Leinwand: Bild, Audio, Video, Text
-- Stufenweises Aufdecken mit einmaligem Einloggen: nur für „Jeder kann kochen“
+- Stufenweises Aufdecken: nur für „Jeder kann kochen“
 
 ## Nicht in der ersten Version
 
-Frageneditor, Benutzerkonten, mehrere Quizze gleichzeitig, Statistiken über mehrere Abende.
+Frageneditor, Benutzerkonten, Statistiken über mehrere Abende.
 
 ## Stand der Umsetzung
 
-- Fertig: kompletter Ablauf, Freitext und Lückentext. Spielbar sind Vogelperspektive, Botaniker benötigt!, Statistik Tut, Absolute Cinema, Sounds raten und Literaturlücken, vorerst mit altem Material als Filler.
-- Offen: Zuordnen, Gruppieren, stufenweises Aufdecken.
+- Fertig: kompletter Ablauf, mehrere Quizze gleichzeitig, alle Eingabetypen und alle 12 Kategorien als Blaupause.
+- Offen: endgültige Inhalte. Alles in `content/` ist Filler; die Angaben bei Exportnationen sind ungeprüft, bei Absolute Cinema fehlen zwei Sprachen.
 
 ## Offene Fragen
 

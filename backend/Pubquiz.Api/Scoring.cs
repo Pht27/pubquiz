@@ -1,0 +1,52 @@
+namespace Pubquiz.Api;
+
+/// <summary>
+/// Every answer is a list of strings, one per slot:
+/// a text field; the chosen options of a prompt ("2,5"); or, per group, its items ("0,3,7") followed by its title.
+/// </summary>
+public static class Scoring
+{
+    /// <summary>The maximum points of each slot.</summary>
+    public static double[] MaxPoints(Question question) =>
+        question.MatchBoard is { } match ? match.Solutions.Select(s => s.Length * question.Matching!.Points).ToArray()
+        : question.Grouping is { } grouping ? grouping.Groups.SelectMany(_ => new[] { grouping.GroupPoints, grouping.TitlePoints }).ToArray()
+        : question.Fields!.Select(f => f.Points).ToArray();
+
+    /// <summary>Suggested points of each slot. Every hint after the first costs one point.</summary>
+    public static double[] Suggest(Question question, string[] values, int hintsUsed)
+    {
+        if (question.MatchBoard is { } match)
+            return match.Solutions.Select((solution, i) =>
+                // Ignore surplus choices, so that ticking everything does not pay off.
+                ParseIndexes(values[i]).Take(solution.Length).Intersect(solution).Count() * question.Matching!.Points).ToArray();
+
+        if (question.GroupBoard is { } board) return SuggestGroups(question.Grouping!, board, values);
+
+        return question.Fields!.Select((field, i) =>
+            AnswerMatcher.Matches(field, values[i]) ? Math.Max(0, field.Points - (hintsUsed - 1)) : 0).ToArray();
+    }
+
+    private static double[] SuggestGroups(Grouping grouping, GroupBoard board, string[] values)
+    {
+        var points = new double[values.Length];
+        var solvedGroups = new HashSet<int>();
+        var solvedTitles = new HashSet<int>();
+        for (var slot = 0; slot < values.Length; slot += 2)
+        {
+            // Teams may enter the groups in any order, so find the solution their group resembles most.
+            var chosen = ParseIndexes(values[slot]);
+            var best = Enumerable.Range(0, board.Solutions.Length).MaxBy(g => board.Solutions[g].Intersect(chosen).Count());
+            var solution = board.Solutions[best];
+            if (solution.ToHashSet().SetEquals(chosen) && solvedGroups.Add(best)) points[slot] = grouping.GroupPoints;
+
+            var isRecognizable = solution.Intersect(chosen).Count() * 2 > solution.Length;
+            var group = grouping.Groups[best];
+            if (isRecognizable && AnswerMatcher.Matches(new Field("", group.Title, group.Accepted), values[slot + 1]) && solvedTitles.Add(best))
+                points[slot + 1] = grouping.TitlePoints;
+        }
+        return points;
+    }
+
+    private static int[] ParseIndexes(string value) =>
+        value.Split(',').Select(part => int.TryParse(part, out var index) ? index : -1).Where(index => index >= 0).Distinct().ToArray();
+}

@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { HomePage } from './pages/HomePage'
 import { MasterPage } from './pages/MasterPage'
+import { QuizPage } from './pages/QuizPage'
 import { ScreenPage } from './pages/ScreenPage'
 import { TeamPage } from './pages/TeamPage'
 
@@ -16,9 +17,10 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/quizmaster" element={<MasterPage />} />
-        <Route path="/team" element={<TeamPage />} />
-        <Route path="/leinwand" element={<ScreenPage />} />
+        <Route path="/:code" element={<QuizPage />} />
+        <Route path="/:code/quizmaster" element={<MasterPage />} />
+        <Route path="/:code/team" element={<TeamPage />} />
+        <Route path="/:code/leinwand" element={<ScreenPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

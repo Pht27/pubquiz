@@ -1,17 +1,22 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { GroupingBoard, ItemContent, Label } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
 import { Countdown } from '../components/Countdown'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
+import { formatSlot } from '../lib/answers'
 import { formatPoints } from '../lib/format'
-import type { Answer, Category, Question, Team } from '../lib/types'
+import type { Answer, Category, Matching, Question, Team } from '../lib/types'
+import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type Call, type ReceivedView } from '../lib/useQuiz'
 
 export function MasterPage() {
-  const { view, connected, error, clearError, call } = useQuiz('master')
-  if (!view?.master) return <Loading />
+  const code = useQuizCode()
+  const { view, gone, connected, error, clearError, call } = useQuiz(code, 'master')
+  if (gone || !view?.master) return <Loading gone={gone} />
 
-  const newQuiz = () => {
-    if (confirm('Neues Quiz starten? Teams, Antworten und Punkte des aktuellen Quiz werden gelöscht.')) void call('NewQuiz')
+  const deleteQuiz = () => {
+    if (confirm(`Quiz ${code} mit allen Teams, Antworten und Punkten löschen?`)) void call('DeleteQuiz')
   }
 
   return (
@@ -19,10 +24,18 @@ export function MasterPage() {
       <Offline connected={connected} />
       <ErrorMessage error={error} onClose={clearError} />
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-brass text-3xl">Quizmaster</h1>
-        <button className="btn" onClick={newQuiz}>
-          Neues Quiz
-        </button>
+        <h1 className="font-display text-brass text-3xl">Quiz {code}</h1>
+        <div className="flex flex-wrap gap-2">
+          <a className="btn" href={`/${code}/leinwand`} target="_blank" rel="noreferrer">
+            Leinwand öffnen
+          </a>
+          <Link className="btn" to="/">
+            Alle Quizze
+          </Link>
+          <button className="btn" onClick={deleteQuiz}>
+            Löschen
+          </button>
+        </div>
       </header>
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <main className="space-y-6">
@@ -106,6 +119,7 @@ function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
         <>
           {heading(`${isQuestion ? 'Frage' : 'Auflösung'} ${view.questionIndex + 1} von ${category!.questionCount}`)}
           {isQuestion && <TimerControls view={view} call={call} />}
+          {isQuestion && <HintControls question={entry.question} call={call} />}
           <MediaControls question={entry.question} call={call} />
           <Grading view={view} {...entry} call={call} />
         </>
@@ -210,6 +224,27 @@ function TimerControls({ view, call }: { view: ReceivedView; call: Call }) {
   )
 }
 
+function HintControls({ question, call }: { question: Question; call: Call }) {
+  const [busy, setBusy] = useState(false)
+  if (!question.hints) return null
+  const { texts, shown, total } = question.hints
+  const showNext = async () => {
+    setBusy(true)
+    await call('ShowNextHint')
+    setBusy(false)
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <button className="btn" disabled={busy || shown >= total} onClick={showNext}>
+        Nächste Stufe aufdecken
+      </button>
+      <span>
+        Stufe {shown} von {total}: {texts[shown - 1]}
+      </span>
+    </div>
+  )
+}
+
 function MediaControls({ question, call }: { question: Question; call: Call }) {
   if (!question.media.some((m) => m.type !== 'image')) return null
   return (
@@ -225,6 +260,25 @@ function MediaControls({ question, call }: { question: Question; call: Call }) {
         Von vorn
       </button>
     </div>
+  )
+}
+
+/** Half points for single-point answers, otherwise whole steps. */
+const pointSteps = (max: number) => (max <= 1 ? [0, max / 2, max] : [...Array(Math.ceil(max)).keys(), max])
+
+function MatchSolution({ matching, prompt }: { matching: Matching; prompt: number }) {
+  return (
+    <p className="flex flex-wrap items-center gap-3">
+      <Label>{matching.prompts[prompt].label}</Label>
+      <ItemContent item={matching.prompts[prompt]} imageClass="h-10" />
+      <span aria-hidden>→</span>
+      {matching.solutions?.[prompt].map((option) => (
+        <span key={option} className="flex items-center">
+          <Label>{matching.options[option].label}</Label>
+          <ItemContent item={matching.options[option]} imageClass="h-8" />
+        </span>
+      ))}
+    </p>
   )
 }
 
@@ -249,6 +303,7 @@ function Grading({ view, questionIndex, question, answers, call }: GradingProps)
             {question.text && `: ${question.text}`}
           </h3>
           {question.cloze && <Cloze text={question.cloze} fields={question.fields} />}
+          {question.grouping && <GroupingBoard grouping={question.grouping} />}
           {question.note && <p className="text-brass">{question.note}</p>}
         </div>
         {question.media
@@ -259,18 +314,25 @@ function Grading({ view, questionIndex, question, answers, call }: GradingProps)
       </div>
       {question.fields.map((field, i) => (
         <div key={i} className="space-y-2">
-          <p>
-            <span className="text-muted">{field.label}: </span>
-            <strong className="text-lg">{field.solution}</strong>
-          </p>
+          {question.matching ? (
+            <MatchSolution matching={question.matching} prompt={i} />
+          ) : (
+            <p>
+              <span className="text-muted">
+                {field.label}
+                {field.solution && ': '}
+              </span>
+              <strong className="text-lg">{field.solution}</strong>
+            </p>
+          )}
           {answers.map((answer) => (
             <div key={answer.teamId} className="bg-bar flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg p-2 pl-3">
               <span className="text-muted w-32 truncate">{view.teams.find((t) => t.id === answer.teamId)?.name}</span>
               <span className="min-w-32 flex-1 font-semibold break-words">
-                {answer.values[i].trim() || <span className="text-muted font-normal">keine Antwort</span>}
+                {formatSlot(question, i, answer.values[i]) || <span className="text-muted font-normal">keine Antwort</span>}
               </span>
               <div className="flex gap-1" role="group" aria-label="Punkte">
-                {[0, field.points / 2, field.points].map((points) => (
+                {pointSteps(field.points).map((points) => (
                   <button
                     key={points}
                     aria-pressed={answer.points[i] === points}

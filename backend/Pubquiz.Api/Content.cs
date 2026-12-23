@@ -9,14 +9,97 @@ public record Media(MediaType Type, string File);
 
 public record Field(string Label, string Solution, string[]? Accepted = null, double Points = 1);
 
+/// <summary>Something to match or group. <paramref name="Name"/> stays hidden until the reveal.</summary>
+[JsonConverter(typeof(ItemConverter))]
+public record Item(string? Text = null, string[]? Images = null, string? Name = null);
+
+public record MatchPair(Item Prompt, Item[] Answers);
+
+/// <summary>Match options to prompts. <paramref name="Points"/> count per correct option.</summary>
+public record Matching(MatchPair[] Pairs, Item[]? Distractors = null, double Points = 1);
+
+public record ItemGroup(string Title, Item[] Items, string[]? Accepted = null);
+
+/// <summary>Sort items into groups and name what each group has in common.</summary>
+public record Grouping(ItemGroup[] Groups, double GroupPoints = 1, double TitlePoints = 1);
+
+/// <summary>Exactly one of <paramref name="Fields"/>, <paramref name="Matching"/> and <paramref name="Grouping"/> is set.</summary>
 public record Question(
-    Field[] Fields,
+    Field[]? Fields = null,
+    Matching? Matching = null,
+    Grouping? Grouping = null,
     string? Text = null,
     string? Cloze = null,
+    string[]? Hints = null,
     Media[]? Media = null,
     Media[]? SolutionMedia = null,
     string? Note = null,
-    int? Seconds = null);
+    int? Seconds = null)
+{
+    [JsonIgnore]
+    public MatchBoard? MatchBoard => field ??= Matching is null ? null : MatchBoard.From(Matching);
+
+    [JsonIgnore]
+    public GroupBoard? GroupBoard => field ??= Grouping is null ? null : GroupBoard.From(Grouping);
+}
+
+/// <summary>A matching question as played: options are shuffled, solutions are indexes into them.</summary>
+public record MatchBoard(Item[] Prompts, Item[] Options, int[][] Solutions)
+{
+    public static MatchBoard From(Matching matching)
+    {
+        // The same answer may belong to several prompts but is offered only once.
+        var options = Shuffling.Shuffle(matching.Pairs.SelectMany(p => p.Answers).Concat(matching.Distractors ?? [])
+            .DistinctBy(Shuffling.Key).ToArray());
+        var keys = options.Select(Shuffling.Key).ToList();
+        return new MatchBoard(
+            matching.Pairs.Select(p => p.Prompt).ToArray(),
+            options,
+            matching.Pairs.Select(p => p.Answers.Select(a => keys.IndexOf(Shuffling.Key(a))).Order().ToArray()).ToArray());
+    }
+}
+
+/// <summary>A grouping question as played: items are shuffled, solutions are indexes into them.</summary>
+public record GroupBoard(Item[] Items, int[][] Solutions)
+{
+    public static GroupBoard From(Grouping grouping)
+    {
+        var items = Shuffling.Shuffle(grouping.Groups.SelectMany(g => g.Items).ToArray());
+        var keys = items.Select(Shuffling.Key).ToList();
+        return new GroupBoard(items, grouping.Groups.Select(g => g.Items.Select(i => keys.IndexOf(Shuffling.Key(i))).Order().ToArray()).ToArray());
+    }
+}
+
+/// <summary>
+/// Shuffles depending only on the content. Answers are stored as positions, so the order must survive a restart.
+/// </summary>
+public static class Shuffling
+{
+    public static string Key(Item item) => $"{item.Text}|{string.Join('|', item.Images ?? [])}";
+
+    public static Item[] Shuffle(Item[] items)
+    {
+        var seed = items.Select(Key).SelectMany(k => k).Aggregate(17, (hash, c) => unchecked(hash * 31 + c));
+        new Random(seed).Shuffle(items);
+        return items;
+    }
+}
+
+/// <summary>Allows plain strings as a short form for items that only have text.</summary>
+public class ItemConverter : JsonConverter<Item>
+{
+    private record Data(string? Text = null, string[]? Images = null, string? Name = null);
+
+    public override Item Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+    {
+        if (reader.TokenType == JsonTokenType.String) return new Item(reader.GetString());
+        var data = JsonSerializer.Deserialize<Data>(ref reader, options)!;
+        return new Item(data.Text, data.Images, data.Name);
+    }
+
+    public override void Write(Utf8JsonWriter writer, Item value, JsonSerializerOptions options) =>
+        JsonSerializer.Serialize(writer, new Data(value.Text, value.Images, value.Name), options);
+}
 
 public record Category(string Title, Question[] Questions, string? Subtitle = null, string[]? Rules = null, int Seconds = 60)
 {
@@ -51,7 +134,10 @@ public static class ContentLoader
         {
             var category = JsonSerializer.Deserialize<Category>(File.ReadAllText(Path.Combine(dir, "category.json")), Options)
                 ?? throw new InvalidDataException("empty file");
-            Validate(category, dir);
+            if (category.Questions.Length == 0) throw new InvalidDataException("no questions");
+            for (var i = 0; i < category.Questions.Length; i++)
+                if (FindProblem(category.Questions[i], dir) is { } problem)
+                    throw new InvalidDataException($"question {i + 1}: {problem}");
             return category with { Id = id };
         }
         catch (Exception e)
@@ -60,21 +146,31 @@ public static class ContentLoader
         }
     }
 
-    private static void Validate(Category category, string dir)
+    private static string? FindProblem(Question question, string dir)
     {
-        if (category.Questions.Length == 0) throw new InvalidDataException("no questions");
+        if (new object?[] { question.Fields, question.Matching, question.Grouping }.Count(x => x is not null) != 1)
+            return "needs exactly one of fields, matching and grouping";
+        if (question.Fields?.Length == 0) return "has no fields";
+        if (question.Hints is not null && (question.Hints.Length == 0 || question.Fields is null)) return "hints need text and fields";
+        if (question.Cloze is { } cloze && cloze.Split("___").Length - 1 != question.Fields?.Length)
+            return "number of gaps and fields differs";
+        if (question.Matching is { } matching && (matching.Pairs.Length == 0 || matching.Pairs.Any(p => p.Answers.Length == 0)))
+            return "matching needs pairs with answers";
 
-        foreach (var (question, index) in category.Questions.Select((q, i) => (q, i + 1)))
-        {
-            if (question.Fields.Length == 0) throw new InvalidDataException($"question {index} has no fields");
+        Item[] items = [
+            .. question.Matching?.Pairs.SelectMany(p => p.Answers.Prepend(p.Prompt)) ?? [],
+            .. question.Matching?.Distractors ?? [],
+            .. question.Grouping?.Groups.SelectMany(g => g.Items) ?? [],
+        ];
+        if (items.Any(i => i.Text is null && i.Images is not { Length: > 0 })) return "an item has neither text nor images";
+        if (question.Grouping is { } grouping
+            && (grouping.Groups.Length == 0 || grouping.Groups.Any(g => g.Items.Length == 0)
+                || items.DistinctBy(Shuffling.Key).Count() != items.Length))
+            return "grouping needs groups with items that are all different";
 
-            var gaps = question.Cloze?.Split("___").Length - 1;
-            if (gaps is not null && gaps != question.Fields.Length)
-                throw new InvalidDataException($"question {index} has {gaps} gaps but {question.Fields.Length} fields");
-
-            foreach (var media in (question.Media ?? []).Concat(question.SolutionMedia ?? []))
-                if (!File.Exists(Path.Combine(dir, media.File)))
-                    throw new InvalidDataException($"question {index}: file {media.File} is missing");
-        }
+        var missing = (question.Media ?? []).Concat(question.SolutionMedia ?? []).Select(m => m.File)
+            .Concat(items.SelectMany(i => i.Images ?? []))
+            .FirstOrDefault(file => !File.Exists(Path.Combine(dir, file)));
+        return missing is null ? null : $"file {missing} is missing";
     }
 }

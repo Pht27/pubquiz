@@ -18,7 +18,7 @@ public class QuizTests
     };
     private readonly Quiz quiz;
 
-    public QuizTests() => quiz = new Quiz(new QuizState(), catalog, time);
+    public QuizTests() => quiz = new Quiz(new QuizState { Code = "TEST" }, catalog, time);
 
     private Team StartAtFirstQuestion()
     {
@@ -128,6 +128,81 @@ public class QuizTests
         view = ViewBuilder.Build(quiz, catalog, new HashSet<string>(), time.Now, Role.Screen);
         Assert.Equal("Madrid", view.Question!.Fields[0].Solution);
         Assert.Equal(2, view.Answers.Length);
+    }
+}
+
+public class ScoringTests
+{
+    private static string Indexes(int[] indexes) => string.Join(',', indexes);
+
+    [Fact]
+    public void Matching_counts_correct_options_and_ignores_surplus_ones()
+    {
+        var question = new Question(Matching: new Matching(
+            [new(new("Kind 1"), [new("Mama"), new("Papa")]), new(new("Kind 2"), [new("Oma")])], [new("Fremder")]));
+        var board = question.MatchBoard!;
+        Assert.Equal(4, board.Options.Length);
+
+        var wrong = board.Options.ToList().FindIndex(o => o.Text == "Fremder");
+        Assert.Equal([2, 0], Scoring.Suggest(question, [Indexes(board.Solutions[0]), $"{wrong},{board.Solutions[1][0]}"], 1));
+        Assert.Equal([1, 1], Scoring.Suggest(question, [$"{board.Solutions[0][1]}", Indexes(board.Solutions[1])], 1));
+        Assert.Equal([0, 0], Scoring.Suggest(question, ["", "x"], 1));
+    }
+
+    [Fact]
+    public void Groups_count_in_any_order_and_only_once()
+    {
+        var question = new Question(Grouping: new Grouping(
+            [new("Farben", [new("rot"), new("blau"), new("gelb")]), new("Tiere", [new("Hund"), new("Katze"), new("Maus")])]));
+        var colors = question.GroupBoard!.Solutions[0];
+        var animals = question.GroupBoard.Solutions[1];
+
+        Assert.Equal([1, 1, 1, 0], Scoring.Suggest(question, [Indexes(animals), "Tier", Indexes(colors), "Autos"], 1));
+        Assert.Equal([1, 1, 0, 0], Scoring.Suggest(question, [Indexes(colors), "Farben", Indexes(colors), "Farben"], 1));
+        // Two of three are enough to recognize what the title refers to.
+        Assert.Equal([0, 1, 0, 0], Scoring.Suggest(question, [$"{colors[0]},{colors[1]},{animals[0]}", "Farben", "", ""], 1));
+    }
+
+    [Fact]
+    public void Each_further_hint_costs_a_point_once_the_answer_changes()
+    {
+        var catalog = new Dictionary<string, Category>
+        {
+            ["a"] = new("A", [new Question([new Field("Gericht", "Pho", Points: 3)], Hints: ["Wasser", "Nudeln", "Rind"])]) { Id = "a" },
+        };
+        var quiz = new Quiz(new QuizState { Code = "TEST" }, catalog, TimeProvider.System);
+        var team = quiz.Join("Team");
+        quiz.SetCategories(["a"]);
+        quiz.Next(quiz.Step);
+        quiz.Next(quiz.Step);
+        quiz.Submit(team.Id, "a", 0, ["Pho"]);
+        quiz.ShowNextHint();
+        quiz.Submit(team.Id, "a", 0, ["Pho"]);
+        Assert.Equal(3, quiz.Total(team));
+
+        var view = ViewBuilder.Build(quiz, catalog, new HashSet<string>(), DateTimeOffset.UtcNow, Role.Screen);
+        Assert.Equal(["Wasser", "Nudeln"], view.Question!.Hints!.Texts);
+
+        quiz.Submit(team.Id, "a", 0, ["pho"]);
+        Assert.Equal(2, quiz.Total(team));
+        quiz.ShowNextHint();
+        Assert.Throws<QuizException>(quiz.ShowNextHint);
+    }
+
+    [Fact]
+    public void Item_names_and_solutions_stay_hidden()
+    {
+        var catalog = new Dictionary<string, Category>
+        {
+            ["a"] = new("A", [new Question(Matching: new Matching([new(new("?", Name: "geheim"), [new("X")])]))]) { Id = "a" },
+        };
+        var quiz = new Quiz(new QuizState { Code = "TEST" }, catalog, TimeProvider.System);
+        quiz.SetCategories(["a"]);
+        quiz.Next(quiz.Step);
+        quiz.Next(quiz.Step);
+        var matching = ViewBuilder.Build(quiz, catalog, new HashSet<string>(), DateTimeOffset.UtcNow, Role.Screen).Question!.Matching!;
+        Assert.Null(matching.Prompts[0].Name);
+        Assert.Null(matching.Solutions);
     }
 }
 
