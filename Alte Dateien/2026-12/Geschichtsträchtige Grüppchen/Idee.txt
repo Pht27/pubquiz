@@ -1,0 +1,15 @@
+Zeige einen 9er Block an
+- Datümern
+- Orten
+
+Diese müssen eingeteilt werden in drei 3er Grüppchen. Die Gruppen haben Sachen gemeinsam.
+
+- Geburtsdaten von Bundeskanzlern
+- Kriegsenden
+- Gründungsdaten von Nationen / Verfassungen
+
+Als letztes können noch neun Bilder gezeigt werden, von denen jeweils drei das gleiche Jahr meinen:
+- Bundestagswahlergebnisse
+- Filmreleases
+- Liederreleases
+- Geschichte

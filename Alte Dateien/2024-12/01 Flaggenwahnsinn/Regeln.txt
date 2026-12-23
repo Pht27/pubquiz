@@ -1,0 +1,5 @@
+Raster an Farben, 4x4
+Flaggen hochkant und quer
+1 Punkt pro richtigem Land (-> nicht mehr als max Anzahl an Flaggen, 10, Tipps erlaubt)
+Doppelte Flaggen egal
+eine Farbe etwas anders

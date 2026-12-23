@@ -1,0 +1,5 @@
+Es gibt zwei Mengen A und B. A besteht aus Flaggen. B besteht aus Mengen von Flaggen.
+
+Es existiert eine Bijektion N:A -> B, mit N(a) = {Menge der Nachbarländer von A} = b \in B.
+
+Finde die Bijektion

@@ -1,0 +1,2 @@
+Pflanzen erkennen
+BUTTERBIRNE = AVOCADO

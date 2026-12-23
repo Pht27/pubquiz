@@ -1,0 +1,2 @@
+max 3 Punkte, -1 pro Hinweis den man braucht
+45 Sekunden pro Hinweis

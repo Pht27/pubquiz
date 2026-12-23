@@ -1,0 +1,34 @@
+wörter die drohen aus dem duden auszuscheiden
+lieder deren titel gegenteilig sind -> Guess the song
+wo ist der nächste...?
+	- Tawian Botschaft
+	- UNESCO Welterbe oder so (oder Weltwunder)
+	- aktive Vulkan
+
+Was haben die folgenden Daten gemeinsam:
+	- Geburtstage von Bundeskanzlern
+	- Nationsgründungen
+oder alle Daten geben und die sollen in Kategorien eingeteilt werden
+	- Geschichte Deutschlands (Gründungsdaten, Merkel Geburtstag)
+	- Erster Flug, Mondlandung, …?
+	- 
+
+das gleiche mit Orten?
+---
+Zwei Mengen:
+A = {Städte}
+B = {Stadtpaare}
+Auf der Strecke b, welche Stadt a liegt auf dem Weg?
+---
+Filme mit Liedern aus Soundtrack matchen
+---
+Phrase der Saison in verschiedenen Sprachen matchen
+---
+Buchbeschreibungen mit Charakteren matchen (oder offen raten)
+---
+schauspieler aus zusammengesetzten namen der Charaktere
+---
+A = {Flaggen} B = {Menge an Flaggen}
+a hat die Nachbarländer b
+---
+Worte Popularität in Büchern (zeitlicher Verlauf Graph) - matchen

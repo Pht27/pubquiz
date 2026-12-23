@@ -1,0 +1,2 @@
+https://www.dwds.de/
+https://books.google.com/ngrams/graph?content=Titanic&year_start=1800&year_end=2022&corpus=en&smoothing=3

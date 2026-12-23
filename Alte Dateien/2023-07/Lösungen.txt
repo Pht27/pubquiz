@@ -1,0 +1,50 @@
+Kontur 1: Irland
+Kontur 2: Kuba
+Kontur 3: Madagaskar
+Kontur 4: Ukraine
+Kontur 5: Chile
+Kontur 6: Ägypten
+Kontur 7: Japan
+Kontur 8: Mexico
+Kontur 9: Vietnam
+Kontur 10:Zypern
+Kontur 11:China
+Kontur 12:Israel
+
+
+Flagge 1: Algerien
+Flagge 2: Peru
+Flagge 3: Venezuela
+Flagge 4: Singapur
+Flagge 5: Myanmar
+Flagge 6: Nordkorea
+Flagge 7: Ghana
+Flagge 8: Taiwan
+Flagge 9: Armenien
+Flagge 10:Aserbaidschan
+Flagge 11:Belarus
+Flagge 12:Bangladesch
+
+
+ZUORDNEN:
+
+Pflanze 1: Zucchini
+Pflanze 2: Paprika
+Pflanze 3: Kartoffel
+Pflanze 4: Zitrone
+Pflanze 5: Erdnuss
+Pflanze 6: Granatapfel
+
+1p Künstler, 1p Titel, 1p Beschreibung
+Gemälde 1: Cafe VG
+Gemälde 2: Comp 8 Kandinsky
+Gemälde 3: Adam Michel
+Gemälde 4: Dora Maar Picasso
+Gemälde 5: Mona Lisa DV
+Gemälde 6: Uhren SD
+Gemälde 7: Sternennacht VG
+Gemälde 8: Kuss Klint
+Gemälde 9: Schrei Munch
+Gemälde 10:Madame Monet
+Gemälde 11:Abendmahl Davinci
+Gemälde 12: Lilien Monet
