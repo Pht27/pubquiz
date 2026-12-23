@@ -37,6 +37,7 @@ public record QuizView(
     bool InputOpen,
     TimerView? Timer,
     MediaCommand? MediaCommand,
+    SoundCommand? SoundCommand,
     TeamView[] Teams,
     AnswerView[] Answers,
     MasterView? Master);
@@ -77,6 +78,7 @@ public static class ViewBuilder
             quiz.InputOpen,
             state.TimerEndsAt is { } end ? new TimerView(Math.Max(0, (end - now).TotalMilliseconds), state.TimerTotalSeconds * 1000) : null,
             state.MediaCommand,
+            state.SoundCommand,
             state.Teams.Select(t => new TeamView(
                 t.Id, t.Name, connectedTeams.Contains(t.Id),
                 quiz.Question is not null && quiz.FindAnswer(category!.Id, state.QuestionIndex, t.Id)?.Values.Any(v => v.Trim() != "") == true,

@@ -106,6 +106,47 @@ public class QuizTests
     }
 
     [Fact]
+    public void Sounds_follow_the_flow()
+    {
+        Sound? Playing() => quiz.State.SoundCommand?.Sound;
+        void Next() => quiz.Next(quiz.Step);
+
+        quiz.SetCategories(["a"]);
+        Next();
+        Assert.Equal(Sound.Intro, Playing());
+        Next();
+        Assert.Null(Playing());
+        quiz.StartTimer();
+        Assert.Equal(Sound.Think1, Playing());
+        quiz.LockInput();
+        Assert.Equal(Sound.InputClosed, Playing());
+
+        var nonce = quiz.State.SoundCommand!.Nonce;
+        Next(); // already closed, so no second effect
+        Assert.Equal(nonce, quiz.State.SoundCommand!.Nonce);
+        quiz.StartTimer();
+        Assert.Equal(Sound.Think2, Playing());
+        Next();
+        Assert.Equal(Sound.Grading, Playing());
+        Next(); Next(); Next(); Next();
+        Assert.Equal(Phase.Final, quiz.State.Phase);
+        Assert.Equal(Sound.Winner, Playing());
+        quiz.Previous(quiz.Step);
+        Assert.Null(Playing());
+    }
+
+    [Fact]
+    public void Questions_with_sound_get_no_thinking_music()
+    {
+        catalog["b"] = new Category("B", [new Question([new Field("Film", "X")], Media: [new Media(MediaType.Audio, "1.mp3")])]) { Id = "b" };
+        quiz.SetCategories(["b"]);
+        quiz.Next(quiz.Step);
+        quiz.Next(quiz.Step);
+        quiz.StartTimer();
+        Assert.Null(quiz.State.SoundCommand?.Sound);
+    }
+
+    [Fact]
     public void Team_names_are_unique()
     {
         quiz.Join("Die Schlauen");

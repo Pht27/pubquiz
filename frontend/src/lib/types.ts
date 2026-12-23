@@ -85,6 +85,13 @@ export interface MediaCommand {
   nonce: number
 }
 
+export type Sound = 'intro' | 'think1' | 'think2' | 'inputClosed' | 'grading' | 'winner'
+
+export interface SoundCommand {
+  sound: Sound | null
+  nonce: number
+}
+
 export interface QuizSummary {
   code: string
   createdAt: string
@@ -105,6 +112,7 @@ export interface QuizView {
   inputOpen: boolean
   timer: { remainingMs: number; totalMs: number } | null
   mediaCommand: MediaCommand | null
+  soundCommand: SoundCommand | null
   teams: Team[]
   answers: Answer[]
   master: {

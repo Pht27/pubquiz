@@ -33,6 +33,8 @@ public class QuizHub(QuizRegistry registry) : Hub
     public Task LockInput() => Change(q => q.LockInput());
     public Task ShowNextHint() => Change(q => q.ShowNextHint());
     public Task ControlMedia(MediaAction action) => Change(q => q.ControlMedia(action));
+    public Task PlaySound(Sound sound) => Change(q => q.PlaySound(sound));
+    public Task StopSound() => Change(q => q.StopSound());
     public Task Grade(string teamId, string categoryId, int questionIndex, int slot, double points) =>
         Change(q => q.Grade(teamId, categoryId, questionIndex, slot, points));
     public Task Adjust(string teamId, double delta) => Change(q => q.Adjust(teamId, delta));

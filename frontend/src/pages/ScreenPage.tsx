@@ -4,6 +4,7 @@ import { GroupingBoard, MatchingBoard } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
 import { Countdown } from '../components/Countdown'
 import { Standings, rankTeams } from '../components/Standings'
+import { SoundPlayer } from '../components/SoundPlayer'
 import { Loading, Offline } from '../components/Status'
 import { YouTubePlayer } from '../components/YouTubePlayer'
 import { formatSlot } from '../lib/answers'
@@ -38,6 +39,7 @@ export function ScreenPage() {
   return (
     <main className="flex h-dvh flex-col gap-8 overflow-hidden px-16 py-10">
       <Offline connected={connected} />
+      <SoundPlayer command={view.soundCommand} />
       <ScreenContent view={view} />
     </main>
   )

@@ -41,6 +41,8 @@ public class QuizState
     public Dictionary<string, int> HintsShown { get; init; } = [];
     /// <summary>Last play/pause command for the screen.</summary>
     public MediaCommand? MediaCommand { get; set; }
+    /// <summary>Last sound effect for the screen.</summary>
+    public SoundCommand? SoundCommand { get; set; }
 
     public static string AnswerKey(string categoryId, int questionIndex, string teamId) => $"{categoryId}/{questionIndex}/{teamId}";
 }
@@ -48,6 +50,12 @@ public class QuizState
 public enum MediaAction { Play, Pause, Restart }
 
 public record MediaCommand(MediaAction Action, long Nonce);
+
+/// <summary>Files in frontend/public/sounds.</summary>
+public enum Sound { Intro, Think1, Think2, InputClosed, Grading, Winner }
+
+/// <summary>Replaces whatever sound is playing; null means silence.</summary>
+public record SoundCommand(Sound? Sound, long Nonce);
 
 /// <summary>A rule violation whose message is shown to the user.</summary>
 public class QuizException(string message) : Exception(message);
@@ -116,6 +124,8 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
     {
         if (expectedStep != Step) return;
         var lastQuestion = Category?.Questions.Length - 1;
+        var closesInput = InputOpen;
+        var before = state.Phase;
         switch (state.Phase)
         {
             case Phase.Lobby:
@@ -131,6 +141,12 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
             case Phase.Standings when state.CategoryIndex < state.CategoryIds.Count - 1: Go(Phase.Rules, state.CategoryIndex + 1); break;
             case Phase.Standings: Go(Phase.Final, state.CategoryIndex); break;
         }
+
+        if (before == Phase.Final) return;
+        if (state.Phase == Phase.Final) PlaySound(Sound.Winner);
+        else if (state.Phase == Phase.Grading) PlaySound(Sound.Grading);
+        else if (before == Phase.Lobby) PlaySound(Sound.Intro);
+        else if (closesInput) PlaySound(Sound.InputClosed);
     }
 
     public void Previous(string expectedStep)
@@ -163,6 +179,8 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         (state.Phase, state.CategoryIndex, state.QuestionIndex) = (phase, categoryIndex, questionIndex);
         state.Locked = false;
         state.MediaCommand = null;
+        // Long music belongs to one step, short effects may ring out.
+        if (state.SoundCommand?.Sound is not (Sound.InputClosed or Sound.Grading)) StopSound();
     }
 
     // ---- Timer ----
@@ -171,6 +189,7 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
     {
         RequireQuestion();
         SetTimer(TimeSpan.FromSeconds(Question!.Seconds ?? Category!.Seconds));
+        PlayThinkingMusic();
     }
 
     public void ExtendTimer(int seconds)
@@ -178,14 +197,18 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         RequireQuestion();
         if (seconds is < 1 or > 600) throw new QuizException("Ungültige Zeit.");
         var remaining = state.TimerEndsAt - time.GetUtcNow() ?? TimeSpan.Zero;
+        var wasLocked = state.Locked;
         SetTimer((remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero) + TimeSpan.FromSeconds(seconds));
+        if (wasLocked) PlayThinkingMusic();
     }
 
     public void LockInput()
     {
         RequireQuestion();
+        if (state.Locked) return;
         CloseInput();
         state.Locked = true;
+        PlaySound(Sound.InputClosed);
     }
 
     /// <summary>Locks the input if the timer has run out. Returns whether anything changed.</summary>
@@ -226,7 +249,27 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         state.HintsShown[$"{Category.Id}/{state.QuestionIndex}"] = shown + 1;
     }
 
-    public void ControlMedia(MediaAction action) => state.MediaCommand = new MediaCommand(action, state.Version + 1);
+    // ---- Media and sounds on the screen ----
+
+    public void ControlMedia(MediaAction action)
+    {
+        state.MediaCommand = new MediaCommand(action, state.Version + 1);
+        if (action != MediaAction.Pause) StopSound();
+    }
+
+    public void PlaySound(Sound sound) => state.SoundCommand = new SoundCommand(sound, state.Version + 1);
+
+    public void StopSound()
+    {
+        if (state.SoundCommand?.Sound is not null) state.SoundCommand = new SoundCommand(null, state.Version + 1);
+    }
+
+    /// <summary>Alternates between two tracks. Stays silent if the question itself has sound.</summary>
+    private void PlayThinkingMusic()
+    {
+        if (Question!.Media?.Any(m => m.Type != MediaType.Image) == true) return;
+        PlaySound(state.QuestionIndex % 2 == 0 ? Sound.Think1 : Sound.Think2);
+    }
 
     // ---- Answers ----
 

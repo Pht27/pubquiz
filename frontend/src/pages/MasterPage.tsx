@@ -6,7 +6,7 @@ import { Countdown } from '../components/Countdown'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
 import { formatSlot } from '../lib/answers'
 import { formatPoints } from '../lib/format'
-import type { Answer, Category, Matching, Question, Team } from '../lib/types'
+import type { Answer, Category, Matching, Question, Sound, Team } from '../lib/types'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type Call, type ReceivedView } from '../lib/useQuiz'
 
@@ -43,6 +43,7 @@ export function MasterPage() {
         </main>
         <aside className="space-y-6">
           <Teams teams={view.teams} showAnswered={view.phase === 'question'} call={call} />
+          <Soundboard playing={view.soundCommand?.sound ?? null} call={call} />
           {view.phase !== 'lobby' && <Jump view={view} call={call} />}
         </aside>
       </div>
@@ -405,6 +406,33 @@ function Teams({ teams, showAnswered, call }: { teams: Team[]; showAnswered: boo
           )}
         </div>
       ))}
+    </section>
+  )
+}
+
+const SOUND_LABELS: [Sound, string][] = [
+  ['intro', 'Intro'],
+  ['think1', 'Denken 1'],
+  ['think2', 'Denken 2'],
+  ['inputClosed', 'Lock In 1'],
+  ['grading', 'Lock In 2'],
+  ['winner', 'Sieger'],
+]
+
+function Soundboard({ playing, call }: { playing: Sound | null; call: Call }) {
+  return (
+    <section className="border-rail space-y-3 rounded-xl border-2 p-4">
+      <h2 className="text-xl font-bold">Soundboard</h2>
+      <div className="grid grid-cols-2 gap-2">
+        {SOUND_LABELS.map(([sound, label]) => (
+          <button key={sound} className="btn px-2" onClick={() => call('PlaySound', sound)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <button className="btn w-full" disabled={!playing} onClick={() => call('StopSound')}>
+        Ton stoppen
+      </button>
     </section>
   )
 }
