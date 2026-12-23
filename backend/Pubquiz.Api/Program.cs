@@ -26,13 +26,21 @@ app.UseStaticFiles(new StaticFileOptions
     FileProvider = new PhysicalFileProvider(contentPath),
     RequestPath = "/media",
 });
+// Browsers must ask for the page every time, or they keep running the old version after a deployment.
+var pageOptions = new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        if (context.File.Name == "index.html") context.Context.Response.Headers.CacheControl = "no-cache";
+    },
+};
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(pageOptions);
 app.MapHub<QuizHub>("/hub");
 app.MapGet("/api/quizzes", (QuizRegistry registry) => registry.ListAsync());
 app.MapPost("/api/quizzes", async (QuizRegistry registry) => new { (await registry.CreateAsync()).Code });
 app.MapGet("/health", () => "ok");
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html", pageOptions);
 
 // Fail at startup, not on the first request, if the saved quizzes cannot be loaded.
 app.Services.GetRequiredService<QuizRegistry>();
