@@ -132,10 +132,12 @@ public static class Shuffling
 
     public static Item[] Shuffle(Item[] items)
     {
-        var seed = items.Select(Key).SelectMany(k => k).Aggregate(17, (hash, c) => unchecked(hash * 31 + c));
-        new Random(seed).Shuffle(items);
+        Random(string.Concat(items.Select(Key))).Shuffle(items);
         return items;
     }
+
+    /// <summary>A random generator that always behaves the same for the same text.</summary>
+    public static Random Random(string text) => new(text.Aggregate(17, (hash, c) => unchecked(hash * 31 + c)));
 }
 
 /// <summary>Allows plain strings as a short form for items that only have text.</summary>
@@ -154,10 +156,23 @@ public class ItemConverter : JsonConverter<Item>
         JsonSerializer.Serialize(writer, new Data(value.Text, value.Images, value.Name), options);
 }
 
-public record Category(string Title, Question[] Questions, string? Subtitle = null, string[]? Rules = null, int Seconds = 60)
+/// <summary>With <paramref name="Draw"/>, every quiz gets only that many of the questions, drawn at random.</summary>
+public record Category(
+    string Title, Question[] Questions, string? Subtitle = null, string[]? Rules = null, int Seconds = 60, int? Draw = null)
 {
     /// <summary>Name of the content folder.</summary>
     public string Id { get; init; } = "";
+
+    /// <summary>
+    /// The category as played in the given quiz. The draw depends only on the quiz code, so it survives a restart.
+    /// </summary>
+    public Category For(string quizCode)
+    {
+        if (Draw is not { } count) return this;
+        var questions = Questions.ToArray();
+        Shuffling.Random(quizCode + Id).Shuffle(questions);
+        return this with { Questions = questions[..count] };
+    }
 }
 
 /// <summary>Loads all categories from <c>content/&lt;id&gt;/category.json</c>. Fails at startup if one is invalid.</summary>
@@ -188,6 +203,7 @@ public static class ContentLoader
             var category = JsonSerializer.Deserialize<Category>(File.ReadAllText(Path.Combine(dir, "category.json")), Options)
                 ?? throw new InvalidDataException("empty file");
             if (category.Questions.Length == 0) throw new InvalidDataException("no questions");
+            if (category.Draw < 1 || category.Draw > category.Questions.Length) throw new InvalidDataException("draw needs 1 up to the number of questions");
             for (var i = 0; i < category.Questions.Length; i++)
                 if (FindProblem(category.Questions[i], dir) is { } problem)
                     throw new InvalidDataException($"question {i + 1}: {problem}");

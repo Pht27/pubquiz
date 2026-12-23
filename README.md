@@ -31,6 +31,7 @@ Nach Änderungen das Backend neu starten. Fehler, etwa eine fehlende Datei, meld
   "subtitle": "Erratet die Stadt!",
   "rules": ["1 Punkt pro richtiger Stadt."],
   "seconds": 60,                       // Timer, pro Frage überschreibbar
+  "draw": 3,                           // optional: jedes Quiz lost sich so viele der Fragen aus
   "questions": [
     {
       "text": "Optionaler Fragetext",

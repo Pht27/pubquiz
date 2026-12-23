@@ -95,11 +95,12 @@ public sealed class QuizRegistry : IDisposable
     /// <summary>Content may have changed with a deployment since the state was saved.</summary>
     private bool FitsCatalog(QuizState state) =>
         state.CategoryIds.All(catalog.ContainsKey)
-        && (state.CategoryIds.Count == 0 || state.QuestionIndex < catalog[state.CategoryIds[state.CategoryIndex]].Questions.Length)
+        && (state.CategoryIndex >= state.CategoryIds.Count
+            || state.QuestionIndex < catalog[state.CategoryIds[state.CategoryIndex]].For(state.Code).Questions.Length)
         && state.Answers.All(entry =>
         {
             var parts = entry.Key.Split('/');
-            return catalog.TryGetValue(parts[0], out var category)
+            return catalog.GetValueOrDefault(parts[0])?.For(state.Code) is { } category
                 && int.Parse(parts[1]) is var index && index < category.Questions.Length
                 && Scoring.MaxPoints(category.Questions[index]).Length == entry.Value.Values.Length;
         });

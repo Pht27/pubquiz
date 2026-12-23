@@ -59,7 +59,7 @@ Dabei zu sein ist [fest] (Exportnationen: vielleicht), Spielmodus und Punkte sin
 | Vogelperspektive | Stadt von oben erkennen | Freitext | 1 je Stadt | 6 Städte, 4 Bilder in der PowerPoint 2024-12 |
 | Absolute Cinema | Szene in fremder Sprache: Film und Sprache nennen | 2 Freitextfelder | 1 je Feld | 3 YouTube-Links |
 | Literaturlücken | [fest] Lücke in einer bekannten Textstelle, dazu Titel und Autor/in | 3 Freitextfelder | 1 je Feld | 3 Textstellen |
-| Louvre at Home | [fest] Künstler/in an drei Ausschnitten eines Gemäldes erkennen, Ablauf wie Weltgeschehen | Freitext | 3 minus 1 je weiterem Ausschnitt | 3 Gemälde aus 2023-07 |
+| Louvre at Home | [fest] Künstler/in an drei Ausschnitten eines Gemäldes erkennen, Ablauf wie Weltgeschehen | Freitext | 3 minus 1 je weiterem Ausschnitt | 12 Gemälde aus 2023-07, [fest] jedes Quiz lost 3 davon aus |
 | Botaniker benötigt! | Pflanze erkennen | Freitext | 1 je Pflanze | 6 Bilder aus 2023-07 (evtl. schon bekannt) |
 
 Weihnachtswahnsinn ist nicht dabei [fest].

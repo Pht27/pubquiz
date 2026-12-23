@@ -407,6 +407,22 @@ public class ContentTests
     public void Rejects_other_links() => Assert.Null(YouTubeVideo.Parse("https://example.com/watch?v=ymtTUPqSFcM"));
 
     [Fact]
+    public void Every_quiz_draws_its_own_questions()
+    {
+        var questions = Enumerable.Range(0, 12).Select(i => new Question([new Field("x", i.ToString())])).ToArray();
+        var category = new Category("L", questions, Draw: 3) { Id = "l" };
+        string[] Drawn(string code) => category.For(code).Questions.Select(q => q.Fields![0].Solution).ToArray();
+
+        Assert.Equal(3, Drawn("ABCD").Distinct().Count());
+        Assert.Equal(Drawn("ABCD"), Drawn("ABCD"));
+        var codes = from a in "ABCDEFGH" from b in "ABCDEFGH" from c in "KLMN" select $"X{a}{b}{c}";
+        var counts = codes.SelectMany(Drawn).CountBy(s => s).ToDictionary();
+        Assert.Equal(12, counts.Count);
+        // 256 quizzes with 3 of 12 questions: 64 times each on average.
+        Assert.All(counts.Values, count => Assert.InRange(count, 32, 96));
+    }
+
+    [Fact]
     public void All_categories_are_valid()
     {
         var dir = AppContext.BaseDirectory;

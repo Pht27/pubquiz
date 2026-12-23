@@ -19,10 +19,11 @@ public sealed class QuizSession : IDisposable
     private bool deleted;
 
     public QuizSession(
-        QuizState state, string file, IReadOnlyDictionary<string, Category> catalog,
+        QuizState state, string file, IReadOnlyDictionary<string, Category> content,
         IHubContext<QuizHub> hub, ILogger logger, TimeProvider time)
     {
-        (this.file, this.catalog, this.hub, this.logger, this.time) = (file, catalog, hub, logger, time);
+        (this.file, this.hub, this.logger, this.time) = (file, hub, logger, time);
+        catalog = content.ToDictionary(c => c.Key, c => c.Value.For(state.Code));
         quiz = new Quiz(state, catalog, time);
         expiryTimer = time.CreateTimer(_ => _ = ExpireAsync(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         ScheduleExpiry();
