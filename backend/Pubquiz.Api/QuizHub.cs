@@ -21,10 +21,13 @@ public class QuizHub(QuizRegistry registry) : Hub
     public Task<string> Join(string name) => Change(q => q.Join(name).Id);
     public Task Submit(string teamId, string categoryId, int questionIndex, string[] values) =>
         Change(q => q.Submit(teamId, categoryId, questionIndex, values));
+    public Task PickCategory(string step, string categoryId) => Change(q => q.PickCategory(step, categoryId));
 
     // Quizmaster
     public Task DeleteQuiz() => registry.DeleteAsync(Code);
     public Task SetCategories(string[] ids) => Change(q => q.SetCategories(ids));
+    public Task SetTeamsPick(bool enabled) => Change(q => q.SetTeamsPick(enabled));
+    public Task Finish() => Change(q => q.Finish());
     public Task Next(string step) => Change(q => q.Next(step));
     public Task Previous(string step) => Change(q => q.Previous(step));
     public Task JumpToCategory(int index) => Change(q => q.JumpToCategory(index));

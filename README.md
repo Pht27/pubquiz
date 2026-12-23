@@ -37,6 +37,7 @@ Nach Änderungen das Backend neu starten. Fehler, etwa eine fehlende Datei, meld
       "media": [{ "type": "image", "file": "1.jpg" }],         // image, audio oder video
       "solutionMedia": [{ "type": "image", "file": "1-loesung.jpg" }],
       "solutionVideo": "https://www.youtube.com/watch?v=ymtTUPqSFcM&t=4m10s",  // läuft bei der Auflösung auf der Leinwand
+      "solutionText": "Zusatzinfo, die erst die Auflösung zeigt",
       "anyOrder": true,                  // Bei mehreren Feldern ist die Reihenfolge egal
       "note": "Sieht nur der Quizmaster",
       "fields": [
@@ -44,8 +45,9 @@ Nach Änderungen das Backend neu starten. Fehler, etwa eine fehlende Datei, meld
         { "label": "Stadt", "solution": "Kairo", "accepted": ["Cairo"], "points": 1 }
       ]
     },
-    // Lückentext: jedes ___ ist eine Lücke und braucht ein Feld
-    { "cloze": "Wer reitet so spät durch ___ und Wind?", "fields": [{ "label": "Lücke 1", "solution": "Nacht" }] }
+    // Lückentext: ___ steht für das jeweils nächste Feld, ___1 für das erste (falls eine Lücke mehrmals vorkommt).
+    // Felder ohne Lücke, etwa Titel und Autor/in, erscheinen unter dem Text.
+    { "cloze": "Wer reitet so spät durch ___ und Wind?", "fields": [{ "label": "Lücke", "solution": "Nacht" }, { "label": "Titel", "solution": "Erlkönig" }] }
   ]
 }
 ```

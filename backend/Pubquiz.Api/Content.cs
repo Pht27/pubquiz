@@ -32,10 +32,11 @@ public record Grouping(ItemGroup[] Groups, double GroupPoints = 1, double TitleP
 
 /// <summary>
 /// Exactly one of <paramref name="Fields"/>, <paramref name="Matching"/> and <paramref name="Grouping"/> is set.
+/// In <paramref name="Cloze"/>, each ___ is a gap for the next field, and ___1 one for the first field, which allows repetition.
 /// With <paramref name="AnyOrder"/>, each answer may go into any of the fields.
 /// With <paramref name="AutoHints"/>, the timer runs per hint and shows the next one when it ends.
 /// </summary>
-public record Question(
+public partial record Question(
     Field[]? Fields = null,
     Matching? Matching = null,
     Grouping? Grouping = null,
@@ -47,9 +48,26 @@ public record Question(
     Media[]? Media = null,
     Media[]? SolutionMedia = null,
     string? SolutionVideo = null,
+    string? SolutionText = null,
     string? Note = null,
     int? Seconds = null)
 {
+    /// <summary>The field index of each gap in <see cref="Cloze"/>.</summary>
+    [JsonIgnore]
+    public int[] Gaps
+    {
+        get
+        {
+            var next = 0;
+            return GapPattern().Matches(Cloze ?? "")
+                .Select(m => m.Groups[1].Success ? int.Parse(m.Groups[1].Value) - 1 : next++).ToArray();
+        }
+    }
+
+    // Mirrored in frontend/src/components/Cloze.tsx
+    [GeneratedRegex(@"___(\d)?")]
+    private static partial Regex GapPattern();
+
     [JsonIgnore]
     public YouTubeVideo? YouTubeVideo => field ??= SolutionVideo is null ? null : YouTubeVideo.Parse(SolutionVideo);
 
@@ -191,8 +209,9 @@ public static class ContentLoader
         if (question.Fields?.Any(f => f.Tolerance is not null && !int.TryParse(f.Solution, out _)) == true)
             return "tolerance needs a whole number as solution";
         if (question.SolutionVideo is not null && question.YouTubeVideo is null) return "solutionVideo is not a YouTube link";
-        if (question.Cloze is { } cloze && cloze.Split("___").Length - 1 != question.Fields?.Length)
-            return "number of gaps and fields differs";
+        if (question.Cloze is not null
+            && (question.Gaps.Length == 0 || question.Gaps.Any(gap => gap < 0 || gap >= (question.Fields?.Length ?? 0))))
+            return "cloze needs gaps with a field for each";
         if (question.Matching is { } matching && (matching.Pairs.Length == 0 || matching.Pairs.Any(p => p.Answers.Length == 0)))
             return "matching needs pairs with answers";
 

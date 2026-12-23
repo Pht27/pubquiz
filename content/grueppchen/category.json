@@ -87,25 +87,50 @@
       "grouping": {
         "groups": [
           {
-            "title": "Austragungsorte Olympischer Sommerspiele",
+            "title": "Wunder der Antike",
             "items": [
               {
-                "text": "Athen",
-                "name": "1896 und 2004"
+                "text": "Kairo",
+                "name": "Pyramiden von Gizeh"
               },
               {
-                "text": "Montreal",
-                "name": "1976"
+                "text": "Rhodos",
+                "name": "Koloss"
               },
               {
-                "text": "Seoul",
-                "name": "1988"
+                "text": "Alexandria",
+                "name": "Leuchtturm"
               }
             ],
             "accepted": [
-              "Olympia",
-              "Olympische Spiele",
-              "Sommerspiele"
+              "Weltwunder",
+              "Antike Weltwunder",
+              "Weltwunder der Antike",
+              "Sieben Weltwunder"
+            ]
+          },
+          {
+            "title": "Attentatsorte",
+            "items": [
+              {
+                "text": "Sarajevo",
+                "name": "Franz Ferdinand, 1914"
+              },
+              {
+                "text": "Dallas",
+                "name": "John F. Kennedy, 1963"
+              },
+              {
+                "text": "Memphis",
+                "name": "Martin Luther King, 1968"
+              }
+            ],
+            "accepted": [
+              "Attentate",
+              "Attentat",
+              "Morde",
+              "Ermordungen",
+              "Politische Morde"
             ]
           },
           {
@@ -128,28 +153,6 @@
               "Friedensverträge",
               "Friedensschlüsse",
               "Frieden"
-            ]
-          },
-          {
-            "title": "Geburtsorte von Komponisten",
-            "items": [
-              {
-                "text": "Bonn",
-                "name": "Beethoven"
-              },
-              {
-                "text": "Salzburg",
-                "name": "Mozart"
-              },
-              {
-                "text": "Eisenach",
-                "name": "Bach"
-              }
-            ],
-            "accepted": [
-              "Komponisten",
-              "Geburtsorte Komponisten",
-              "Musiker"
             ]
           }
         ]

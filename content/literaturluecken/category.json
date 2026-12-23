@@ -1,63 +1,92 @@
 {
   "title": "Literaturlücken",
-  "subtitle": "Füllt die Lücken!",
+  "subtitle": "Was fehlt, und woraus stammt es?",
   "rules": [
-    "Aus bekannten Textstellen sind Wörter verschwunden.",
-    "1 Punkt pro richtig gefüllter Lücke."
+    "Ihr seht eine Textstelle, in der etwas fehlt.",
+    "Je 1 Punkt für die Lücke, den Titel und die Autorin oder den Autor.",
+    "Kommt die Lücke mehrmals vor, fehlt immer dasselbe."
   ],
-  "seconds": 60,
+  "seconds": 90,
   "questions": [
     {
-      "text": "Goethe, Faust",
-      "cloze": "Habe nun, ach! ___, Juristerei und ___, und leider auch ___ durchaus studiert, mit heißem Bemühn.",
+      "cloze": "Über ein Jahr brachte sie ein schönes Kind zur Welt und dachte gar nicht mehr an das Männchen: da trat es plötzlich in ihre Kammer und sprach: „Nun gib mir, was du versprochen hast.“\n\nDie Königin erschrak und bot dem Männchen alle Reichtümer des Königreichs an, wenn es ihr das Kind lassen wollte: aber das Männchen sprach: „Nein, etwas Lebendes ist mir lieber als alle Schätze der Welt.“\n\nDa fing die Königin so an zu jammern und zu weinen, daß das Männchen Mitleiden mit ihr hatte: „Drei Tage will ich dir Zeit lassen“, sprach er, „wenn du bis dahin ___ weißt, so sollst du dein Kind behalten.“",
       "fields": [
         {
-          "label": "Lücke 1",
-          "solution": "Philosophie"
-        },
-        {
-          "label": "Lücke 2",
-          "solution": "Medizin"
-        },
-        {
-          "label": "Lücke 3",
-          "solution": "Theologie"
-        }
-      ]
-    },
-    {
-      "text": "Goethe, Erlkönig",
-      "cloze": "Wer reitet so spät durch ___ und ___? Es ist der Vater mit seinem ___.",
-      "fields": [
-        {
-          "label": "Lücke 1",
-          "solution": "Nacht"
-        },
-        {
-          "label": "Lücke 2",
-          "solution": "Wind"
-        },
-        {
-          "label": "Lücke 3",
-          "solution": "Kind"
-        }
-      ]
-    },
-    {
-      "text": "Kafka, Die Verwandlung",
-      "cloze": "Als ___ eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren ___ verwandelt.",
-      "fields": [
-        {
-          "label": "Lücke 1",
-          "solution": "Gregor Samsa",
+          "label": "Lücke",
+          "solution": "meinen Namen",
           "accepted": [
-            "Samsa",
-            "Gregor"
+            "Namen",
+            "mein Name",
+            "wie ich heiße"
           ]
         },
         {
-          "label": "Lücke 2",
-          "solution": "Ungeziefer"
+          "label": "Titel",
+          "solution": "Rumpelstilzchen"
+        },
+        {
+          "label": "Autor/in",
+          "solution": "Brüder Grimm",
+          "accepted": [
+            "Gebrüder Grimm",
+            "Grimm",
+            "Jacob und Wilhelm Grimm"
+          ]
+        }
+      ]
+    },
+    {
+      "cloze": "Und da, Mesdames et Messieurs, sah ich Licht. Sie waren alle verwickelt. Denn dass so viele Menschen, die alle eine Beziehung zu dem Fall Armstrong hatten, zufällig im selben Zug reisten, war nicht nur unwahrscheinlich, es war unmöglich. Es konnte kein Zufall sein, es war geplant. Und nun erinnerte ich mich, wie Colonel Arbuthnot etwas von einem Schwurgericht gesagt hatte. Eine Geschworenenbank besteht aus zwölf Personen – es waren zwölf Fahrgäste – und ___ wurde mit zwölf Messerstichen getötet. Und etwas, worüber ich mir schon die ganze Zeit den Kopf zerbrochen hatte – dass zu einer Jahreszeit, in der sonst nicht viel los ist, der Kurswagen Istanbul-Calais so voll war –, fand plötzlich eine Erklärung.",
+      "fields": [
+        {
+          "label": "Lücke",
+          "solution": "Ratchett",
+          "accepted": [
+            "Mr. Ratchett",
+            "Samuel Ratchett",
+            "Cassetti"
+          ]
+        },
+        {
+          "label": "Titel",
+          "solution": "Mord im Orientexpress",
+          "accepted": [
+            "Orientexpress",
+            "Murder on the Orient Express"
+          ]
+        },
+        {
+          "label": "Autor/in",
+          "solution": "Agatha Christie",
+          "accepted": [
+            "Christie"
+          ]
+        }
+      ]
+    },
+    {
+      "cloze": "Er hatte recht. ___1 war ein sehr merkwürdiges Kind. Das allermerkwürdigste an ihr war, daß sie so stark war. Sie war so furchtbar stark, daß es in der ganzen Welt keinen Schutzmann gab, der so stark war wie sie. Sie konnte ein ganzes Pferd hochheben, wenn sie wollte. Und das wollte sie. Sie hatte ein eigenes Pferd, das sie für eines ihrer vielen Goldstücke gekauft hatte, an demselben Tage, an dem sie heimgekommen war. Sie hatte sich immer nach einem eigenen Pferd gesehnt. Und jetzt wohnte es auf der Veranda. Aber wenn ___1 ihren Nachmittagskaffee dort trinken wollte, hob sie es ohne weiteres in den Garten hinaus.",
+      "fields": [
+        {
+          "label": "Lücke",
+          "solution": "Pippi",
+          "accepted": [
+            "Pippi Langstrumpf"
+          ]
+        },
+        {
+          "label": "Titel",
+          "solution": "Pippi Langstrumpf",
+          "accepted": [
+            "Pippi"
+          ]
+        },
+        {
+          "label": "Autor/in",
+          "solution": "Astrid Lindgren",
+          "accepted": [
+            "Lindgren"
+          ]
         }
       ]
     }

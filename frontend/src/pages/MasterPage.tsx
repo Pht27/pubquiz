@@ -5,8 +5,8 @@ import { Cloze } from '../components/Cloze'
 import { Countdown } from '../components/Countdown'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
 import { formatSlot } from '../lib/answers'
-import { formatPoints } from '../lib/format'
-import type { Answer, Category, Field, Matching, Question, Sound, Team } from '../lib/types'
+import { formatPoints, roundLabel } from '../lib/format'
+import type { Answer, Field, Matching, Question, Sound, Team } from '../lib/types'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type Call, type ReceivedView } from '../lib/useQuiz'
 
@@ -44,7 +44,7 @@ export function MasterPage() {
         <aside className="space-y-6">
           <Teams teams={view.teams} showAnswered={view.phase === 'question'} call={call} />
           <Soundboard playing={view.soundCommand?.sound ?? null} call={call} />
-          {view.phase !== 'lobby' && <Jump view={view} call={call} />}
+          {view.phase !== 'lobby' && view.plannedCount > 0 && <Jump view={view} call={call} />}
         </aside>
       </div>
       <nav className="border-rail bg-bottle fixed inset-x-0 bottom-0 z-10 border-t-2 p-4">
@@ -54,7 +54,7 @@ export function MasterPage() {
           </button>
           <button
             className="btn-primary"
-            disabled={!connected || view.phase === 'final' || view.categories.length === 0}
+            disabled={!connected || view.phase === 'final' || view.phase === 'picking' || view.categories.length === 0}
             onClick={() => call('Next', view.step)}
           >
             {nextLabel(view)}
@@ -79,9 +79,13 @@ function nextLabel(view: ReceivedView) {
     case 'reveal':
       return isLastQuestion ? 'Weiter: Zwischenstand' : `Weiter: Auflösung ${view.questionIndex + 2}`
     case 'standings':
+      if (view.teamsPick && view.categoryIndex + 1 === view.plannedCount && view.plannedCount < view.categories.length)
+        return 'Weiter: Kategorie wählen'
       return view.categories[view.categoryIndex + 1]
         ? `Weiter: ${view.categories[view.categoryIndex + 1].title}`
         : 'Weiter: Siegerehrung'
+    case 'picking':
+      return 'Kategorie wird gewählt …'
     case 'final':
       return 'Quiz beendet'
   }
@@ -92,7 +96,8 @@ function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
   const heading = (text: string) => (
     <div>
       <p className="text-muted font-semibold">
-        Runde {view.categoryIndex + 1} von {view.categories.length}: {category?.title}
+        {roundLabel(view)}
+        {category && `: ${category.title}`}
       </p>
       <h2 className="font-display text-3xl">{text}</h2>
     </div>
@@ -100,7 +105,34 @@ function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
 
   switch (view.phase) {
     case 'lobby':
-      return <CategoryPicker catalog={master!.catalog} selected={view.categories.map((c) => c.id)} call={call} />
+      return (
+        <>
+          <label className="border-rail flex cursor-pointer items-center gap-3 rounded-xl border-2 p-4 text-lg font-semibold">
+            <input
+              type="checkbox"
+              className="accent-brass size-5"
+              checked={view.teamsPick}
+              onChange={(e) => call('SetTeamsPick', e.target.checked)}
+            />
+            Das letzte Team wählt die nächste Kategorie
+          </label>
+          <CategoryPicker view={view} call={call} />
+        </>
+      )
+    case 'picking': {
+      const picker = view.teams.find((t) => t.id === view.pickerId)
+      return (
+        <>
+          {heading(picker ? `${picker.name} wählt` : 'Wähle die nächste Kategorie')}
+          <CategoryPicker view={view} call={call} />
+          {view.plannedCount > 0 && (
+            <button className="btn" onClick={() => confirm('Keine weitere Kategorie spielen?') && call('Finish')}>
+              Zur Siegerehrung
+            </button>
+          )}
+        </>
+      )
+    }
     case 'rules':
       return (
         <>
@@ -143,33 +175,49 @@ function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
   }
 }
 
-function CategoryPicker({ catalog, selected, call }: { catalog: Category[]; selected: string[]; call: Call }) {
-  const set = (ids: string[]) => call('SetCategories', ids)
+/** Chooses the categories: in playing order, or those that teams may pick from. */
+function CategoryPicker({ view, call }: { view: ReceivedView; call: Call }) {
+  const { teamsPick } = view
+  const { catalog } = view.master!
+  const isPicking = view.phase === 'picking'
+  const all = view.categories.map((c) => c.id)
+  const played = isPicking ? all.slice(0, view.plannedCount) : []
+  const selected = all.slice(played.length)
+  const set = (ids: string[]) => call('SetCategories', [...played, ...ids])
   const swap = (a: number, b: number) => set(selected.with(a, selected[b]).with(b, selected[a]))
-  const available = catalog.filter((c) => !selected.includes(c.id))
+  const available = catalog.filter((c) => !all.includes(c.id))
   const title = (id: string) => catalog.find((c) => c.id === id)!.title
 
   return (
     <>
       <section className="space-y-3">
-        <h2 className="font-display text-3xl">Ablauf</h2>
-        {selected.length === 0 && <p className="text-muted text-lg">Noch keine Kategorie ausgewählt.</p>}
+        <h2 className={isPicking ? 'text-xl font-bold' : 'font-display text-3xl'}>{teamsPick ? 'Zur Auswahl' : 'Ablauf'}</h2>
+        {selected.length === 0 && <p className="text-muted text-lg">Keine Kategorie ausgewählt.</p>}
         <ol className="space-y-2">
           {selected.map((id, i) => (
             <li key={id} className="border-rail bg-bar flex items-center gap-2 rounded-lg border-2 p-2 pl-4">
-              <span className="text-brass w-6 font-bold">{i + 1}</span>
+              {!teamsPick && <span className="text-brass w-6 font-bold">{i + 1}</span>}
               <span className="flex-1 text-lg font-semibold">{title(id)}</span>
-              <button className="btn" aria-label={`${title(id)} nach oben`} disabled={i === 0} onClick={() => swap(i, i - 1)}>
-                ↑
-              </button>
-              <button
-                className="btn"
-                aria-label={`${title(id)} nach unten`}
-                disabled={i === selected.length - 1}
-                onClick={() => swap(i, i + 1)}
-              >
-                ↓
-              </button>
+              {isPicking && (
+                <button className="btn" onClick={() => call('PickCategory', view.step, id)}>
+                  Spielen
+                </button>
+              )}
+              {!teamsPick && (
+                <>
+                  <button className="btn" aria-label={`${title(id)} nach oben`} disabled={i === 0} onClick={() => swap(i, i - 1)}>
+                    ↑
+                  </button>
+                  <button
+                    className="btn"
+                    aria-label={`${title(id)} nach unten`}
+                    disabled={i === selected.length - 1}
+                    onClick={() => swap(i, i + 1)}
+                  >
+                    ↓
+                  </button>
+                </>
+              )}
               <button className="btn" aria-label={`${title(id)} entfernen`} onClick={() => set(selected.filter((s) => s !== id))}>
                 ✕
               </button>
@@ -446,7 +494,7 @@ function Jump({ view, call }: { view: ReceivedView; call: Call }) {
   return (
     <section className="border-rail space-y-2 rounded-xl border-2 p-4">
       <h2 className="text-xl font-bold">Zu Kategorie springen</h2>
-      {view.categories.map((c, i) => (
+      {view.categories.slice(0, view.plannedCount).map((c, i) => (
         <button
           key={c.id}
           className={`btn w-full text-left ${i === view.categoryIndex ? 'border-brass' : ''}`}

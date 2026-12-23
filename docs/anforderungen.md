@@ -30,6 +30,7 @@ Rahmen: 2 bis 3 Teams, wenig Vorlaufzeit. Ein durchgängig spielbarer Ablauf geh
 ## Ablauf
 
 1. [fest] Der Quizmaster startet ein Quiz und wählt Kategorien samt Reihenfolge.
+   Wahlweise wählt stattdessen das jeweils letzte Team die nächste Kategorie [fest]. Der Quizmaster legt fest, was zur Wahl steht, auch noch zwischendurch. [Vorschlag] Bei Gleichstand, also auch am Anfang, entscheidet das Los. Der Quizmaster kann jederzeit selbst wählen oder zur Siegerehrung gehen.
 2. [fest] Kapitäne treten bei und geben einen Teamnamen an. [Vorschlag] Die Leinwand zeigt dafür einen QR-Code.
 3. [Vorschlag] Je Kategorie: Regeln → alle Fragen → Bewertung → Auflösung → Zwischenstand. [fest] Aufgelöst wird gesammelt am Ende der Kategorie.
 4. [Vorschlag] Je Frage: Frage zeigen → Timer starten → Eingabe gesperrt. Bei Ablauf zählt der letzte Stand. Der Quizmaster kann verlängern oder früher beenden.
@@ -57,7 +58,8 @@ Dabei zu sein ist [fest] (Exportnationen: vielleicht), Spielmodus und Punkte sin
 | Weltgeschehen | [fest] Jahr anhand von drei Bildern erraten, alle 60 Sekunden oder per Klick eines mehr | Jahreszahl | [fest] 3 minus 1 je weiterem Hinweis; bis 2 Jahre daneben 0,5 weniger, sonst 0 | 2011 und 1996 |
 | Vogelperspektive | Stadt von oben erkennen | Freitext | 1 je Stadt | 6 Städte, 4 Bilder in der PowerPoint 2024-12 |
 | Absolute Cinema | Szene in fremder Sprache: Film und Sprache nennen | 2 Freitextfelder | 1 je Feld | 3 YouTube-Links |
-| Literaturlücken | [fest] Lückentext mit bekannten Textstellen | 1 Feld je Lücke | 1 je Lücke | fehlen |
+| Literaturlücken | [fest] Lücke in einer bekannten Textstelle, dazu Titel und Autor/in | 3 Freitextfelder | 1 je Feld | 3 Textstellen |
+| Louvre at Home | [fest] Künstler/in an drei Ausschnitten eines Gemäldes erkennen, Ablauf wie Weltgeschehen | Freitext | 3 minus 1 je weiterem Ausschnitt | 3 Gemälde aus 2023-07 |
 | Botaniker benötigt! | Pflanze erkennen | Freitext | 1 je Pflanze | 6 Bilder aus 2023-07 (evtl. schon bekannt) |
 
 Weihnachtswahnsinn ist nicht dabei [fest].
@@ -74,7 +76,7 @@ Es zählt die Stufe, in der ein Team seine Antwort zuletzt geändert hat: Stufe 
 
 - Eingaben: Freitext mit 1 bis n Feldern, Zuordnen, Gruppieren
 - Medien auf der Leinwand: Bild, Audio, Video, Text
-- Stufenweises Aufdecken: nur für „Jeder kann kochen“
+- Stufenweises Aufdecken: „Jeder kann kochen“, Weltgeschehen, Louvre at Home
 
 ## Nicht in der ersten Version
 
@@ -82,8 +84,8 @@ Frageneditor, Benutzerkonten, Statistiken über mehrere Abende.
 
 ## Stand der Umsetzung
 
-- Fertig: kompletter Ablauf, mehrere Quizze gleichzeitig, alle Eingabetypen und alle 13 Kategorien als Blaupause.
-- Offen: endgültige Inhalte. Alles in `content/` ist Filler; die Angaben bei Exportnationen sind ungeprüft, bei Absolute Cinema fehlen zwei Sprachen.
+- Fertig: kompletter Ablauf, mehrere Quizze gleichzeitig, alle Eingabetypen und alle 14 Kategorien als Blaupause.
+- Offen: endgültige Inhalte. Vieles in `content/` ist Filler; die Angaben bei Exportnationen sind ungeprüft, bei Absolute Cinema fehlen zwei Sprachen.
 
 ## Offene Fragen
 

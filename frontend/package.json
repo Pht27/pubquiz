@@ -11,6 +11,7 @@
   "dependencies": {
     "@fontsource/alfa-slab-one": "^5.0.0",
     "@fontsource/barlow": "^5.0.0",
+    "@fontsource/eb-garamond": "^5.3.1",
     "@microsoft/signalr": "^10.0.0",
     "qrcode.react": "^4.2.0",
     "react": "^19.2.4",

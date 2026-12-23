@@ -17,7 +17,7 @@ public record GroupingView(ItemView[] Items, int GroupCount, int GroupSize, Grou
 public record HintsView(ItemView[] Items, int Shown, int Total, double Worth, bool Auto);
 public record MediaView(MediaType Type, string Url);
 public record QuestionView(string? Text, string? Cloze, MediaView[] Media, MediaView[] SolutionMedia, YouTubeVideo? SolutionVideo,
-    FieldView[] Fields, MatchingView? Matching, GroupingView? Grouping, HintsView? Hints, string? Note);
+    FieldView[] Fields, MatchingView? Matching, GroupingView? Grouping, HintsView? Hints, string? SolutionText, string? Note);
 public record TimerView(double RemainingMs, double TotalMs);
 public record AnswerView(string TeamId, string[] Values, double[] Points, bool[] Graded);
 public record TeamView(string Id, string Name, bool Connected, bool HasAnswered, double Total, double CategoryPoints);
@@ -32,6 +32,9 @@ public record QuizView(
     int CategoryIndex,
     int QuestionIndex,
     CategoryView[] Categories,
+    bool TeamsPick,
+    int PlannedCount,
+    string? PickerId,
     CategoryView? Category,
     QuestionView? Question,
     bool InputOpen,
@@ -73,6 +76,7 @@ public static class ViewBuilder
         return new QuizView(
             state.Code, state.Version, quiz.Step, state.Phase, state.CategoryIndex, state.QuestionIndex,
             state.CategoryIds.Select(id => ToView(catalog[id])).ToArray(),
+            state.TeamsPick, quiz.PlannedCount, state.PickerId,
             category is null ? null : ToView(category),
             quiz.Question is null ? null : ToView(category!, quiz.Question, quiz.HintsShown(category!.Id, state.QuestionIndex), showSolution, isMaster),
             quiz.InputOpen,
@@ -122,6 +126,7 @@ public static class ViewBuilder
             q.Hints is null ? null : new HintsView(
                 ToItems(showSolution ? q.Hints : q.Hints.Take(hintsShown).ToArray()), hintsShown, q.Hints.Length,
                 Math.Max(0, points.Max() - (hintsShown - 1)), q.AutoHints),
+            showSolution ? q.SolutionText : null,
             isMaster ? q.Note : null);
     }
 }

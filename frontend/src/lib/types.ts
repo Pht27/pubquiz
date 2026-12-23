@@ -1,7 +1,7 @@
 // Mirrors backend/Pubquiz.Api/Views.cs
 
 export type Role = 'screen' | 'team' | 'master'
-export type Phase = 'lobby' | 'rules' | 'question' | 'grading' | 'reveal' | 'standings' | 'final'
+export type Phase = 'lobby' | 'rules' | 'question' | 'grading' | 'reveal' | 'standings' | 'final' | 'picking'
 export type MediaAction = 'play' | 'pause' | 'restart'
 
 export interface Category {
@@ -70,6 +70,7 @@ export interface Question {
   matching: Matching | null
   grouping: Grouping | null
   hints: Hints | null
+  solutionText: string | null
   note: string | null
 }
 
@@ -116,6 +117,10 @@ export interface QuizView {
   categoryIndex: number
   questionIndex: number
   categories: Category[]
+  /** The last team picks the next category; those after plannedCount are still up for choice. */
+  teamsPick: boolean
+  plannedCount: number
+  pickerId: string | null
   category: Category | null
   question: Question | null
   inputOpen: boolean

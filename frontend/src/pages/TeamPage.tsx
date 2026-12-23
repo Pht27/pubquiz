@@ -104,6 +104,8 @@ function TeamContent(props: { view: ReceivedView; teamId: string; connected: boo
           </ul>
         </section>
       )
+    case 'picking':
+      return <Pick {...props} />
     case 'question':
       return <AnswerForm key={`${view.category!.id}/${view.questionIndex}`} {...props} />
     case 'grading':
@@ -122,6 +124,40 @@ function TeamContent(props: { view: ReceivedView; teamId: string; connected: boo
       )
     }
   }
+}
+
+function Pick({ view, teamId, connected, callOrThrow }: Parameters<typeof TeamContent>[0]) {
+  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
+  if (view.pickerId !== teamId) {
+    const picker = view.teams.find((t) => t.id === view.pickerId)
+    return <Message title="Gleich geht es weiter" text={`${picker?.name ?? 'Der Quizmaster'} wählt die nächste Kategorie.`} />
+  }
+  const pick = async (categoryId: string) => {
+    setState('busy')
+    // On success the next view replaces this page.
+    await callOrThrow('PickCategory', view.step, categoryId).then(
+      () => setState('idle'),
+      () => setState('failed'),
+    )
+  }
+  return (
+    <section className="space-y-4">
+      <h1 className="font-display text-brass text-4xl">Ihr dürft wählen!</h1>
+      <p className="text-lg">Welche Kategorie kommt als Nächstes?</p>
+      {state === 'failed' && <p className="text-wrong font-semibold">Das hat nicht geklappt. Versucht es noch einmal.</p>}
+      {view.categories.slice(view.plannedCount).map((category) => (
+        <button
+          key={category.id}
+          className="btn w-full py-3 text-left"
+          disabled={!connected || state === 'busy'}
+          onClick={() => pick(category.id)}
+        >
+          <span className="block text-lg">{category.title}</span>
+          {category.subtitle && <span className="text-muted block font-normal">{category.subtitle}</span>}
+        </button>
+      ))}
+    </section>
+  )
 }
 
 function Message({ title, text }: { title: string; text: string }) {
@@ -185,7 +221,6 @@ function AnswerForm({ view, teamId, connected, callOrThrow }: {
       <div className="space-y-2">
         <h1 className="font-display text-brass text-3xl">Frage {questionIndex + 1}</h1>
         {question.text && <p className="text-lg">{question.text}</p>}
-        {question.cloze && <Cloze text={question.cloze} fields={question.fields} />}
       </div>
       {question.hints && (
         <div className="border-rail space-y-2 border-l-4 pl-4">
@@ -228,6 +263,11 @@ function AnswerForm({ view, teamId, connected, callOrThrow }: {
             : 'Zeit abgelaufen, eure Antwort ist abgegeben.'
           : { idle: 'Eure Antwort wird beim Tippen gespeichert.', saving: 'Speichert …', saved: 'Gespeichert ✓', failed: 'Noch nicht gespeichert.' }[status]}
       </p>
+      {question.cloze && (
+        <div className="text-lg">
+          <Cloze text={question.cloze} fields={question.fields} />
+        </div>
+      )}
     </section>
   )
 }

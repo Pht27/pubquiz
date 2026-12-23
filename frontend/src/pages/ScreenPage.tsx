@@ -8,7 +8,7 @@ import { SoundPlayer } from '../components/SoundPlayer'
 import { Loading, Offline } from '../components/Status'
 import { YouTubePlayer } from '../components/YouTubePlayer'
 import { formatSlot } from '../lib/answers'
-import { formatPoints } from '../lib/format'
+import { formatPoints, roundLabel } from '../lib/format'
 import type { Answer, Media, MediaCommand, Question } from '../lib/types'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type ReceivedView } from '../lib/useQuiz'
@@ -53,7 +53,7 @@ function ScreenContent({ view }: { view: ReceivedView }) {
       return (
         <section className="flex flex-1 flex-col justify-center gap-8">
           <p className="text-muted text-3xl font-semibold">
-            Runde {view.categoryIndex + 1} von {view.categories.length}
+            {roundLabel(view)}
           </p>
           <h1 className="font-display text-brass text-8xl">{view.category!.title}</h1>
           {view.category!.subtitle && <p className="text-5xl font-bold">{view.category!.subtitle}</p>}
@@ -64,6 +64,8 @@ function ScreenContent({ view }: { view: ReceivedView }) {
           </ul>
         </section>
       )
+    case 'picking':
+      return <Picking view={view} />
     case 'question':
       return <QuestionScreen key={view.step} view={view} />
     case 'grading':
@@ -123,6 +125,33 @@ function Lobby({ view }: { view: ReceivedView }) {
   )
 }
 
+function Picking({ view }: { view: ReceivedView }) {
+  const options = view.categories.slice(view.plannedCount)
+  const picker = view.teams.find((t) => t.id === view.pickerId)
+  const isTie = picker && view.teams.filter((t) => t.total === picker.total).length > 1
+  return (
+    <section className="flex min-h-0 flex-1 flex-col justify-center gap-10">
+      <div className="space-y-4">
+        <p className="text-muted text-3xl font-semibold">
+          {roundLabel(view)}
+          {picker && (isTie ? ' · Das Los hat entschieden' : ' · Der letzte Platz darf wählen')}
+        </p>
+        <h1 className="font-display text-brass text-6xl break-words">
+          {picker ? `${picker.name} wählt die nächste Kategorie` : 'Welche Kategorie kommt als Nächstes?'}
+        </h1>
+      </div>
+      <ul className="grid grid-cols-3 gap-5">
+        {options.map((category) => (
+          <li key={category.id} className="border-rail bg-bar rounded-xl border-2 px-6 py-4">
+            <p className="text-3xl font-bold">{category.title}</p>
+            {category.subtitle && <p className="text-muted text-2xl">{category.subtitle}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 function Heading({ view, prefix }: { view: ReceivedView; prefix: string }) {
   return (
     <header className="flex items-baseline justify-between gap-8">
@@ -143,7 +172,7 @@ function QuestionScreen({ view }: { view: ReceivedView }) {
       <div className="flex min-h-0 flex-1 flex-col justify-center gap-8">
         {question.text && <p className="text-4xl font-bold">{question.text}</p>}
         {question.cloze && (
-          <div className="text-5xl">
+          <div className="mx-auto max-w-[140vh] text-[3.5vh]">
             <Cloze text={question.cloze} fields={question.fields} />
           </div>
         )}
@@ -205,13 +234,13 @@ function RevealScreen({ view }: { view: ReceivedView }) {
         <div className="flex h-full min-w-0 flex-1 flex-col justify-center gap-8">
           {question.text && <p className="text-3xl font-bold">{question.text}</p>}
           {question.cloze && (
-            <div className="text-4xl">
+            <div className="text-[2.9vh]">
               <Cloze text={question.cloze} fields={question.fields} />
             </div>
           )}
           {question.matching && <MatchingBoard matching={question.matching} />}
           {question.grouping && <GroupingBoard grouping={question.grouping} />}
-          {question.hints && <HintsBoard hints={question.hints} compact />}
+          {question.hints && media.length === 0 && <HintsBoard hints={question.hints} compact />}
           {question.solutionVideo ? (
             <YouTubePlayer video={question.solutionVideo} command={view.mediaCommand} />
           ) : (
@@ -225,6 +254,7 @@ function RevealScreen({ view }: { view: ReceivedView }) {
                   <dd className="text-5xl font-bold">{field.solution}</dd>
                 </div>
               ))}
+              {question.solutionText && <dd className="text-3xl">{question.solutionText}</dd>}
             </dl>
           )}
         </div>

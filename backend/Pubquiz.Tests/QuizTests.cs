@@ -52,6 +52,80 @@ public class QuizTests
     }
 
     [Fact]
+    public void Last_team_picks_the_next_category()
+    {
+        void Next() => quiz.Next(quiz.Step);
+        catalog["c"] = catalog["b"] with { Id = "c" };
+        var first = quiz.Join("Eins");
+        var second = quiz.Join("Zwei");
+        quiz.SetCategories(["a", "b", "c"]);
+        quiz.SetTeamsPick(true);
+        Next();
+        Assert.Equal("Picking:0:0", quiz.Step);
+        Assert.Contains(quiz.State.PickerId, new[] { first.Id, second.Id });
+        Next(); // nothing happens without a choice
+        Assert.Throws<QuizException>(quiz.Finish);
+
+        var step = quiz.Step;
+        quiz.PickCategory(step, "b");
+        quiz.PickCategory(step, "a"); // too late
+        Assert.Equal("b", quiz.Category!.Id);
+
+        // A choice can be taken back.
+        quiz.Previous(quiz.Step);
+        Assert.Equal("Picking:0:0", quiz.Step);
+        quiz.PickCategory(quiz.Step, "c");
+        Next();
+        quiz.Submit(first.Id, "c", 0, ["1983"]);
+        Next(); Next(); Next();
+        Assert.Equal(Phase.Standings, quiz.State.Phase);
+        Next();
+        Assert.Equal("Picking:1:0", quiz.Step);
+        Assert.Equal(second.Id, quiz.State.PickerId);
+
+        Assert.Throws<QuizException>(() => quiz.PickCategory(quiz.Step, "c"));
+        Assert.Throws<QuizException>(() => quiz.SetCategories(["a", "b"]));
+        quiz.SetCategories(["c", "b"]);
+        Assert.Throws<QuizException>(() => quiz.PickCategory(quiz.Step, "a"));
+
+        quiz.RemoveTeam(second.Id);
+        Assert.Equal(first.Id, quiz.State.PickerId);
+
+        quiz.Finish();
+        Assert.Equal(Phase.Final, quiz.State.Phase);
+        Assert.Equal(1, quiz.Total(first));
+        quiz.Previous(quiz.Step);
+        Assert.Equal("Standings:0:0", quiz.Step);
+    }
+
+    [Fact]
+    public void Replaying_an_earlier_category_does_not_offer_played_ones_again()
+    {
+        void Next() => quiz.Next(quiz.Step);
+        quiz.SetCategories(["a", "b"]);
+        quiz.SetTeamsPick(true);
+        Next();
+        quiz.PickCategory(quiz.Step, "b");
+        Next(); Next(); Next(); Next(); Next();
+        quiz.PickCategory(quiz.Step, "a");
+        quiz.JumpToCategory(0);
+        Next(); Next(); Next(); Next(); Next();
+        Assert.Equal("Rules:1:0", quiz.Step);
+        Assert.Equal("a", quiz.Category!.Id);
+        Next(); Next(); Next(); Next(); Next(); Next();
+        Assert.Equal("Standings:1:0", quiz.Step);
+        Next();
+        Assert.Equal(Phase.Final, quiz.State.Phase);
+    }
+
+    [Fact]
+    public void Gaps_may_repeat_and_fields_may_have_no_gap()
+    {
+        Assert.Equal([0, 1], new Question([], Cloze: "___ und ___").Gaps);
+        Assert.Equal([0, 0], new Question([], Cloze: "___1 war stark. ___1 lachte.").Gaps);
+    }
+
+    [Fact]
     public void Double_click_advances_only_once()
     {
         quiz.SetCategories(["a"]);

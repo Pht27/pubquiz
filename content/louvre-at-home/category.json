@@ -1,0 +1,124 @@
+{
+  "title": "Louvre at Home",
+  "subtitle": "Wer hat das gemalt?",
+  "rules": [
+    "Pro Gemälde gibt es drei Ausschnitte. Alle 60 Sekunden kommt der nächste.",
+    "Richtig erkannt: 3 Punkte nach dem ersten Ausschnitt, 2 nach dem zweiten, 1 nach dem dritten.",
+    "Der Titel ist nicht gefragt.",
+    "Es zählt der Zeitpunkt eurer letzten Änderung."
+  ],
+  "seconds": 60,
+  "questions": [
+    {
+      "hints": [
+        {
+          "images": [
+            "munch-1.jpg"
+          ]
+        },
+        {
+          "images": [
+            "munch-2.jpg"
+          ]
+        },
+        {
+          "images": [
+            "munch-3.jpg"
+          ]
+        }
+      ],
+      "autoHints": true,
+      "fields": [
+        {
+          "label": "Künstler/in",
+          "solution": "Edvard Munch",
+          "accepted": [
+            "Munch"
+          ],
+          "points": 3
+        }
+      ],
+      "solutionMedia": [
+        {
+          "type": "image",
+          "file": "munch.jpg"
+        }
+      ],
+      "solutionText": "Der Schrei"
+    },
+    {
+      "hints": [
+        {
+          "images": [
+            "dali-1.jpg"
+          ]
+        },
+        {
+          "images": [
+            "dali-2.jpg"
+          ]
+        },
+        {
+          "images": [
+            "dali-3.jpg"
+          ]
+        }
+      ],
+      "autoHints": true,
+      "fields": [
+        {
+          "label": "Künstler/in",
+          "solution": "Salvador Dalí",
+          "accepted": [
+            "Dalí"
+          ],
+          "points": 3
+        }
+      ],
+      "solutionMedia": [
+        {
+          "type": "image",
+          "file": "dali.jpg"
+        }
+      ],
+      "solutionText": "Die Beständigkeit der Erinnerung"
+    },
+    {
+      "hints": [
+        {
+          "images": [
+            "klimt-1.jpg"
+          ]
+        },
+        {
+          "images": [
+            "klimt-2.jpg"
+          ]
+        },
+        {
+          "images": [
+            "klimt-3.jpg"
+          ]
+        }
+      ],
+      "autoHints": true,
+      "fields": [
+        {
+          "label": "Künstler/in",
+          "solution": "Gustav Klimt",
+          "accepted": [
+            "Klimt"
+          ],
+          "points": 3
+        }
+      ],
+      "solutionMedia": [
+        {
+          "type": "image",
+          "file": "klimt.jpg"
+        }
+      ],
+      "solutionText": "Der Kuss"
+    }
+  ]
+}
