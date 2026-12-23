@@ -120,7 +120,7 @@ function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
           {heading(`${isQuestion ? 'Frage' : 'Auflösung'} ${view.questionIndex + 1} von ${category!.questionCount}`)}
           {isQuestion && <TimerControls view={view} call={call} />}
           {isQuestion && <HintControls question={entry.question} call={call} />}
-          <MediaControls question={entry.question} call={call} />
+          <MediaControls question={entry.question} isReveal={!isQuestion} call={call} />
           <Grading view={view} {...entry} call={call} />
         </>
       )
@@ -245,11 +245,12 @@ function HintControls({ question, call }: { question: Question; call: Call }) {
   )
 }
 
-function MediaControls({ question, call }: { question: Question; call: Call }) {
-  if (!question.media.some((m) => m.type !== 'image')) return null
+function MediaControls({ question, isReveal, call }: { question: Question; isReveal: boolean; call: Call }) {
+  const video = isReveal ? question.solutionVideo : null
+  if (!video && !question.media.some((m) => m.type !== 'image')) return null
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="font-semibold">Auf der Leinwand:</span>
+      <span className="font-semibold">{video ? 'YouTube auf der Leinwand:' : 'Auf der Leinwand:'}</span>
       <button className="btn" onClick={() => call('ControlMedia', 'play')}>
         Abspielen
       </button>
@@ -259,6 +260,11 @@ function MediaControls({ question, call }: { question: Question; call: Call }) {
       <button className="btn" onClick={() => call('ControlMedia', 'restart')}>
         Von vorn
       </button>
+      {video && (
+        <a className="text-brass font-semibold underline" href={video.url} target="_blank" rel="noreferrer">
+          In neuem Tab öffnen
+        </a>
+      )}
     </div>
   )
 }

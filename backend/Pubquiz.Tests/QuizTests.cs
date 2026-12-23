@@ -234,6 +234,17 @@ public class AnswerMatcherTests
 
 public class ContentTests
 {
+    [Theory]
+    [InlineData("https://www.youtube.com/watch?v=ymtTUPqSFcM&t=4m10s", "ymtTUPqSFcM", 250)]
+    [InlineData("https://www.youtube.com/watch?t=250&v=ymtTUPqSFcM", "ymtTUPqSFcM", 250)]
+    [InlineData("https://youtu.be/_o6-JyISBcA?si=abc&t=90", "_o6-JyISBcA", 90)]
+    [InlineData("https://www.youtube.com/shorts/1WLAn6QohjQ", "1WLAn6QohjQ", 0)]
+    public void Understands_youtube_links(string url, string id, int start) =>
+        Assert.Equal(new YouTubeVideo(id, start, url), YouTubeVideo.Parse(url));
+
+    [Fact]
+    public void Rejects_other_links() => Assert.Null(YouTubeVideo.Parse("https://example.com/watch?v=ymtTUPqSFcM"));
+
     [Fact]
     public void All_categories_are_valid()
     {

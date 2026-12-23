@@ -16,7 +16,7 @@ public record GroupingView(ItemView[] Items, int GroupCount, int GroupSize, Grou
 /// </summary>
 public record HintsView(string[] Texts, int Shown, int Total, double Worth);
 public record MediaView(MediaType Type, string Url);
-public record QuestionView(string? Text, string? Cloze, MediaView[] Media, MediaView[] SolutionMedia,
+public record QuestionView(string? Text, string? Cloze, MediaView[] Media, MediaView[] SolutionMedia, YouTubeVideo? SolutionVideo,
     FieldView[] Fields, MatchingView? Matching, GroupingView? Grouping, HintsView? Hints, string? Note);
 public record TimerView(double RemainingMs, double TotalMs);
 public record AnswerView(string TeamId, string[] Values, double[] Points, bool[] Graded);
@@ -109,7 +109,7 @@ public static class ViewBuilder
                 : points.Select((p, i) => new FieldView(i % 2 == 0 ? $"Gruppe {i / 2 + 1}" : $"Gemeinsamkeit {i / 2 + 1}", p, null)).ToArray();
 
         return new QuestionView(
-            q.Text, q.Cloze, ToMedia(q.Media), showSolution ? ToMedia(q.SolutionMedia) : [],
+            q.Text, q.Cloze, ToMedia(q.Media), showSolution ? ToMedia(q.SolutionMedia) : [], showSolution ? q.YouTubeVideo : null,
             fields,
             q.MatchBoard is not { } match ? null : new MatchingView(
                 ToItems(match.Prompts), ToItems(match.Options, letters: true),

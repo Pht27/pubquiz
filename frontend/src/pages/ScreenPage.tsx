@@ -5,6 +5,7 @@ import { Cloze } from '../components/Cloze'
 import { Countdown } from '../components/Countdown'
 import { Standings, rankTeams } from '../components/Standings'
 import { Loading, Offline } from '../components/Status'
+import { YouTubePlayer } from '../components/YouTubePlayer'
 import { formatSlot } from '../lib/answers'
 import { formatPoints } from '../lib/format'
 import type { Answer, Media, MediaCommand, Question } from '../lib/types'
@@ -220,7 +221,11 @@ function RevealScreen({ view }: { view: ReceivedView }) {
           {question.matching && <MatchingBoard matching={question.matching} />}
           {question.grouping && <GroupingBoard grouping={question.grouping} />}
           {question.hints && <p className="text-3xl">{question.hints.texts.join(' · ')}</p>}
-          <MediaList media={media} command={view.mediaCommand} compact />
+          {question.solutionVideo ? (
+            <YouTubePlayer video={question.solutionVideo} command={view.mediaCommand} />
+          ) : (
+            <MediaList media={media} command={view.mediaCommand} compact />
+          )}
           {!question.cloze && !question.matching && !question.grouping && (
             <dl className="space-y-3">
               {question.fields.map((field, i) => (

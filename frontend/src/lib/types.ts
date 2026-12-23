@@ -17,6 +17,12 @@ export interface Media {
   url: string
 }
 
+export interface YouTubeVideo {
+  id: string
+  startSeconds: number
+  url: string
+}
+
 export interface Field {
   label: string
   points: number
@@ -49,6 +55,7 @@ export interface Question {
   cloze: string | null
   media: Media[]
   solutionMedia: Media[]
+  solutionVideo: YouTubeVideo | null
   /** One entry per slot of an answer. */
   fields: Field[]
   matching: Matching | null

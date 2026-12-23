@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace Pubquiz.Api;
 
@@ -37,14 +38,36 @@ public record Question(
     string[]? Hints = null,
     Media[]? Media = null,
     Media[]? SolutionMedia = null,
+    string? SolutionVideo = null,
     string? Note = null,
     int? Seconds = null)
 {
+    [JsonIgnore]
+    public YouTubeVideo? YouTubeVideo => field ??= SolutionVideo is null ? null : YouTubeVideo.Parse(SolutionVideo);
+
     [JsonIgnore]
     public MatchBoard? MatchBoard => field ??= Matching is null ? null : MatchBoard.From(Matching);
 
     [JsonIgnore]
     public GroupBoard? GroupBoard => field ??= Grouping is null ? null : GroupBoard.From(Grouping);
+}
+
+public partial record YouTubeVideo(string Id, int StartSeconds, string Url)
+{
+    /// <summary>Understands the usual links (watch, shorts, youtu.be) with an optional start like t=90 or t=1m30s.</summary>
+    public static YouTubeVideo? Parse(string url)
+    {
+        if (IdPattern().Match(url) is not { Success: true } id) return null;
+        var start = StartPattern().Match(url);
+        int Number(string group) => start.Groups[group].Success ? int.Parse(start.Groups[group].Value) : 0;
+        return new YouTubeVideo(id.Groups[1].Value, Number("h") * 3600 + Number("m") * 60 + Number("s"), url);
+    }
+
+    [GeneratedRegex(@"^https://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/)|youtu\.be/)([\w-]{11})(?![\w-])")]
+    private static partial Regex IdPattern();
+
+    [GeneratedRegex(@"[?&]t=(?:(?<h>\d{1,2})h)?(?:(?<m>\d{1,3})m)?(?:(?<s>\d{1,5})s?)?(?:&|$)")]
+    private static partial Regex StartPattern();
 }
 
 /// <summary>A matching question as played: options are shuffled, solutions are indexes into them.</summary>
@@ -156,6 +179,7 @@ public static class ContentLoader
             return "needs exactly one of fields, matching and grouping";
         if (question.Fields?.Length == 0) return "has no fields";
         if (question.Hints is not null && (question.Hints.Length == 0 || question.Fields is null)) return "hints need text and fields";
+        if (question.SolutionVideo is not null && question.YouTubeVideo is null) return "solutionVideo is not a YouTube link";
         if (question.Cloze is { } cloze && cloze.Split("___").Length - 1 != question.Fields?.Length)
             return "number of gaps and fields differs";
         if (question.Matching is { } matching && (matching.Pairs.Length == 0 || matching.Pairs.Any(p => p.Answers.Length == 0)))
