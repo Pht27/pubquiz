@@ -66,7 +66,7 @@ Weihnachtswahnsinn ist nicht dabei [fest].
 Es zählt die Stufe, in der ein Team seine Antwort zuletzt geändert hat: Stufe 1 bringt 4 Punkte, Stufe 4 noch 1 Punkt, falsch 0.
 
 **Eltern gesucht.** Bisher: Mischbild zweier Promis, 90 Sekunden, 1 Punkt je Elternteil.
-Vorschlag: Alle Babys zusammen zeigen, dazu Fotos aller Eltern. Teams ordnen je Baby zwei Eltern zu.
+[fest] Pro Baby zwei Textfelder für die Namen der Eltern, die Reihenfolge ist egal. Die Auflösung zeigt die Fotos. Die Namen fehlen noch.
 
 ## Bausteine, die sich daraus ergeben
 

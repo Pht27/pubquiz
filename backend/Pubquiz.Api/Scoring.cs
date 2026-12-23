@@ -22,8 +22,17 @@ public static class Scoring
 
         if (question.GroupBoard is { } board) return SuggestGroups(question.Grouping!, board, values);
 
-        return question.Fields!.Select((field, i) =>
-            AnswerMatcher.Matches(field, values[i]) ? Math.Max(0, field.Points - (hintsUsed - 1)) : 0).ToArray();
+        // Every field can be solved only once, so naming the same solution twice does not count twice.
+        var open = question.Fields!.ToList();
+        return values.Select((value, i) =>
+        {
+            var field = question.AnyOrder
+                ? open.Find(f => AnswerMatcher.Matches(f, value))
+                : AnswerMatcher.Matches(question.Fields![i], value) ? question.Fields[i] : null;
+            if (field is null) return 0;
+            open.Remove(field);
+            return Math.Max(0, field.Points - (hintsUsed - 1));
+        }).ToArray();
     }
 
     private static double[] SuggestGroups(Grouping grouping, GroupBoard board, string[] values)

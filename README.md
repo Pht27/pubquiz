@@ -35,6 +35,7 @@ Nach Änderungen das Backend neu starten. Fehler, etwa eine fehlende Datei, meld
       "text": "Optionaler Fragetext",
       "media": [{ "type": "image", "file": "1.jpg" }],         // image, audio oder video
       "solutionMedia": [{ "type": "image", "file": "1-loesung.jpg" }],
+      "anyOrder": true,                  // Bei mehreren Feldern ist die Reihenfolge egal
       "note": "Sieht nur der Quizmaster",
       "fields": [
         // points: Standard 1. accepted: weitere richtige Antworten. Kleine Tippfehler sind erlaubt.

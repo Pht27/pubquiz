@@ -3,94 +3,132 @@
   "subtitle": "Wer sind die Eltern?",
   "rules": [
     "Jedes Baby ist eine Mischung aus zwei Promis.",
-    "Ordnet jedem Baby zwei Eltern zu.",
+    "Nennt beide Eltern, die Reihenfolge ist egal.",
     "1 Punkt pro richtigem Elternteil."
   ],
-  "seconds": 240,
+  "seconds": 90,
   "questions": [
     {
-      "matching": {
-        "pairs": [
-          {
-            "prompt": {
-              "images": [
-                "baby-1.jpg"
-              ]
-            },
-            "answers": [
-              {
-                "images": [
-                  "1a.jpg"
-                ]
-              },
-              {
-                "images": [
-                  "1b.jpg"
-                ]
-              }
-            ]
-          },
-          {
-            "prompt": {
-              "images": [
-                "baby-2.jpg"
-              ]
-            },
-            "answers": [
-              {
-                "images": [
-                  "2a.jpg"
-                ]
-              },
-              {
-                "images": [
-                  "2b.jpg"
-                ]
-              }
-            ]
-          },
-          {
-            "prompt": {
-              "images": [
-                "baby-3.jpg"
-              ]
-            },
-            "answers": [
-              {
-                "images": [
-                  "3a.jpg"
-                ],
-                "name": "Markus Söder"
-              },
-              {
-                "images": [
-                  "3b.jpg"
-                ],
-                "name": "Robert Habeck"
-              }
-            ]
-          },
-          {
-            "prompt": {
-              "images": [
-                "baby-4.jpg"
-              ]
-            },
-            "answers": [
-              {
-                "images": [
-                  "4a.jpg"
-                ]
-              },
-              {
-                "images": [
-                  "4b.jpg"
-                ]
-              }
-            ]
-          }
-        ]
-      }
+      "media": [
+        {
+          "type": "image",
+          "file": "baby-1.jpg"
+        }
+      ],
+      "solutionMedia": [
+        {
+          "type": "image",
+          "file": "1a.jpg"
+        },
+        {
+          "type": "image",
+          "file": "1b.jpg"
+        }
+      ],
+      "anyOrder": true,
+      "fields": [
+        {
+          "label": "Elternteil 1",
+          "solution": "TODO: Name nachtragen"
+        },
+        {
+          "label": "Elternteil 2",
+          "solution": "TODO: Name nachtragen"
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "baby-2.jpg"
+        }
+      ],
+      "solutionMedia": [
+        {
+          "type": "image",
+          "file": "2a.jpg"
+        },
+        {
+          "type": "image",
+          "file": "2b.jpg"
+        }
+      ],
+      "anyOrder": true,
+      "fields": [
+        {
+          "label": "Elternteil 1",
+          "solution": "TODO: Name nachtragen"
+        },
+        {
+          "label": "Elternteil 2",
+          "solution": "TODO: Name nachtragen"
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "baby-3.jpg"
+        }
+      ],
+      "solutionMedia": [
+        {
+          "type": "image",
+          "file": "3a.jpg"
+        },
+        {
+          "type": "image",
+          "file": "3b.jpg"
+        }
+      ],
+      "anyOrder": true,
+      "fields": [
+        {
+          "label": "Elternteil 1",
+          "solution": "Markus Söder",
+          "accepted": [
+            "Söder"
+          ]
+        },
+        {
+          "label": "Elternteil 2",
+          "solution": "Robert Habeck",
+          "accepted": [
+            "Habeck"
+          ]
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "baby-4.jpg"
+        }
+      ],
+      "solutionMedia": [
+        {
+          "type": "image",
+          "file": "4a.jpg"
+        },
+        {
+          "type": "image",
+          "file": "4b.jpg"
+        }
+      ],
+      "anyOrder": true,
+      "fields": [
+        {
+          "label": "Elternteil 1",
+          "solution": "TODO: Name nachtragen"
+        },
+        {
+          "label": "Elternteil 2",
+          "solution": "TODO: Name nachtragen"
+        }
+      ]
     }
   ]
 }

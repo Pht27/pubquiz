@@ -53,7 +53,7 @@ export function MatchingBoard({ matching }: { matching: Matching }) {
           {items.map((item) => (
             <li key={item.label} className={cell}>
               <Label>{item.label}</Label>
-              <ItemContent item={item} imageClass={imageClass(item.images.length)} />
+              <ItemContent item={item} imageClass={item.text ? 'h-[8vh]' : imageClass(item.images.length)} />
             </li>
           ))}
         </ul>

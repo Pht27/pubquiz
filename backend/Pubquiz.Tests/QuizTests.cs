@@ -150,6 +150,15 @@ public class ScoringTests
     }
 
     [Fact]
+    public void Any_order_accepts_swapped_answers_but_each_only_once()
+    {
+        var question = new Question([new("1", "Markus Söder", ["Söder"]), new("2", "Robert Habeck")], AnyOrder: true);
+        Assert.Equal([1, 1], Scoring.Suggest(question, ["Robert Habeck", "Söder"], 1));
+        Assert.Equal([1, 0], Scoring.Suggest(question, ["Söder", "Markus Söder"], 1));
+        Assert.Equal([0, 1], Scoring.Suggest(question, ["", "Söder"], 1));
+    }
+
+    [Fact]
     public void Groups_count_in_any_order_and_only_once()
     {
         var question = new Question(Grouping: new Grouping(

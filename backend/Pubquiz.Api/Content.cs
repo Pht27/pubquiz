@@ -23,13 +23,17 @@ public record ItemGroup(string Title, Item[] Items, string[]? Accepted = null);
 /// <summary>Sort items into groups and name what each group has in common.</summary>
 public record Grouping(ItemGroup[] Groups, double GroupPoints = 1, double TitlePoints = 1);
 
-/// <summary>Exactly one of <paramref name="Fields"/>, <paramref name="Matching"/> and <paramref name="Grouping"/> is set.</summary>
+/// <summary>
+/// Exactly one of <paramref name="Fields"/>, <paramref name="Matching"/> and <paramref name="Grouping"/> is set.
+/// With <paramref name="AnyOrder"/>, each answer may go into any of the fields.
+/// </summary>
 public record Question(
     Field[]? Fields = null,
     Matching? Matching = null,
     Grouping? Grouping = null,
     string? Text = null,
     string? Cloze = null,
+    bool AnyOrder = false,
     string[]? Hints = null,
     Media[]? Media = null,
     Media[]? SolutionMedia = null,

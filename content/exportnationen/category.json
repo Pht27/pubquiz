@@ -15,43 +15,83 @@
           {
             "prompt": "Kupfer, Lachs, Kirschen, Lithium",
             "answers": [
-              "Chile"
+              {
+                "text": "Chile",
+                "images": [
+                  "cl.svg"
+                ]
+              }
             ]
           },
           {
             "prompt": "Aluminium, Fischfilet, Ferrosilizium",
             "answers": [
-              "Island"
+              {
+                "text": "Island",
+                "images": [
+                  "is.svg"
+                ]
+              }
             ]
           },
           {
             "prompt": "Kakaobohnen, Kautschuk, Gold, Cashewkerne",
             "answers": [
-              "Elfenbeinküste"
+              {
+                "text": "Elfenbeinküste",
+                "images": [
+                  "ci.svg"
+                ]
+              }
             ]
           },
           {
             "prompt": "T-Shirts, Hosen, Pullover",
             "answers": [
-              "Bangladesch"
+              {
+                "text": "Bangladesch",
+                "images": [
+                  "bd.svg"
+                ]
+              }
             ]
           },
           {
             "prompt": "Milchpulver, Butter, Lammfleisch, Holz",
             "answers": [
-              "Neuseeland"
+              {
+                "text": "Neuseeland",
+                "images": [
+                  "nz.svg"
+                ]
+              }
             ]
           },
           {
             "prompt": "Diamanten, Kupfer, Rindfleisch",
             "answers": [
-              "Botswana"
+              {
+                "text": "Botswana",
+                "images": [
+                  "bw.svg"
+                ]
+              }
             ]
           }
         ],
         "distractors": [
-          "Norwegen",
-          "Peru"
+          {
+            "text": "Norwegen",
+            "images": [
+              "no.svg"
+            ]
+          },
+          {
+            "text": "Peru",
+            "images": [
+              "pe.svg"
+            ]
+          }
         ]
       }
     }
