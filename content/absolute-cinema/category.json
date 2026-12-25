@@ -21,7 +21,7 @@
         },
         {
           "label": "Sprache",
-          "solution": "TODO: Sprache nachtragen"
+          "solution": "Italienisch"
         }
       ],
       "solutionVideo": "https://www.youtube.com/watch?v=ymtTUPqSFcM&t=250"
@@ -67,10 +67,68 @@
         },
         {
           "label": "Sprache",
-          "solution": "TODO: Sprache nachtragen"
+          "solution": "Portugiesisch"
         }
       ],
       "solutionVideo": "https://www.youtube.com/watch?v=mkJK_44YZ_I&t=112"
+    },
+    {
+      "media": [
+        {
+          "type": "audio",
+          "file": "4.mp3"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Film oder Serie",
+          "solution": "Star Wars: Episode V – Das Imperium schlägt zurück",
+          "accepted": [
+            "Das Imperium schlägt zurück",
+            "Imperium schlägt zurück",
+            "Star Wars Das Imperium schlägt zurück",
+            "Star Wars Episode V",
+            "Star Wars Episode 5",
+            "Star Wars V",
+            "Star Wars 5",
+            "The Empire Strikes Back",
+            "Star Wars The Empire Strikes Back"
+          ]
+        },
+        {
+          "label": "Sprache",
+          "solution": "Chinesisch",
+          "accepted": [
+            "Mandarin",
+            "Hochchinesisch"
+          ]
+        }
+      ],
+      "solutionVideo": "https://www.youtube.com/watch?v=TU_jc53ldFw&t=456"
+    },
+    {
+      "media": [
+        {
+          "type": "audio",
+          "file": "5.mp3"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Film oder Serie",
+          "solution": "Hasch mich – ich bin der Mörder",
+          "accepted": [
+            "Hasch mich",
+            "Jo"
+          ]
+        },
+        {
+          "label": "Sprache",
+          "solution": "Französisch"
+        }
+      ],
+      "solutionVideo": "https://www.youtube.com/watch?v=r3FEhHF_fzM",
+      "solutionText": "Louis de Funès, 1971, im Original „Jo“. Die berühmte Szene: „Nein!“ – „Doch!“ – „Oh!“"
     }
   ]
 }

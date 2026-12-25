@@ -29,40 +29,17 @@
       "fields": [
         {
           "label": "Elternteil 1",
-          "solution": "TODO: Name nachtragen"
+          "solution": "Angela Merkel",
+          "accepted": [
+            "Merkel"
+          ]
         },
         {
           "label": "Elternteil 2",
-          "solution": "TODO: Name nachtragen"
-        }
-      ]
-    },
-    {
-      "media": [
-        {
-          "type": "image",
-          "file": "baby-2.jpg"
-        }
-      ],
-      "solutionMedia": [
-        {
-          "type": "image",
-          "file": "2a.jpg"
-        },
-        {
-          "type": "image",
-          "file": "2b.jpg"
-        }
-      ],
-      "anyOrder": true,
-      "fields": [
-        {
-          "label": "Elternteil 1",
-          "solution": "TODO: Name nachtragen"
-        },
-        {
-          "label": "Elternteil 2",
-          "solution": "TODO: Name nachtragen"
+          "solution": "Helene Fischer",
+          "accepted": [
+            "Fischer"
+          ]
         }
       ]
     },
@@ -98,35 +75,6 @@
           "accepted": [
             "Habeck"
           ]
-        }
-      ]
-    },
-    {
-      "media": [
-        {
-          "type": "image",
-          "file": "baby-4.jpg"
-        }
-      ],
-      "solutionMedia": [
-        {
-          "type": "image",
-          "file": "4a.jpg"
-        },
-        {
-          "type": "image",
-          "file": "4b.jpg"
-        }
-      ],
-      "anyOrder": true,
-      "fields": [
-        {
-          "label": "Elternteil 1",
-          "solution": "TODO: Name nachtragen"
-        },
-        {
-          "label": "Elternteil 2",
-          "solution": "TODO: Name nachtragen"
         }
       ]
     }

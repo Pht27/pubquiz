@@ -30,22 +30,21 @@
       "media": [
         {
           "type": "audio",
-          "file": "2.mp3"
+          "file": "5.mp3"
         }
       ],
       "fields": [
         {
           "label": "Was ist das?",
-          "solution": "Röhrender Wapiti (Elk)",
+          "solution": "Tatort-Vorspann",
           "accepted": [
-            "Elch",
-            "Hirsch",
-            "Wapiti",
-            "Elk"
+            "Tatort",
+            "Tatort Intro",
+            "Tatort Melodie",
+            "Tatort Titelmelodie"
           ]
         }
-      ],
-      "solutionVideo": "https://www.youtube.com/watch?v=9TW8Gf3kF4Q"
+      ]
     },
     {
       "media": [
@@ -85,6 +84,33 @@
         }
       ],
       "solutionVideo": "https://www.youtube.com/watch?v=_o6-JyISBcA"
+    },
+    {
+      "media": [
+        {
+          "type": "audio",
+          "file": "6.mp3"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Was ist das?",
+          "solution": "Siegtor von Mario Götze im WM-Finale 2014",
+          "accepted": [
+            "Götze",
+            "Mario Götze",
+            "Tor von Götze",
+            "Siegtor von Götze",
+            "Götze Tor",
+            "Götzes Tor",
+            "Götze Tor WM 2014",
+            "Götze WM 2014",
+            "Siegtor WM 2014",
+            "WM Finale 2014",
+            "WM 2014"
+          ]
+        }
+      ]
     }
   ]
 }
