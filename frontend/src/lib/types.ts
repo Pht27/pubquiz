@@ -56,7 +56,9 @@ export interface Grouping {
   items: Item[]
   groupCount: number
   groupSize: number
-  solutions: { title: string; items: number[] }[] | null
+  /** What to name for each group; null means what its items have in common. */
+  titleLabel: string | null
+  solutions: { title: string; items: number[]; image: string | null }[] | null
 }
 
 export interface Question {

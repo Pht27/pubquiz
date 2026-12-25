@@ -84,7 +84,10 @@ Hinweise können wie andere Elemente auch Bilder haben. Mit `"autoHints": true` 
 erscheint der nächste. Mit `"tolerance": 2` an einem Feld mit Zahl zählen auch Antworten, die um höchstens 2 abweichen,
 mit einem halben Punkt weniger (anpassbar über `toleranceDeduction`). Beispiel: `content/weltgeschehen`.
 
-Quellen: Flaggen aus [flag-icons](https://github.com/lipis/flag-icons) (MIT), Wortkurven aus dem Google Books Ngram Viewer.
+Beim Gruppieren kann `"titleLabel": "Land"` festlegen, was statt der Gemeinsamkeit gefragt ist, und jede Gruppe ein `image` für die Auflösung haben.
+Die Länderteile für `content/gespaltene-staaten` erzeugt `tools/gespaltene-staaten.py`.
+
+Quellen: Umrisse aus [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei), Flaggen aus [flag-icons](https://github.com/lipis/flag-icons) (MIT), Wortkurven aus dem Google Books Ngram Viewer.
 
 ## Deployment
 

@@ -27,10 +27,13 @@ public record MatchPair(Item Prompt, Item[] Answers);
 /// <summary>Match options to prompts. <paramref name="Points"/> count per correct option.</summary>
 public record Matching(MatchPair[] Pairs, Item[]? Distractors = null, double Points = 1);
 
-public record ItemGroup(string Title, Item[] Items, string[]? Accepted = null);
+/// <summary>The reveal shows <paramref name="Image"/> next to the title.</summary>
+public record ItemGroup(string Title, Item[] Items, string[]? Accepted = null, string? Image = null);
 
-/// <summary>Sort items into groups and name what each group has in common.</summary>
-public record Grouping(ItemGroup[] Groups, double GroupPoints = 1, double TitlePoints = 1);
+/// <summary>
+/// Sort items into groups and name what each group has in common, or its <paramref name="TitleLabel"/>, like "Land".
+/// </summary>
+public record Grouping(ItemGroup[] Groups, double GroupPoints = 1, double TitlePoints = 1, string? TitleLabel = null);
 
 /// <summary>
 /// Exactly one of <paramref name="Fields"/>, <paramref name="Matching"/> and <paramref name="Grouping"/> is set.
@@ -260,6 +263,7 @@ public static class ContentLoader
 
         var missing = (question.Media ?? []).Concat(question.SolutionMedia ?? []).Select(m => m.File)
             .Concat(items.SelectMany(i => i.Images ?? []))
+            .Concat(question.Grouping?.Groups.Select(g => g.Image).OfType<string>() ?? [])
             .FirstOrDefault(file => !File.Exists(Path.Combine(dir, file)));
         return missing is null ? null : $"file {missing} is missing";
     }

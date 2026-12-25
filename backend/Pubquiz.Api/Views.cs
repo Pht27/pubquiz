@@ -8,8 +8,8 @@ public record FieldView(string Label, double Points, string? Solution, bool IsNu
 public record ItemView(string Label, string? Text, string[] Images, string? Name);
 /// <summary><paramref name="Counts"/>: how many options belong to each prompt.</summary>
 public record MatchingView(ItemView[] Prompts, ItemView[] Options, int[] Counts, int[][]? Solutions);
-public record GroupSolutionView(string Title, int[] Items);
-public record GroupingView(ItemView[] Items, int GroupCount, int GroupSize, GroupSolutionView[]? Solutions);
+public record GroupSolutionView(string Title, int[] Items, string? Image);
+public record GroupingView(ItemView[] Items, int GroupCount, int GroupSize, string? TitleLabel, GroupSolutionView[]? Solutions);
 /// <summary>
 /// <paramref name="Items"/> has only the visible hints unless solutions may be seen;
 /// <paramref name="Worth"/> is what an answer given now is worth.
@@ -144,7 +144,7 @@ public static class ViewBuilder
             ? q.Fields.Select(f => new FieldView(f.Label, f.Points, showSolution ? f.Solution : null, f.Tolerance is not null)).ToArray()
             : q.Matching is not null
                 ? points.Select((p, i) => new FieldView((i + 1).ToString(), p, null)).ToArray()
-                : points.Select((p, i) => new FieldView(i % 2 == 0 ? $"Gruppe {i / 2 + 1}" : $"Gemeinsamkeit {i / 2 + 1}", p, null)).ToArray();
+                : points.Select((p, i) => new FieldView(i % 2 == 0 ? $"Gruppe {i / 2 + 1}" : $"{q.Grouping!.TitleLabel ?? "Gemeinsamkeit"} {i / 2 + 1}", p, null)).ToArray();
 
         return new QuestionView(
             q.Text, q.Cloze, ToMedia(q.Media), showSolution ? ToMedia(q.SolutionMedia) : [], showSolution ? q.YouTubeVideo : null,
@@ -153,8 +153,8 @@ public static class ViewBuilder
                 ToItems(match.Prompts), ToItems(match.Options, letters: true),
                 match.Solutions.Select(s => s.Length).ToArray(), showSolution ? match.Solutions : null),
             q.GroupBoard is not { } board ? null : new GroupingView(
-                ToItems(board.Items), board.Solutions.Length, board.Items.Length / board.Solutions.Length,
-                showSolution ? q.Grouping!.Groups.Select((g, i) => new GroupSolutionView(g.Title, board.Solutions[i])).ToArray() : null),
+                ToItems(board.Items), board.Solutions.Length, board.Items.Length / board.Solutions.Length, q.Grouping!.TitleLabel,
+                showSolution ? q.Grouping.Groups.Select((g, i) => new GroupSolutionView(g.Title, board.Solutions[i], g.Image is null ? null : Url(g.Image))).ToArray() : null),
             q.Hints is null ? null : new HintsView(
                 ToItems(showSolution ? q.Hints : q.Hints.Take(hintsShown).ToArray()), hintsShown, q.Hints.Length,
                 Math.Max(0, points.Max() - (hintsShown - 1)), q.AutoHints),

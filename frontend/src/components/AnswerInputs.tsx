@@ -83,7 +83,7 @@ const GROUP_COLORS = ['bg-brass', 'bg-correct', 'bg-wrong', 'bg-cream', 'bg-mute
 
 /** Pick a group, then tap its items. Slots: items and title of each group in turn. */
 export function GroupingInput({ grouping, values, disabled, onChange }: Props & { grouping: Grouping }) {
-  const { items, groupCount } = grouping
+  const { items, groupCount, titleLabel } = grouping
   const [active, setActive] = useState(0)
   const groups = Array.from({ length: groupCount }, (_, g) => g)
   const members = groups.map((g) => parseIndexes(values[g * 2]))
@@ -126,6 +126,7 @@ export function GroupingInput({ grouping, values, disabled, onChange }: Props & 
                 className={`grid h-full min-h-20 w-full place-content-center rounded-lg border-2 p-1 text-center font-bold ${group >= 0 ? `${color(group)} text-bottle border-transparent` : 'border-rail bg-bar'}`}
                 onClick={() => toggle(i)}
               >
+                {!item.text && <span className="text-sm">{item.label}</span>}
                 <ItemContent item={item} imageClass="h-16" />
                 {group >= 0 && <span className="text-sm font-semibold">Gruppe {group + 1}</span>}
               </button>
@@ -135,7 +136,7 @@ export function GroupingInput({ grouping, values, disabled, onChange }: Props & 
       </ul>
       {groups.map((g) => (
         <label key={g} className="block space-y-2">
-          <span className="font-semibold">Was verbindet Gruppe {g + 1}?</span>
+          <span className="font-semibold">{titleLabel ? `${titleLabel} von Gruppe ${g + 1}` : `Was verbindet Gruppe ${g + 1}?`}</span>
           <input
             className="field"
             value={values[g * 2 + 1]}

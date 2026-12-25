@@ -196,7 +196,10 @@ function QuestionScreen({ view }: { view: ReceivedView }) {
 
 function instruction(question: Question) {
   if (question.matching) return 'Ordnet zu!'
-  if (question.grouping) return `Bildet ${question.grouping.groupCount} Gruppen und sagt, was sie verbindet!`
+  if (question.grouping) {
+    const { groupCount, titleLabel } = question.grouping
+    return `Bildet ${groupCount} Gruppen und ${titleLabel ? `nennt jeweils: ${titleLabel}` : 'sagt, was sie verbindet'}!`
+  }
   const labels = question.fields.map((f) => f.label).join(' · ')
   const { hints } = question
   return hints?.auto && hints.shown < hints.total ? `${labels} · Nach Ablauf der Zeit kommt der nächste Hinweis` : labels

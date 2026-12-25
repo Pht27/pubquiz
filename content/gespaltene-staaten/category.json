@@ -1,0 +1,241 @@
+{
+  "title": "Gespaltene Staaten",
+  "subtitle": "Setzt die Länder wieder zusammen!",
+  "rules": [
+    "Drei Länder wurden in je drei Teile zerschnitten.",
+    "Findet die Teile, die zusammengehören. Norden ist immer oben.",
+    "1 Punkt pro richtiger Gruppe.",
+    "1 Punkt pro richtig benanntem Land."
+  ],
+  "seconds": 180,
+  "questions": [
+    {
+      "grouping": {
+        "titleLabel": "Land",
+        "groups": [
+          {
+            "title": "Deutschland",
+            "accepted": [
+              "BRD",
+              "Bundesrepublik Deutschland"
+            ],
+            "image": "deutschland.png",
+            "items": [
+              {
+                "images": [
+                  "deutschland-1.png"
+                ]
+              },
+              {
+                "images": [
+                  "deutschland-2.png"
+                ]
+              },
+              {
+                "images": [
+                  "deutschland-3.png"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Ägypten",
+            "image": "aegypten.png",
+            "items": [
+              {
+                "images": [
+                  "aegypten-1.png"
+                ]
+              },
+              {
+                "images": [
+                  "aegypten-2.png"
+                ]
+              },
+              {
+                "images": [
+                  "aegypten-3.png"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Chile",
+            "image": "chile.png",
+            "items": [
+              {
+                "images": [
+                  "chile-1.png"
+                ]
+              },
+              {
+                "images": [
+                  "chile-2.png"
+                ]
+              },
+              {
+                "images": [
+                  "chile-3.png"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "grouping": {
+        "titleLabel": "Land",
+        "groups": [
+          {
+            "title": "Mexiko",
+            "accepted": [
+              "Mexico"
+            ],
+            "image": "mexiko.png",
+            "items": [
+              {
+                "images": [
+                  "mexiko-1.png"
+                ]
+              },
+              {
+                "images": [
+                  "mexiko-2.png"
+                ]
+              },
+              {
+                "images": [
+                  "mexiko-3.png"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Großbritannien",
+            "accepted": [
+              "Vereinigtes Königreich",
+              "England",
+              "UK",
+              "Great Britain",
+              "United Kingdom"
+            ],
+            "image": "grossbritannien.png",
+            "items": [
+              {
+                "images": [
+                  "grossbritannien-1.png"
+                ]
+              },
+              {
+                "images": [
+                  "grossbritannien-2.png"
+                ]
+              },
+              {
+                "images": [
+                  "grossbritannien-3.png"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Italien",
+            "image": "italien.png",
+            "items": [
+              {
+                "images": [
+                  "italien-1.png"
+                ]
+              },
+              {
+                "images": [
+                  "italien-2.png"
+                ]
+              },
+              {
+                "images": [
+                  "italien-3.png"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "grouping": {
+        "titleLabel": "Land",
+        "groups": [
+          {
+            "title": "China",
+            "accepted": [
+              "Volksrepublik China",
+              "VR China"
+            ],
+            "image": "china.png",
+            "items": [
+              {
+                "images": [
+                  "china-1.png"
+                ]
+              },
+              {
+                "images": [
+                  "china-2.png"
+                ]
+              },
+              {
+                "images": [
+                  "china-3.png"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Ukraine",
+            "image": "ukraine.png",
+            "items": [
+              {
+                "images": [
+                  "ukraine-1.png"
+                ]
+              },
+              {
+                "images": [
+                  "ukraine-2.png"
+                ]
+              },
+              {
+                "images": [
+                  "ukraine-3.png"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Japan",
+            "image": "japan.png",
+            "items": [
+              {
+                "images": [
+                  "japan-1.png"
+                ]
+              },
+              {
+                "images": [
+                  "japan-2.png"
+                ]
+              },
+              {
+                "images": [
+                  "japan-3.png"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
