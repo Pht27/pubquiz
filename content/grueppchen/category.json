@@ -134,25 +134,28 @@
             ]
           },
           {
-            "title": "Orte von Friedensverträgen",
+            "title": "Geburtsorte von Komponisten",
             "items": [
               {
-                "text": "Versailles",
-                "name": "1919, Erster Weltkrieg"
+                "text": "Salzburg",
+                "name": "Wolfgang Amadeus Mozart"
               },
               {
-                "text": "Münster",
-                "name": "1648, Westfälischer Friede"
+                "text": "Bonn",
+                "name": "Ludwig van Beethoven"
               },
               {
-                "text": "Dayton",
-                "name": "1995, Bosnienkrieg"
+                "text": "Eisenach",
+                "name": "Johann Sebastian Bach"
               }
             ],
             "accepted": [
-              "Friedensverträge",
-              "Friedensschlüsse",
-              "Frieden"
+              "Komponisten",
+              "Geburtsorte Komponisten",
+              "Geburtsstädte von Komponisten",
+              "Komponisten Geburtsorte",
+              "Geburtsorte von Musikern",
+              "Musiker"
             ]
           }
         ]

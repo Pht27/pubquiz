@@ -18,11 +18,15 @@
       "solutionMedia": [
         {
           "type": "image",
-          "file": "1a.jpg"
+          "file": "1b.jpg"
         },
         {
           "type": "image",
-          "file": "1b.jpg"
+          "file": "baby-1.jpg"
+        },
+        {
+          "type": "image",
+          "file": "1a.jpg"
         }
       ],
       "anyOrder": true,
@@ -54,6 +58,10 @@
         {
           "type": "image",
           "file": "3a.jpg"
+        },
+        {
+          "type": "image",
+          "file": "baby-3.jpg"
         },
         {
           "type": "image",

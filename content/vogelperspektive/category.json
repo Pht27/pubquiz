@@ -65,6 +65,23 @@
           "solution": "Istanbul"
         }
       ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "5.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Stadt",
+          "solution": "Köln",
+          "accepted": [
+            "Cologne"
+          ]
+        }
+      ]
     }
   ]
 }

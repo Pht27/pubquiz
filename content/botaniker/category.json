@@ -92,6 +92,43 @@
           ]
         }
       ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "birke.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Pflanze",
+          "solution": "Birke",
+          "accepted": [
+            "Birkenblatt",
+            "Birkenbaum",
+            "Hängebirke"
+          ]
+        }
+      ]
+    },
+    {
+      "media": [
+        {
+          "type": "image",
+          "file": "aloe-vera.jpg"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Pflanze",
+          "solution": "Aloe vera",
+          "accepted": [
+            "Aloe",
+            "Echte Aloe"
+          ]
+        }
+      ]
     }
   ]
 }
