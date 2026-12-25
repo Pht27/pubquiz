@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { GroupingBoard, ItemContent, Label } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
+import { ColoringImage, Swatch } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
 import { QuestionPicker, questionCountLabel } from '../components/QuestionPicker'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
@@ -404,6 +405,9 @@ function Grading({ view, questionIndex, question, answers, call }: GradingProps)
           .map((m) => (
             <img key={m.url} src={m.url} alt="" className="h-24 rounded-lg" />
           ))}
+        {question.coloring && (
+          <ColoringImage url={question.coloring} colors={question.fields.map((f) => f.solution)} className="h-28 w-40 rounded-lg p-2" />
+        )}
       </div>
       {question.fields.map((field, i) => (
         <div key={i} className="space-y-2">
@@ -415,14 +419,14 @@ function Grading({ view, questionIndex, question, answers, call }: GradingProps)
                 {field.label}
                 {field.solution && ': '}
               </span>
-              <strong className="text-lg">{field.solution}</strong>
+              <strong className="text-lg">{question.coloring ? <Swatch color={field.solution} /> : field.solution}</strong>
             </p>
           )}
           {answers.map((answer) => (
             <div key={answer.teamId} className="bg-bar flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg p-2 pl-3">
               <span className="text-muted w-32 truncate">{view.teams.find((t) => t.id === answer.teamId)?.name}</span>
               <span className="min-w-32 flex-1 font-semibold break-words">
-                {formatSlot(question, i, answer.values[i]) || <span className="text-muted font-normal">keine Antwort</span>}
+                {(question.coloring ? answer.values[i] && <Swatch color={answer.values[i]} /> : formatSlot(question, i, answer.values[i])) || <span className="text-muted font-normal">keine Antwort</span>}
               </span>
               <div className="flex gap-1" role="group" aria-label="Punkte">
                 {pointSteps(field).map((points) => (

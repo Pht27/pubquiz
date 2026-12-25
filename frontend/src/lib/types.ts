@@ -72,6 +72,8 @@ export interface Question {
   matching: Matching | null
   grouping: Grouping | null
   hints: Hints | null
+  /** An SVG to color; answers and solutions are colors, one per area. */
+  coloring: string | null
   solutionText: string | null
   note: string | null
 }

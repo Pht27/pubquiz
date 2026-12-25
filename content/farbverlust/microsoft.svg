@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 23 23">
+<path data-area="1" fill="var(--c1, #8d9390)" d="M1 1h10v10H1z"/>
+<path data-area="2" fill="var(--c2, #bfc5c2)" d="M12 1h10v10H12z"/>
+<path data-area="3" fill="var(--c3, #bfc5c2)" d="M1 12h10v10H1z"/>
+<path data-area="4" fill="var(--c4, #8d9390)" d="M12 12h10v10H12z"/>
+</svg>

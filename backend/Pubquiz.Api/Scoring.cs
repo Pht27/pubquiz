@@ -2,7 +2,7 @@ namespace Pubquiz.Api;
 
 /// <summary>
 /// Every answer is a list of strings, one per slot:
-/// a text field; the chosen options of a prompt ("2,5"); or, per group, its items ("0,3,7") followed by its title.
+/// a text field; a color ("#e1020c"); the chosen options of a prompt ("2,5"); or, per group, its items ("0,3,7") followed by its title.
 /// </summary>
 public static class Scoring
 {
@@ -21,6 +21,9 @@ public static class Scoring
                 ParseIndexes(values[i]).Take(solution.Length).Intersect(solution).Count() * question.Matching!.Points).ToArray();
 
         if (question.GroupBoard is { } board) return SuggestGroups(question.Grouping!, board, values);
+
+        if (question.Coloring is not null)
+            return question.Fields!.Select((field, i) => field.Points * ColorMatcher.Share(field.Solution, values[i])).ToArray();
 
         // Every field can be solved only once, so naming the same solution twice does not count twice.
         var open = question.Fields!.ToList();

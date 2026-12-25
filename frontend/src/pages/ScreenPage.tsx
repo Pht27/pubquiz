@@ -2,6 +2,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState } from 'react'
 import { GroupingBoard, HintsBoard, MatchingBoard } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
+import { ColoringImage } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
 import { Standings, rankTeams } from '../components/Standings'
 import { SoundPlayer } from '../components/SoundPlayer'
@@ -179,6 +180,7 @@ function QuestionScreen({ view }: { view: ReceivedView }) {
         {question.hints && <HintsBoard hints={question.hints} />}
         {question.matching && <MatchingBoard matching={question.matching} />}
         {question.grouping && <GroupingBoard grouping={question.grouping} />}
+        {question.coloring && <ColoringImage url={question.coloring} className="mx-auto min-h-0 w-full max-w-[110vh] flex-1 rounded-2xl p-[4vh]" />}
         <MediaList media={question.media} command={view.mediaCommand} />
       </div>
       <footer className="space-y-4">
@@ -200,6 +202,7 @@ function instruction(question: Question) {
     const { groupCount, titleLabel } = question.grouping
     return `Bildet ${groupCount} Gruppen und ${titleLabel ? `nennt jeweils: ${titleLabel}` : 'sagt, was sie verbindet'}!`
   }
+  if (question.coloring) return 'Malt das Bild auf dem Handy aus!'
   const labels = question.fields.map((f) => f.label).join(' · ')
   const { hints } = question
   return hints?.auto && hints.shown < hints.total ? `${labels} · Nach Ablauf der Zeit kommt der nächste Hinweis` : labels
@@ -208,6 +211,20 @@ function instruction(question: Question) {
 /** Matching answers are short enough for one line; everything else gets a line per slot. */
 function TeamAnswer({ question, answer }: { question: Question; answer: Answer }) {
   const color = (slot: number) => (answer.points[slot] > 0 ? 'text-correct' : 'text-wrong')
+  if (question.coloring)
+    return (
+      <div className="flex items-center gap-5">
+        <ColoringImage url={question.coloring} colors={answer.values} className="h-[17vh] w-1/2 rounded-lg p-[1vh]" />
+        <ul className="flex-1 text-xl">
+          {question.fields.map((field, i) => (
+            <li key={i} className="flex justify-between gap-3">
+              <span>{field.label}</span>
+              <span className={`font-bold ${color(i)}`}>+{formatPoints(answer.points[i])}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
   if (question.matching)
     return (
       <p className="flex flex-wrap items-baseline gap-x-6 text-2xl font-bold">
@@ -249,7 +266,10 @@ function RevealScreen({ view }: { view: ReceivedView }) {
           ) : (
             <MediaList media={media} command={view.mediaCommand} compact />
           )}
-          {!question.cloze && !question.matching && !question.grouping && (
+          {question.coloring && (
+            <ColoringImage url={question.coloring} colors={question.fields.map((f) => f.solution)} className="h-[55vh] rounded-2xl p-[4vh]" />
+          )}
+          {!question.cloze && !question.matching && !question.grouping && !question.coloring && (
             <dl className="space-y-3">
               {question.fields.map((field, i) => (
                 <div key={i}>

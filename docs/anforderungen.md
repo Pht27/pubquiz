@@ -57,6 +57,7 @@ Dabei zu sein ist [fest] (Exportnationen: vielleicht), Spielmodus und Punkte sin
 | Wortwahnsinn | [fest] Worthäufigkeit über die Zeit: Wörter den Kurven zuordnen | Zuordnen | 1 je Paar | 1 Link |
 | Exportnationen | [fest] Länder ihren wichtigsten Exportgütern zuordnen | Zuordnen | 1 je Paar | fehlen |
 | Gespaltene Staaten | [fest] Drei Länderumrisse in je drei Teilen: Teile zusammenfinden und das Land nennen | Gruppieren, dazu je Gruppe ein Feld „Land“ | 1 je Gruppe, 1 je Land | 3 Runden, die dritte ist schwer |
+| Farbverlust | [fest] Logos und Figuren ohne Farben ausmalen | Farbwähler je Fläche | [Vorschlag] 1 je Fläche, 0,5 bei falschem Farbton | 6 Bilder |
 | Weltgeschehen | [fest] Jahr anhand von drei Bildern erraten, alle 60 Sekunden oder per Klick eines mehr | Jahreszahl | [fest] 3 minus 1 je weiterem Hinweis; bis 2 Jahre daneben 0,5 weniger, sonst 0 | 2011 und 1996 |
 | Vogelperspektive | Stadt von oben erkennen | Freitext | 1 je Stadt | 6 Städte, 4 Bilder in der PowerPoint 2024-12 |
 | Absolute Cinema | Szene in fremder Sprache: Film und Sprache nennen | 2 Freitextfelder | 1 je Feld | 3 YouTube-Links |
@@ -76,7 +77,7 @@ Es zählt die Stufe, in der ein Team seine Antwort zuletzt geändert hat: Stufe 
 
 ## Bausteine, die sich daraus ergeben
 
-- Eingaben: Freitext mit 1 bis n Feldern, Zuordnen, Gruppieren
+- Eingaben: Freitext mit 1 bis n Feldern, Zuordnen, Gruppieren, Ausmalen
 - Medien auf der Leinwand: Bild, Audio, Video, Text
 - Stufenweises Aufdecken: „Jeder kann kochen“, Weltgeschehen, Louvre at Home
 
@@ -86,7 +87,7 @@ Frageneditor, Benutzerkonten, Statistiken über mehrere Abende.
 
 ## Stand der Umsetzung
 
-- Fertig: kompletter Ablauf, mehrere Quizze gleichzeitig, alle Eingabetypen und alle 15 Kategorien als Blaupause.
+- Fertig: kompletter Ablauf, mehrere Quizze gleichzeitig, alle Eingabetypen und alle 16 Kategorien als Blaupause.
 - Offen: endgültige Inhalte. Vieles in `content/` ist Filler; die Angaben bei Exportnationen sind ungeprüft.
 
 ## Offene Fragen

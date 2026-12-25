@@ -478,6 +478,34 @@ public class AnswerMatcherTests
     public void Accepts_alternatives() => Assert.True(AnswerMatcher.Matches(new Field("x", "Kairo", ["Cairo"]), "cairo"));
 }
 
+public class ColorMatcherTests
+{
+    // From the reference data by Sharma, Wu and Dalal.
+    [Theory]
+    [InlineData(50, 2.6772, -79.7751, 50, 0, -82.7485, 2.0425)]
+    [InlineData(50, 2.5, 0, 50, 0, -2.5, 4.3065)]
+    [InlineData(50, 2.5, 0, 58, 24, 15, 19.4535)]
+    [InlineData(22.7233, 20.0904, -46.6940, 23.0331, 14.9730, -42.5619, 2.0373)]
+    [InlineData(90.9257, -0.5406, -0.9208, 88.6381, -0.8985, -0.7239, 1.5381)]
+    [InlineData(2.0776, 0.0795, -1.1350, 0.9033, -0.0636, -0.5514, 0.9082)]
+    public void Difference_follows_the_standard(double l1, double a1, double b1, double l2, double a2, double b2, double expected)
+    {
+        Assert.Equal(expected, ColorMatcher.Difference((l1, a1, b1), (l2, a2, b2)), 4);
+        Assert.Equal(expected, ColorMatcher.Difference((l2, a2, b2), (l1, a1, b1)), 4);
+    }
+
+    [Theory]
+    [InlineData("#e1020c", "#ff0000", 1)]
+    [InlineData("#0066b1", "#0000ff", 0.5)]
+    [InlineData("#0066b1", "#00a651", 0)]
+    [InlineData("#ffffff", "#eeeeee", 1)]
+    [InlineData("#ffffff", "#000000", 0)]
+    [InlineData("#ffffff", "", 0)]
+    [InlineData("#ffffff", "weiß", 0)]
+    public void Similar_colors_get_points(string solution, string answer, double expected) =>
+        Assert.Equal([expected * 2], Scoring.Suggest(new Question([new Field("x", solution, Points: 2)], Coloring: "x.svg"), [answer], 1));
+}
+
 public class ContentTests
 {
     [Theory]

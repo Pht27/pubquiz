@@ -17,7 +17,7 @@ public record GroupingView(ItemView[] Items, int GroupCount, int GroupSize, stri
 public record HintsView(ItemView[] Items, int Shown, int Total, double Worth, bool Auto);
 public record MediaView(MediaType Type, string Url);
 public record QuestionView(string? Text, string? Cloze, MediaView[] Media, MediaView[] SolutionMedia, YouTubeVideo? SolutionVideo,
-    FieldView[] Fields, MatchingView? Matching, GroupingView? Grouping, HintsView? Hints, string? SolutionText, string? Note);
+    FieldView[] Fields, MatchingView? Matching, GroupingView? Grouping, HintsView? Hints, string? Coloring, string? SolutionText, string? Note);
 public record TimerView(double RemainingMs, double TotalMs);
 public record AnswerView(string TeamId, string[] Values, double[] Points, bool[] Graded);
 public record TeamView(string Id, string Name, bool Connected, bool HasAnswered, double Total, double CategoryPoints);
@@ -118,13 +118,14 @@ public static class ViewBuilder
         static string? Detail(Question q) =>
             q.Text is null ? q.SolutionText
             : q.Grouping is { } grouping ? string.Join(", ", grouping.Groups.Select(g => g.Title))
+            : q.Coloring is not null ? string.Join(" · ", q.Fields!.Select(f => f.Label))
             : q.Fields is null ? null : Solutions(q);
 
         static string Solutions(Question q) => string.Join(" · ", q.Fields!.Select(f => f.Solution));
 
         string? Image(Question q) =>
             ((q.Media ?? []).Concat(q.SolutionMedia ?? []).FirstOrDefault(m => m.Type == MediaType.Image)?.File
-                ?? q.Hints?.SelectMany(h => h.Images ?? []).FirstOrDefault()) is { } file ? Url(categoryId, file) : null;
+                ?? q.Coloring ?? q.Hints?.SelectMany(h => h.Images ?? []).FirstOrDefault()) is { } file ? Url(categoryId, file) : null;
     }
 
     private static string Url(string categoryId, string file) => $"/media/{categoryId}/{Uri.EscapeDataString(file)}";
@@ -158,6 +159,7 @@ public static class ViewBuilder
             q.Hints is null ? null : new HintsView(
                 ToItems(showSolution ? q.Hints : q.Hints.Take(hintsShown).ToArray()), hintsShown, q.Hints.Length,
                 Math.Max(0, points.Max() - (hintsShown - 1)), q.AutoHints),
+            q.Coloring is null ? null : Url(q.Coloring),
             showSolution ? q.SolutionText : null,
             isMaster ? q.Note : null);
     }

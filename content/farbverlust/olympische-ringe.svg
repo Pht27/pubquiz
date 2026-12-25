@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 342 158">
+<g stroke-width="9.5" fill="none">
+<circle cx="54" cy="54" r="49.25" pointer-events="all" data-area="1" stroke="var(--c1, #8d9390)"/>
+<circle cx="171" cy="54" r="49.25" pointer-events="all" data-area="2" stroke="var(--c2, #a6aca9)"/>
+<circle cx="288" cy="54" r="49.25" pointer-events="all" data-area="3" stroke="var(--c3, #8d9390)"/>
+<circle cx="112.5" cy="104" r="49.25" pointer-events="all" data-area="4" stroke="var(--c4, #bfc5c2)"/>
+<circle cx="229.5" cy="104" r="49.25" pointer-events="all" data-area="5" stroke="var(--c5, #bfc5c2)"/>
+<path d="M93.4,24.45A49.25,49.25 0 0 1 93.4,83.55" data-area="1" stroke="var(--c1, #8d9390)"/>
+<path d="M210.4,24.45A49.25,49.25 0 0 1 210.4,83.55M171,103.25A49.25,49.25 0 0 1 141.45,93.4" data-area="2" stroke="var(--c2, #a6aca9)"/>
+<path d="M288,103.25A49.25,49.25 0 0 1 258.45,93.4" data-area="3" stroke="var(--c3, #8d9390)"/>
+</g>
+</svg>

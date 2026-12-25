@@ -78,7 +78,12 @@ Ein Element ist entweder nur ein Text oder ein Objekt mit `text`, `images` und `
 
 // Stufenweise Hinweise: jede Stufe nach der ersten kostet einen Punkt
 { "hints": ["Eier, Zucker", "Mehl"], "fields": [{ "label": "Gericht", "solution": "Frankfurter Kranz", "points": 4 }] }
+
+// Ausmalen: Lösungen sind Farben. Feld n gehört zu den Flächen mit data-area="n" im SVG, gefüllt mit var(--cN, einem Grau)
+{ "text": "BMW", "coloring": "bmw.svg", "fields": [{ "label": "Ring", "solution": "#000000" }] }
 ```
+
+Beim Ausmalen vergleicht die App die Farben so, wie Menschen sie wahrnehmen (CIEDE2000). Die Grenzen für ganze und halbe Punkte stehen in `ColorMatcher.cs`.
 
 Hinweise können wie andere Elemente auch Bilder haben. Mit `"autoHints": true` gilt der Timer pro Hinweis: Läuft er ab,
 erscheint der nächste. Mit `"tolerance": 2` an einem Feld mit Zahl zählen auch Antworten, die um höchstens 2 abweichen,

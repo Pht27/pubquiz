@@ -38,6 +38,8 @@ public record Grouping(ItemGroup[] Groups, double GroupPoints = 1, double TitleP
 /// <summary>
 /// Exactly one of <paramref name="Fields"/>, <paramref name="Matching"/> and <paramref name="Grouping"/> is set.
 /// In <paramref name="Cloze"/>, each ___ is a gap for the next field, and ___1 one for the first field, which allows repetition.
+/// <paramref name="Coloring"/> is an SVG whose areas have to be colored. The solutions of the fields are colors like #e1020c;
+/// field n belongs to the elements with data-area="n", which are painted with var(--cN, some gray).
 /// With <paramref name="AnyOrder"/>, each answer may go into any of the fields.
 /// With <paramref name="AutoHints"/>, the timer runs per hint and shows the next one when it ends.
 /// </summary>
@@ -55,7 +57,8 @@ public partial record Question(
     string? SolutionVideo = null,
     string? SolutionText = null,
     string? Note = null,
-    int? Seconds = null)
+    int? Seconds = null,
+    string? Coloring = null)
 {
     /// <summary>The field index of each gap in <see cref="Cloze"/>.</summary>
     [JsonIgnore]
@@ -83,6 +86,7 @@ public partial record Question(
         .. (Media ?? []).Select(m => m.File),
         .. (Fields ?? []).Select(f => f.Label),
         .. Items.Select(Shuffling.Key),
+        .. Coloring is null ? [] : new[] { Coloring },
     ]))))[..12];
 
     /// <summary>Everything in hints, matching and grouping.</summary>
@@ -251,6 +255,15 @@ public static class ContentLoader
         if (question.Cloze is not null
             && (question.Gaps.Length == 0 || question.Gaps.Any(gap => gap < 0 || gap >= (question.Fields?.Length ?? 0))))
             return "cloze needs gaps with a field for each";
+        if (question.Coloring is not null)
+        {
+            if (question.Fields?.All(f => ColorMatcher.IsColor(f.Solution)) != true) return "coloring needs fields with colors like #e1020c";
+            var svg = Path.Combine(dir, question.Coloring);
+            if (!File.Exists(svg)) return $"file {question.Coloring} is missing";
+            var picture = File.ReadAllText(svg);
+            for (var i = 1; i <= question.Fields.Length; i++)
+                if (!picture.Contains($"data-area=\"{i}\"") || !picture.Contains($"var(--c{i},")) return $"{question.Coloring} has no area {i}";
+        }
         if (question.Matching is { } matching && (matching.Pairs.Length == 0 || matching.Pairs.Any(p => p.Answers.Length == 0)))
             return "matching needs pairs with answers";
 

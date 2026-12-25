@@ -1,0 +1,136 @@
+{
+  "title": "Farbverlust",
+  "subtitle": "Gebt den Bildern ihre Farben zurück!",
+  "rules": [
+    "Auf der Leinwand fehlen die Farben. Malt das Bild auf dem Handy aus.",
+    "1 Punkt pro Fläche, wenn die Farbe sehr nah dran ist. Einen halben, wenn nur der Farbton nicht ganz passt.",
+    "Auch Schwarz und Weiß sind Farben."
+  ],
+  "seconds": 120,
+  "questions": [
+    {
+      "text": "Olympische Ringe",
+      "coloring": "olympische-ringe.svg",
+      "fields": [
+        {
+          "label": "Oben links",
+          "solution": "#0078d0"
+        },
+        {
+          "label": "Oben Mitte",
+          "solution": "#000000"
+        },
+        {
+          "label": "Oben rechts",
+          "solution": "#f0282d"
+        },
+        {
+          "label": "Unten links",
+          "solution": "#ffb114"
+        },
+        {
+          "label": "Unten rechts",
+          "solution": "#00a651"
+        }
+      ]
+    },
+    {
+      "text": "Pumuckl",
+      "coloring": "pumuckl.svg",
+      "fields": [
+        {
+          "label": "Haare",
+          "solution": "#ed5905"
+        },
+        {
+          "label": "Shirt",
+          "solution": "#f2bd02"
+        },
+        {
+          "label": "Hose",
+          "solution": "#01573d"
+        }
+      ]
+    },
+    {
+      "text": "Marge Simpson",
+      "coloring": "marge-simpson.svg",
+      "fields": [
+        {
+          "label": "Haare",
+          "solution": "#0a7cc1"
+        },
+        {
+          "label": "Haut",
+          "solution": "#fcd51e"
+        },
+        {
+          "label": "Kleid",
+          "solution": "#d3e59d"
+        },
+        {
+          "label": "Kette und Schuhe",
+          "solution": "#e75930"
+        }
+      ]
+    },
+    {
+      "text": "Microsoft",
+      "coloring": "microsoft.svg",
+      "fields": [
+        {
+          "label": "Oben links",
+          "solution": "#f25022"
+        },
+        {
+          "label": "Oben rechts",
+          "solution": "#7fba00"
+        },
+        {
+          "label": "Unten links",
+          "solution": "#00a4ef"
+        },
+        {
+          "label": "Unten rechts",
+          "solution": "#ffb900"
+        }
+      ]
+    },
+    {
+      "text": "BMW",
+      "coloring": "bmw.svg",
+      "fields": [
+        {
+          "label": "Ring",
+          "solution": "#000000"
+        },
+        {
+          "label": "Oben links",
+          "solution": "#0066b1"
+        },
+        {
+          "label": "Oben rechts",
+          "solution": "#ffffff"
+        }
+      ]
+    },
+    {
+      "text": "Eintracht Frankfurt",
+      "coloring": "eintracht.svg",
+      "fields": [
+        {
+          "label": "Ring",
+          "solution": "#e1020c"
+        },
+        {
+          "label": "Hintergrund",
+          "solution": "#ffffff"
+        },
+        {
+          "label": "Adler",
+          "solution": "#e1020c"
+        }
+      ]
+    }
+  ]
+}

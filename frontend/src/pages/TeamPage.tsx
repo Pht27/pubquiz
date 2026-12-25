@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { GroupingInput, MatchingInput } from '../components/AnswerInputs'
 import { ItemContent } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
+import { ColoringInput, Swatch } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
 import { rankTeams } from '../components/Standings'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
@@ -241,7 +242,10 @@ function AnswerForm({ view, teamId, connected, callOrThrow }: {
       {question.grouping && (
         <GroupingInput grouping={question.grouping} values={values} disabled={!inputOpen} onChange={change} />
       )}
-      {!question.matching && !question.grouping && question.fields.map((field, i) => (
+      {question.coloring && (
+        <ColoringInput url={question.coloring} fields={question.fields} values={values} disabled={!inputOpen} onChange={change} />
+      )}
+      {!question.matching && !question.grouping && !question.coloring && question.fields.map((field, i) => (
         <label key={i} className="block space-y-2">
           <span className="font-semibold">{field.label}</span>
           <input
@@ -261,7 +265,7 @@ function AnswerForm({ view, teamId, connected, callOrThrow }: {
           ? status === 'failed'
             ? 'Zeit abgelaufen. Eure letzte Änderung kam nicht mehr an.'
             : 'Zeit abgelaufen, eure Antwort ist abgegeben.'
-          : { idle: 'Eure Antwort wird beim Tippen gespeichert.', saving: 'Speichert …', saved: 'Gespeichert ✓', failed: 'Noch nicht gespeichert.' }[status]}
+          : { idle: 'Eure Antwort wird automatisch gespeichert.', saving: 'Speichert …', saved: 'Gespeichert ✓', failed: 'Noch nicht gespeichert.' }[status]}
       </p>
       {question.cloze && (
         <div className="text-lg">
@@ -286,9 +290,9 @@ function OwnResult({ view, teamId }: { view: ReceivedView; teamId: string }) {
       {question.fields.map((field, i) => (
         <div key={i} className="border-rail bg-bar space-y-1 rounded-xl border-2 p-4">
           <p className="text-muted">{field.label}</p>
-          {solution(i) && <p className="text-xl font-bold">{solution(i)}</p>}
+          {solution(i) && <p className="text-xl font-bold">{question.coloring ? <Swatch color={solution(i)} /> : solution(i)}</p>}
           <p className="flex justify-between gap-4">
-            <span className="min-w-0 break-words">Eure Antwort: {formatSlot(question, i, answer?.values[i] ?? '') || 'keine'}</span>
+            <span className="min-w-0 break-words">Eure Antwort: {question.coloring ? <Swatch color={answer?.values[i]} /> : formatSlot(question, i, answer?.values[i] ?? '') || 'keine'}</span>
             <span className={`shrink-0 font-bold ${answer?.points[i] ? 'text-correct' : 'text-wrong'}`}>
               +{formatPoints(answer?.points[i] ?? 0)}
             </span>
