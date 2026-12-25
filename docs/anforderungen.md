@@ -31,6 +31,7 @@ Rahmen: 2 bis 3 Teams, wenig Vorlaufzeit. Ein durchgängig spielbarer Ablauf geh
 
 1. [fest] Der Quizmaster startet ein Quiz und wählt Kategorien samt Reihenfolge.
    Wahlweise wählt stattdessen das jeweils letzte Team die nächste Kategorie, und zwar aus zwei zufällig ausgelosten, die noch nicht dran waren [fest]. Der Quizmaster legt fest, was zur Wahl steht, auch noch zwischendurch. [Vorschlag] Bei Gleichstand, also auch am Anfang, entscheidet das Los. Der Quizmaster kann jederzeit selbst wählen oder zur Siegerehrung gehen.
+   [fest] Pro Kategorie legt der Quizmaster fest, welche Fragen drankommen. Kategorien, Reihenfolge und Fragen lassen sich als Vorlage speichern und in ein neues Quiz laden.
 2. [fest] Kapitäne treten bei und geben einen Teamnamen an. [Vorschlag] Die Leinwand zeigt dafür einen QR-Code.
 3. [Vorschlag] Je Kategorie: Regeln → alle Fragen → Bewertung → Auflösung → Zwischenstand. [fest] Aufgelöst wird gesammelt am Ende der Kategorie.
 4. [Vorschlag] Je Frage: Frage zeigen → Timer starten → Eingabe gesperrt. Bei Ablauf zählt der letzte Stand. Der Quizmaster kann verlängern oder früher beenden.
@@ -59,7 +60,7 @@ Dabei zu sein ist [fest] (Exportnationen: vielleicht), Spielmodus und Punkte sin
 | Vogelperspektive | Stadt von oben erkennen | Freitext | 1 je Stadt | 6 Städte, 4 Bilder in der PowerPoint 2024-12 |
 | Absolute Cinema | Szene in fremder Sprache: Film und Sprache nennen | 2 Freitextfelder | 1 je Feld | 3 YouTube-Links |
 | Literaturlücken | [fest] Lücke in einer bekannten Textstelle, dazu Titel und Autor/in | 3 Freitextfelder | 1 je Feld | 3 Textstellen |
-| Louvre at Home | [fest] Künstler/in an drei Ausschnitten eines Gemäldes erkennen, Ablauf wie Weltgeschehen | Freitext | 3 minus 1 je weiterem Ausschnitt | 12 Gemälde aus 2023-07, [fest] jedes Quiz lost 3 davon aus |
+| Louvre at Home | [fest] Künstler/in an drei Ausschnitten eines Gemäldes erkennen, Ablauf wie Weltgeschehen | Freitext | 3 minus 1 je weiterem Ausschnitt | 12 Gemälde aus 2023-07, [fest] der Quizmaster wählt aus, welche drankommen |
 | Botaniker benötigt! | Pflanze erkennen | Freitext | 1 je Pflanze | 6 Bilder aus 2023-07 (evtl. schon bekannt) |
 
 Weihnachtswahnsinn ist nicht dabei [fest].
@@ -70,7 +71,7 @@ Weihnachtswahnsinn ist nicht dabei [fest].
 Es zählt die Stufe, in der ein Team seine Antwort zuletzt geändert hat: Stufe 1 bringt 4 Punkte, Stufe 4 noch 1 Punkt, falsch 0.
 
 **Eltern gesucht.** Bisher: Mischbild zweier Promis, 90 Sekunden, 1 Punkt je Elternteil.
-[fest] Pro Baby zwei Textfelder für die Namen der Eltern, die Reihenfolge ist egal. Die Auflösung zeigt die Fotos. Die Namen fehlen noch.
+[fest] Pro Baby zwei Textfelder für die Namen der Eltern, die Reihenfolge ist egal. Die Auflösung zeigt die Fotos.
 
 ## Bausteine, die sich daraus ergeben
 
@@ -85,7 +86,7 @@ Frageneditor, Benutzerkonten, Statistiken über mehrere Abende.
 ## Stand der Umsetzung
 
 - Fertig: kompletter Ablauf, mehrere Quizze gleichzeitig, alle Eingabetypen und alle 14 Kategorien als Blaupause.
-- Offen: endgültige Inhalte. Vieles in `content/` ist Filler; die Angaben bei Exportnationen sind ungeprüft, bei Absolute Cinema fehlen zwei Sprachen.
+- Offen: endgültige Inhalte. Vieles in `content/` ist Filler; die Angaben bei Exportnationen sind ungeprüft.
 
 ## Offene Fragen
 

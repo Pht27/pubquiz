@@ -6,7 +6,6 @@ namespace Pubquiz.Api;
 /// <summary>One running quiz: serializes changes, saves them to disk and pushes new views.</summary>
 public sealed class QuizSession : IDisposable
 {
-    private readonly IReadOnlyDictionary<string, Category> catalog;
     private readonly IHubContext<QuizHub> hub;
     private readonly ILogger logger;
     private readonly TimeProvider time;
@@ -23,8 +22,7 @@ public sealed class QuizSession : IDisposable
         IHubContext<QuizHub> hub, ILogger logger, TimeProvider time)
     {
         (this.file, this.hub, this.logger, this.time) = (file, hub, logger, time);
-        catalog = content.ToDictionary(c => c.Key, c => c.Value.For(state.Code));
-        quiz = new Quiz(state, catalog, time);
+        quiz = new Quiz(state, content, time);
         expiryTimer = time.CreateTimer(_ => _ = ExpireAsync(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         ScheduleExpiry();
     }
@@ -39,11 +37,14 @@ public sealed class QuizSession : IDisposable
         return result;
     }
 
-    public async Task<QuizSummary> SummarizeAsync()
+    public async Task<T> ReadAsync<T>(Func<Quiz, T> read)
     {
         using var _ = await EnterAsync();
-        return new QuizSummary(Code, quiz.State.CreatedAt, quiz.State.Phase, quiz.State.Teams.Select(t => t.Name).ToArray());
+        return read(quiz);
     }
+
+    public Task<QuizSummary> SummarizeAsync() =>
+        ReadAsync(q => new QuizSummary(Code, q.State.CreatedAt, q.State.Phase, q.State.Teams.Select(t => t.Name).ToArray()));
 
     public async Task SaveAsync()
     {
@@ -144,7 +145,7 @@ public sealed class QuizSession : IDisposable
     }
 
     private QuizView Build(Role role, string? teamId) =>
-        ViewBuilder.Build(quiz, catalog, teamByConnection.Values.ToHashSet(), time.GetUtcNow(), role, teamId);
+        ViewBuilder.Build(quiz, teamByConnection.Values.ToHashSet(), time.GetUtcNow(), role, teamId);
 
     private void ScheduleExpiry()
     {

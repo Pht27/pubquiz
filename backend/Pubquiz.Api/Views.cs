@@ -22,7 +22,11 @@ public record TimerView(double RemainingMs, double TotalMs);
 public record AnswerView(string TeamId, string[] Values, double[] Points, bool[] Graded);
 public record TeamView(string Id, string Name, bool Connected, bool HasAnswered, double Total, double CategoryPoints);
 public record GradingView(int QuestionIndex, QuestionView Question, AnswerView[] Answers);
-public record MasterView(CategoryView[] Catalog, GradingView[] Grading);
+/// <summary><paramref name="Selected"/>: whether the question is played in this quiz.</summary>
+public record QuestionOptionView(string Key, string Title, string? Detail, string? Image, bool Selected);
+public record QuestionOptionsView(string CategoryId, QuestionOptionView[] Questions);
+/// <summary><paramref name="Options"/> is only filled while categories can be chosen.</summary>
+public record MasterView(CategoryView[] Catalog, QuestionOptionsView[] Options, GradingView[] Grading);
 
 public record QuizView(
     string Code,
@@ -49,7 +53,7 @@ public record QuizView(
 public static class ViewBuilder
 {
     public static QuizView Build(
-        Quiz quiz, IReadOnlyDictionary<string, Category> catalog, IReadOnlySet<string> connectedTeams,
+        Quiz quiz, IReadOnlySet<string> connectedTeams,
         DateTimeOffset now, Role role, string? teamId = null)
     {
         var state = quiz.State;
@@ -76,7 +80,7 @@ public static class ViewBuilder
 
         return new QuizView(
             state.Code, state.Version, quiz.Step, state.Phase, state.CategoryIndex, state.QuestionIndex,
-            state.CategoryIds.Select(id => ToView(catalog[id])).ToArray(),
+            state.CategoryIds.Select(id => ToView(quiz.Played(id))).ToArray(),
             state.TeamsPick, quiz.PlannedCount, state.PickerId, [.. state.PickOptions],
             category is null ? null : ToView(category),
             quiz.Question is null ? null : ToView(category!, quiz.Question, quiz.HintsShown(category!.Id, state.QuestionIndex), showSolution, isMaster),
@@ -91,18 +95,45 @@ public static class ViewBuilder
                 category is null ? 0 : quiz.CategoryPoints(category.Id, t.Id))).ToArray(),
             answers,
             !isMaster ? null : new MasterView(
-                catalog.Values.Select(ToView).ToArray(),
+                quiz.Catalog.Keys.Select(id => ToView(quiz.Played(id))).ToArray(),
+                state.Phase is Phase.Lobby or Phase.Picking ? quiz.Catalog.Keys.Select(id => ToOptions(quiz, id)).ToArray() : [],
                 category is null ? [] : category.Questions
                     .Select((q, i) => new GradingView(i, ToView(category, q, quiz.HintsShown(category.Id, i), true, true),
                         state.Teams.Select(t => BuildAnswer(category.Id, i, t, true)).ToArray()))
                     .ToArray()));
     }
 
+    private static QuestionOptionsView ToOptions(Quiz quiz, string categoryId)
+    {
+        var category = quiz.Catalog[categoryId];
+        var played = quiz.Played(categoryId).Questions.Select(q => q.Key).ToHashSet();
+        return new QuestionOptionsView(categoryId,
+            category.Questions.Select(q => new QuestionOptionView(q.Key, Title(q), Detail(q), Image(q), played.Contains(q.Key))).ToArray());
+
+        static string Title(Question q) => q.Text ?? (
+            q.Matching is { } matching ? string.Join(", ", matching.Pairs.Select(p => p.Prompt.Name ?? p.Answers[0].Text ?? p.Prompt.Text ?? "?"))
+            : q.Grouping is { } grouping ? string.Join(", ", grouping.Groups.Select(g => g.Title))
+            : Solutions(q));
+
+        static string? Detail(Question q) =>
+            q.Text is null ? q.SolutionText
+            : q.Grouping is { } grouping ? string.Join(", ", grouping.Groups.Select(g => g.Title))
+            : q.Fields is null ? null : Solutions(q);
+
+        static string Solutions(Question q) => string.Join(" · ", q.Fields!.Select(f => f.Solution));
+
+        string? Image(Question q) =>
+            ((q.Media ?? []).Concat(q.SolutionMedia ?? []).FirstOrDefault(m => m.Type == MediaType.Image)?.File
+                ?? q.Hints?.SelectMany(h => h.Images ?? []).FirstOrDefault()) is { } file ? Url(categoryId, file) : null;
+    }
+
+    private static string Url(string categoryId, string file) => $"/media/{categoryId}/{Uri.EscapeDataString(file)}";
+
     private static CategoryView ToView(Category c) => new(c.Id, c.Title, c.Subtitle, c.Rules ?? [], c.Questions.Length);
 
     private static QuestionView ToView(Category category, Question q, int hintsShown, bool showSolution, bool isMaster)
     {
-        string Url(string file) => $"/media/{category.Id}/{Uri.EscapeDataString(file)}";
+        string Url(string file) => ViewBuilder.Url(category.Id, file);
         MediaView[] ToMedia(Media[]? media) => (media ?? []).Select(m => new MediaView(m.Type, Url(m.File))).ToArray();
         ItemView[] ToItems(Item[] items, bool letters = false) => items.Select((item, i) => new ItemView(
             letters ? ((char)('A' + i)).ToString() : (i + 1).ToString(),

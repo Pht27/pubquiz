@@ -31,7 +31,6 @@ Nach Änderungen das Backend neu starten. Fehler, etwa eine fehlende Datei, meld
   "subtitle": "Erratet die Stadt!",
   "rules": ["1 Punkt pro richtiger Stadt."],
   "seconds": 60,                       // Timer, pro Frage überschreibbar
-  "draw": 3,                           // optional: jedes Quiz lost sich so viele der Fragen aus
   "questions": [
     {
       "text": "Optionaler Fragetext",
@@ -52,6 +51,11 @@ Nach Änderungen das Backend neu starten. Fehler, etwa eine fehlende Datei, meld
   ]
 }
 ```
+
+Welche Fragen drankommen, wählt der Quizmaster vor dem Start pro Kategorie. Ohne Auswahl sind es alle.
+Den ganzen Aufbau kann er als Vorlage speichern; Vorlagen liegen in `templates.json` neben den Quizzen und überstehen ein Deployment.
+Die App erkennt Fragen an dem, was die Teams sehen: Lösungen korrigieren, Fragen ergänzen oder umsortieren ist kein Problem.
+Ändern sich aber Fragetext, Feldnamen, Dateinamen, Hinweise oder Elemente, gilt die Frage als neu und fehlt in Vorlagen mit eigener Auswahl.
 
 Statt `fields` kann eine Frage auch `matching` oder `grouping` haben. Optionen und Felder mischt die App selbst.
 Ein Element ist entweder nur ein Text oder ein Objekt mit `text`, `images` und `name`. Den Namen zeigt erst die Auflösung.

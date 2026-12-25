@@ -38,6 +38,8 @@ public class QuizState
     public string? PickerId { get; set; }
     /// <summary>The categories drawn for the team to pick from.</summary>
     public List<string> PickOptions { get; set; } = [];
+    /// <summary>Keys of the questions to play per category. Categories without an entry use all questions.</summary>
+    public Dictionary<string, string[]> Selections { get; set; } = [];
     public int CategoryIndex { get; set; }
     public int QuestionIndex { get; set; }
     public bool Locked { get; set; }
@@ -82,7 +84,11 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
     private DateTimeOffset lastHintAt;
 
     public QuizState State => state;
-    public Category? Category => state.Phase is Phase.Lobby or Phase.Final or Phase.Picking ? null : catalog[state.CategoryIds[state.CategoryIndex]];
+    /// <summary>All categories with all their questions.</summary>
+    public IReadOnlyDictionary<string, Category> Catalog => catalog;
+    /// <summary>The category with only the questions of this quiz. Question indexes refer to these.</summary>
+    public Category Played(string categoryId) => catalog[categoryId].With(state.Selections.GetValueOrDefault(categoryId));
+    public Category? Category => state.Phase is Phase.Lobby or Phase.Final or Phase.Picking ? null : Played(state.CategoryIds[state.CategoryIndex]);
     public Question? Question => state.Phase is Phase.Question or Phase.Reveal ? Category!.Questions[state.QuestionIndex] : null;
     public bool InputOpen => state.Phase == Phase.Question && !state.Locked;
     /// <summary>Identifies the current position, so that a double click does not skip a step.</summary>
@@ -142,6 +148,53 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
     {
         if (state.Phase != Phase.Lobby) throw new QuizException("Das Quiz läuft schon.");
         (state.TeamsPick, state.PickedCount) = (enabled, 0);
+    }
+
+    /// <summary>Null selects all questions.</summary>
+    public void SelectQuestions(string categoryId, string[]? keys)
+    {
+        if (state.Phase is not (Phase.Lobby or Phase.Picking)) throw new QuizException("Das geht nur, bevor eine Kategorie beginnt.");
+        if (!catalog.TryGetValue(categoryId, out var category)) throw new QuizException("Diese Kategorie gibt es nicht.");
+        if (state.Phase == Phase.Picking && state.CategoryIds.Take(state.PickedCount).Contains(categoryId))
+            throw new QuizException("Gespielte Kategorien lassen sich nicht mehr ändern.");
+        if (keys?.Length == 0) throw new QuizException("Mindestens eine Frage muss dabei sein.");
+        if (keys?.All(key => category.Questions.Any(q => q.Key == key)) == false) throw new QuizException("Diese Frage gibt es nicht.");
+        // Answers are stored by position, so they would end up at other questions.
+        if (HasAnswers(categoryId))
+            throw new QuizException($"Zu „{category.Title}“ gibt es schon Antworten. Lege für andere Fragen ein neues Quiz an.");
+
+        if (keys is null) state.Selections.Remove(categoryId);
+        else state.Selections[categoryId] = keys;
+        foreach (var key in state.HintsShown.Keys.Where(k => k.StartsWith(categoryId + "/")).ToList()) state.HintsShown.Remove(key);
+    }
+
+    /// <summary>Adds or removes a single question, so that quick clicks do not overwrite each other.</summary>
+    public void ToggleQuestion(string categoryId, string key, bool selected)
+    {
+        if (!catalog.ContainsKey(categoryId)) throw new QuizException("Diese Kategorie gibt es nicht.");
+        var others = Played(categoryId).Questions.Select(q => q.Key).Where(k => k != key);
+        SelectQuestions(categoryId, [.. others, .. selected ? new[] { key } : []]);
+    }
+
+    private bool HasAnswers(string categoryId) => state.Answers.Keys.Any(k => k.StartsWith(categoryId + "/"));
+
+    // ---- Templates ----
+
+    public Template ToTemplate(string name) => new(name, [.. state.CategoryIds], state.TeamsPick, new(state.Selections));
+
+    /// <summary>Skips whatever no longer exists in the content.</summary>
+    public void Apply(Template template)
+    {
+        if (state.Phase != Phase.Lobby) throw new QuizException("Das Quiz läuft schon.");
+        if (state.Answers.Count > 0) throw new QuizException("In diesem Quiz gibt es schon Antworten. Lege für die Vorlage ein neues an.");
+        SetTeamsPick(template.TeamsPick);
+        SetCategories(template.CategoryIds.Where(catalog.ContainsKey).ToArray());
+        state.Selections = template.Selections
+            .Where(s => catalog.ContainsKey(s.Key))
+            .Select(s => (s.Key, Existing: s.Value.Intersect(catalog[s.Key].Questions.Select(q => q.Key)).ToArray()))
+            .Where(s => s.Existing.Length > 0)
+            .ToDictionary(s => s.Key, s => s.Existing);
+        state.HintsShown.Clear();
     }
 
     /// <summary>The quizmaster may also choose a category that was not drawn.</summary>
@@ -368,7 +421,7 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
             && closed.QuestionIndex == questionIndex && time.GetUtcNow() <= closed.Until;
         if (!isCurrent && !isLate) throw new QuizException("Die Eingabe ist geschlossen.");
 
-        var question = catalog[categoryId].Questions[questionIndex];
+        var question = Played(categoryId).Questions[questionIndex];
         if (values.Length != Scoring.MaxPoints(question).Length || values.Any(v => v is null || v.Length > 300))
             throw new QuizException("Ungültige Antwort.");
 
@@ -396,7 +449,7 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
     public void Grade(string teamId, string categoryId, int questionIndex, int slot, double points)
     {
         FindTeam(teamId);
-        if (!catalog.TryGetValue(categoryId, out var category)
+        if (!catalog.ContainsKey(categoryId) || Played(categoryId) is not { } category
             || questionIndex < 0 || questionIndex >= category.Questions.Length
             || slot < 0 || slot >= Scoring.MaxPoints(category.Questions[questionIndex]).Length
             || !double.IsFinite(points))
@@ -419,14 +472,14 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
     /// <summary>Points per slot: the quizmaster's grade, otherwise the automatic suggestion.</summary>
     public double[] PointsFor(string categoryId, int questionIndex, string teamId)
     {
-        var question = catalog[categoryId].Questions[questionIndex];
+        var question = Played(categoryId).Questions[questionIndex];
         var answer = FindAnswer(categoryId, questionIndex, teamId);
         if (answer is null) return new double[Scoring.MaxPoints(question).Length];
         return Scoring.Suggest(question, answer.Values, answer.HintsUsed).Select((points, i) => answer.Points[i] ?? points).ToArray();
     }
 
     public double CategoryPoints(string categoryId, string teamId) =>
-        Enumerable.Range(0, catalog[categoryId].Questions.Length).Sum(q => PointsFor(categoryId, q, teamId).Sum());
+        Enumerable.Range(0, Played(categoryId).Questions.Length).Sum(q => PointsFor(categoryId, q, teamId).Sum());
 
     public double Total(Team team) => team.Adjustment + state.CategoryIds.Sum(id => CategoryPoints(id, team.Id));
 }

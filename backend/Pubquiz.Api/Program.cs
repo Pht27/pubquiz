@@ -12,6 +12,7 @@ var catalog = ContentLoader.Load(contentPath).ToDictionary(c => c.Id);
 builder.Services.AddSingleton<IReadOnlyDictionary<string, Category>>(catalog);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<QuizRegistry>();
+builder.Services.AddSingleton<TemplateStore>();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 builder.Services
@@ -39,9 +40,11 @@ app.UseStaticFiles(pageOptions);
 app.MapHub<QuizHub>("/hub");
 app.MapGet("/api/quizzes", (QuizRegistry registry) => registry.ListAsync());
 app.MapPost("/api/quizzes", async (QuizRegistry registry) => new { (await registry.CreateAsync()).Code });
+app.MapGet("/api/templates", (TemplateStore templates) => templates.Names);
 app.MapGet("/health", () => "ok");
 app.MapFallbackToFile("index.html", pageOptions);
 
-// Fail at startup, not on the first request, if the saved quizzes cannot be loaded.
+// Fail at startup, not on the first request, if the saved data cannot be loaded.
+app.Services.GetRequiredService<TemplateStore>();
 app.Services.GetRequiredService<QuizRegistry>();
 app.Run();

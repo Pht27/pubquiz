@@ -109,6 +109,20 @@ export interface QuizSummary {
   teams: string[]
 }
 
+export interface QuestionOption {
+  key: string
+  title: string
+  detail: string | null
+  image: string | null
+  /** Whether the question is played in this quiz. */
+  selected: boolean
+}
+
+export interface QuestionOptions {
+  categoryId: string
+  questions: QuestionOption[]
+}
+
 export interface QuizView {
   code: string
   version: number
@@ -133,6 +147,8 @@ export interface QuizView {
   answers: Answer[]
   master: {
     catalog: Category[]
+    /** Only filled while categories can be chosen. */
+    options: QuestionOptions[]
     grading: { questionIndex: number; question: Question; answers: Answer[] }[]
   } | null
 }

@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -67,6 +69,27 @@ public partial record Question(
     // Mirrored in frontend/src/components/Cloze.tsx
     [GeneratedRegex(@"___(\d)?")]
     private static partial Regex GapPattern();
+
+    /// <summary>
+    /// Identifies the question within its category by what the players get to see. So a saved selection survives
+    /// corrected solutions and new or reordered questions.
+    /// </summary>
+    [JsonIgnore]
+    public string Key => field ??= Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', [
+        Text, Cloze,
+        .. (Media ?? []).Select(m => m.File),
+        .. (Fields ?? []).Select(f => f.Label),
+        .. Items.Select(Shuffling.Key),
+    ]))))[..12];
+
+    /// <summary>Everything in hints, matching and grouping.</summary>
+    [JsonIgnore]
+    public Item[] Items => [
+        .. Hints ?? [],
+        .. Matching?.Pairs.SelectMany(p => p.Answers.Prepend(p.Prompt)) ?? [],
+        .. Matching?.Distractors ?? [],
+        .. Grouping?.Groups.SelectMany(g => g.Items) ?? [],
+    ];
 
     [JsonIgnore]
     public YouTubeVideo? YouTubeVideo => field ??= SolutionVideo is null ? null : YouTubeVideo.Parse(SolutionVideo);
@@ -156,22 +179,18 @@ public class ItemConverter : JsonConverter<Item>
         JsonSerializer.Serialize(writer, new Data(value.Text, value.Images, value.Name), options);
 }
 
-/// <summary>With <paramref name="Draw"/>, every quiz gets only that many of the questions, drawn at random.</summary>
 public record Category(
-    string Title, Question[] Questions, string? Subtitle = null, string[]? Rules = null, int Seconds = 60, int? Draw = null)
+    string Title, Question[] Questions, string? Subtitle = null, string[]? Rules = null, int Seconds = 60)
 {
     /// <summary>Name of the content folder.</summary>
     public string Id { get; init; } = "";
 
-    /// <summary>
-    /// The category as played in the given quiz. The draw depends only on the quiz code, so it survives a restart.
-    /// </summary>
-    public Category For(string quizCode)
+    /// <summary>The category with only the selected questions (see <see cref="Question.Key"/>), or all of them without a selection.</summary>
+    public Category With(string[]? selection)
     {
-        if (Draw is not { } count) return this;
-        var questions = Questions.ToArray();
-        Shuffling.Random(quizCode + Id).Shuffle(questions);
-        return this with { Questions = questions[..count] };
+        // Selected questions may have disappeared with a deployment.
+        var selected = Questions.Where(q => selection?.Contains(q.Key) == true).ToArray();
+        return selected.Length > 0 ? this with { Questions = selected } : this;
     }
 }
 
@@ -203,10 +222,11 @@ public static class ContentLoader
             var category = JsonSerializer.Deserialize<Category>(File.ReadAllText(Path.Combine(dir, "category.json")), Options)
                 ?? throw new InvalidDataException("empty file");
             if (category.Questions.Length == 0) throw new InvalidDataException("no questions");
-            if (category.Draw < 1 || category.Draw > category.Questions.Length) throw new InvalidDataException("draw needs 1 up to the number of questions");
             for (var i = 0; i < category.Questions.Length; i++)
                 if (FindProblem(category.Questions[i], dir) is { } problem)
                     throw new InvalidDataException($"question {i + 1}: {problem}");
+            if (category.Questions.DistinctBy(q => q.Key).Count() != category.Questions.Length)
+                throw new InvalidDataException("two questions look the same to the players");
             return category with { Id = id };
         }
         catch (Exception e)
@@ -231,12 +251,7 @@ public static class ContentLoader
         if (question.Matching is { } matching && (matching.Pairs.Length == 0 || matching.Pairs.Any(p => p.Answers.Length == 0)))
             return "matching needs pairs with answers";
 
-        Item[] items = [
-            .. question.Hints ?? [],
-            .. question.Matching?.Pairs.SelectMany(p => p.Answers.Prepend(p.Prompt)) ?? [],
-            .. question.Matching?.Distractors ?? [],
-            .. question.Grouping?.Groups.SelectMany(g => g.Items) ?? [],
-        ];
+        var items = question.Items;
         if (items.Any(i => i.Text is null && i.Images is not { Length: > 0 })) return "an item has neither text nor images";
         if (question.Grouping is { } grouping
             && (grouping.Groups.Length == 0 || grouping.Groups.Any(g => g.Items.Length == 0)

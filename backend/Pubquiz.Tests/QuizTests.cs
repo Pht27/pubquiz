@@ -52,6 +52,58 @@ public class QuizTests
     }
 
     [Fact]
+    public void Only_selected_questions_are_played()
+    {
+        var (city, film) = (catalog["a"].Questions[0].Key, catalog["a"].Questions[1].Key);
+        quiz.ToggleQuestion("a", city, false);
+        Assert.Throws<QuizException>(() => quiz.ToggleQuestion("a", film, false));
+        Assert.Throws<QuizException>(() => quiz.SelectQuestions("a", ["unknown"]));
+
+        var team = StartAtFirstQuestion();
+        Assert.Equal("Film", quiz.Question!.Fields![0].Label);
+        quiz.Submit(team.Id, "a", 0, ["Frozen", "Tschechisch"]);
+        Assert.Equal(2, quiz.Total(team));
+        Assert.Throws<QuizException>(() => quiz.SelectQuestions("a", null)); // already running
+        quiz.Next(quiz.Step);
+        Assert.Equal(Phase.Grading, quiz.State.Phase);
+
+        while (quiz.State.Phase != Phase.Lobby) quiz.Previous(quiz.Step);
+        Assert.Throws<QuizException>(() => quiz.SelectQuestions("a", null)); // has answers
+    }
+
+    [Fact]
+    public void Templates_restore_the_setup_and_skip_missing_content()
+    {
+        quiz.SetCategories(["b", "a"]);
+        quiz.SetTeamsPick(true);
+        quiz.ToggleQuestion("a", catalog["a"].Questions[0].Key, false);
+        var template = quiz.ToTemplate("Weihnachten");
+
+        var other = new Quiz(new QuizState { Code = "ELSE" }, catalog, time);
+        other.Apply(template with { CategoryIds = ["gone", .. template.CategoryIds] });
+        Assert.Equal(["b", "a"], other.State.CategoryIds);
+        Assert.True(other.State.TeamsPick);
+        Assert.Single(other.Played("a").Questions);
+
+        // The template stays as it was saved.
+        other.SelectQuestions("a", null);
+        Assert.Single(template.Selections);
+
+        // If none of the selected questions exists anymore, all are played.
+        other.Apply(template with { Selections = new() { ["a"] = ["gone"] } });
+        Assert.Equal(2, other.Played("a").Questions.Length);
+        Assert.Empty(other.State.Selections);
+    }
+
+    [Fact]
+    public void Question_keys_ignore_solutions()
+    {
+        var question = new Question([new Field("Stadt", "TODO")], Text: "Wo?");
+        Assert.Equal(question.Key, new Question([new Field("Stadt", "Kairo", ["Cairo"])], Text: "Wo?").Key);
+        Assert.NotEqual(question.Key, new Question([new Field("Stadt", "TODO")], Text: "Wer?").Key);
+    }
+
+    [Fact]
     public void Last_team_picks_the_next_category()
     {
         void Next() => quiz.Next(quiz.Step);
@@ -267,13 +319,13 @@ public class QuizTests
         var other = quiz.Join("Andere");
         quiz.Submit(other.Id, "a", 0, ["Madrid"]);
 
-        var view = ViewBuilder.Build(quiz, catalog, new HashSet<string>(), time.Now, Role.Team, team.Id);
+        var view = ViewBuilder.Build(quiz, new HashSet<string>(), time.Now, Role.Team, team.Id);
         Assert.Null(view.Question!.Fields[0].Solution);
         Assert.Equal(team.Id, Assert.Single(view.Answers).TeamId);
         Assert.Null(view.Master);
 
         while (quiz.State.Phase != Phase.Reveal) quiz.Next(quiz.Step);
-        view = ViewBuilder.Build(quiz, catalog, new HashSet<string>(), time.Now, Role.Screen);
+        view = ViewBuilder.Build(quiz, new HashSet<string>(), time.Now, Role.Screen);
         Assert.Equal("Madrid", view.Question!.Fields[0].Solution);
         Assert.Equal(2, view.Answers.Length);
     }
@@ -338,7 +390,7 @@ public class ScoringTests
         quiz.Submit(team.Id, "a", 0, ["Pho"]);
         Assert.Equal(3, quiz.Total(team));
 
-        var view = ViewBuilder.Build(quiz, catalog, new HashSet<string>(), DateTimeOffset.UtcNow, Role.Screen);
+        var view = ViewBuilder.Build(quiz, new HashSet<string>(), DateTimeOffset.UtcNow, Role.Screen);
         Assert.Equal(["Wasser", "Nudeln"], view.Question!.Hints!.Items.Select(i => i.Text));
 
         // Typed before the hint but arrived just after it
@@ -403,7 +455,7 @@ public class ScoringTests
         quiz.SetCategories(["a"]);
         quiz.Next(quiz.Step);
         quiz.Next(quiz.Step);
-        var matching = ViewBuilder.Build(quiz, catalog, new HashSet<string>(), DateTimeOffset.UtcNow, Role.Screen).Question!.Matching!;
+        var matching = ViewBuilder.Build(quiz, new HashSet<string>(), DateTimeOffset.UtcNow, Role.Screen).Question!.Matching!;
         Assert.Null(matching.Prompts[0].Name);
         Assert.Null(matching.Solutions);
     }
@@ -438,22 +490,6 @@ public class ContentTests
 
     [Fact]
     public void Rejects_other_links() => Assert.Null(YouTubeVideo.Parse("https://example.com/watch?v=ymtTUPqSFcM"));
-
-    [Fact]
-    public void Every_quiz_draws_its_own_questions()
-    {
-        var questions = Enumerable.Range(0, 12).Select(i => new Question([new Field("x", i.ToString())])).ToArray();
-        var category = new Category("L", questions, Draw: 3) { Id = "l" };
-        string[] Drawn(string code) => category.For(code).Questions.Select(q => q.Fields![0].Solution).ToArray();
-
-        Assert.Equal(3, Drawn("ABCD").Distinct().Count());
-        Assert.Equal(Drawn("ABCD"), Drawn("ABCD"));
-        var codes = from a in "ABCDEFGH" from b in "ABCDEFGH" from c in "KLMN" select $"X{a}{b}{c}";
-        var counts = codes.SelectMany(Drawn).CountBy(s => s).ToDictionary();
-        Assert.Equal(12, counts.Count);
-        // 256 quizzes with 3 of 12 questions: 64 times each on average.
-        Assert.All(counts.Values, count => Assert.InRange(count, 32, 96));
-    }
 
     [Fact]
     public void All_categories_are_valid()

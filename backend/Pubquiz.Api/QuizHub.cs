@@ -6,7 +6,7 @@ namespace Pubquiz.Api;
 /// The API for all three views. A connection belongs to the quiz it watches; all other methods refer to that quiz.
 /// There is deliberately no authorization: everyone at the table is trusted.
 /// </summary>
-public class QuizHub(QuizRegistry registry) : Hub
+public class QuizHub(QuizRegistry registry, TemplateStore templates) : Hub
 {
     private const string CodeKey = "code";
 
@@ -27,6 +27,25 @@ public class QuizHub(QuizRegistry registry) : Hub
     public Task DeleteQuiz() => registry.DeleteAsync(Code);
     public Task SetCategories(string[] ids) => Change(q => q.SetCategories(ids));
     public Task SetTeamsPick(bool enabled) => Change(q => q.SetTeamsPick(enabled));
+    public Task SelectQuestions(string categoryId, string[]? keys) => Change(q => q.SelectQuestions(categoryId, keys));
+    public Task ToggleQuestion(string categoryId, string key, bool selected) => Change(q => q.ToggleQuestion(categoryId, key, selected));
+    // These return the names of all templates.
+    public async Task<string[]> SaveTemplate(string name)
+    {
+        await templates.SaveAsync(await registry.Get(Code).ReadAsync(q => q.ToTemplate(name)));
+        return templates.Names;
+    }
+    public async Task<string[]> LoadTemplate(string name)
+    {
+        var template = templates.Get(name);
+        await Change(q => q.Apply(template));
+        return templates.Names;
+    }
+    public async Task<string[]> DeleteTemplate(string name)
+    {
+        await templates.DeleteAsync(name);
+        return templates.Names;
+    }
     public Task Finish() => Change(q => q.Finish());
     public Task Next(string step) => Change(q => q.Next(step));
     public Task Previous(string step) => Change(q => q.Previous(step));

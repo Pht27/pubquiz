@@ -96,14 +96,22 @@ public sealed class QuizRegistry : IDisposable
     private bool FitsCatalog(QuizState state) =>
         state.CategoryIds.All(catalog.ContainsKey)
         && (state.CategoryIndex >= state.CategoryIds.Count
-            || state.QuestionIndex < catalog[state.CategoryIds[state.CategoryIndex]].For(state.Code).Questions.Length)
+            || state.QuestionIndex < Played(state, state.CategoryIds[state.CategoryIndex])!.Questions.Length)
         && state.Answers.All(entry =>
         {
             var parts = entry.Key.Split('/');
-            return catalog.GetValueOrDefault(parts[0])?.For(state.Code) is { } category
+            return Played(state, parts[0]) is { } category
+                && SelectionExists(state, parts[0])
                 && int.Parse(parts[1]) is var index && index < category.Questions.Length
                 && Scoring.MaxPoints(category.Questions[index]).Length == entry.Value.Values.Length;
         });
+
+    private Category? Played(QuizState state, string categoryId) =>
+        catalog.GetValueOrDefault(categoryId)?.With(state.Selections.GetValueOrDefault(categoryId));
+
+    /// <summary>If a selected question is gone, the answers no longer belong to the right positions.</summary>
+    private bool SelectionExists(QuizState state, string categoryId) =>
+        state.Selections.GetValueOrDefault(categoryId)?.All(key => catalog[categoryId].Questions.Any(q => q.Key == key)) != false;
 
     public void Dispose()
     {
