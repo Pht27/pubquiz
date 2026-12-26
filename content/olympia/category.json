@@ -96,15 +96,6 @@
         "pairs": [
           {
             "prompt": {
-              "text": "USA",
-              "name": "27× Gold"
-            },
-            "answers": [
-              "Basketball"
-            ]
-          },
-          {
-            "prompt": {
               "text": "China",
               "name": "37× Gold"
             },
@@ -137,6 +128,15 @@
             },
             "answers": [
               "Eisschnelllauf"
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Ungarn",
+              "name": "9× Gold"
+            },
+            "answers": [
+              "Wasserball"
             ]
           }
         ],
