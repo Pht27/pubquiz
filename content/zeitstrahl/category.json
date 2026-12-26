@@ -1,0 +1,84 @@
+{
+  "title": "Zeitstrahl",
+  "subtitle": "Was war zuerst?",
+  "rules": [
+    "Bringt fünf Ereignisse in die richtige Reihenfolge. Das älteste kommt zuerst.",
+    "Stimmt alles, gibt es 4 Punkte.",
+    "Müsste man Ereignisse herausnehmen, damit der Rest stimmt, kostet jedes davon einen Punkt."
+  ],
+  "seconds": 90,
+  "questions": [
+    {
+      "ordering": [
+        {
+          "text": "Bau der Berliner Mauer",
+          "name": "August 1961"
+        },
+        {
+          "text": "Attentat auf John F. Kennedy",
+          "name": "November 1963"
+        },
+        {
+          "text": "Mondlandung",
+          "name": "Juli 1969"
+        },
+        {
+          "text": "Willy Brandt wird Bundeskanzler",
+          "name": "Oktober 1969"
+        },
+        {
+          "text": "Trennung der Beatles",
+          "name": "April 1970"
+        }
+      ]
+    },
+    {
+      "ordering": [
+        {
+          "text": "„Star Wars: Das Imperium schlägt zurück“ kommt ins Kino",
+          "name": "1980"
+        },
+        {
+          "text": "Der Commodore 64 kommt auf den Markt",
+          "name": "1982"
+        },
+        {
+          "text": "Nena veröffentlicht „99 Luftballons“",
+          "name": "1983"
+        },
+        {
+          "text": "Reaktorunglück von Tschernobyl",
+          "name": "1986"
+        },
+        {
+          "text": "Fall der Berliner Mauer",
+          "name": "1989"
+        }
+      ]
+    },
+    {
+      "ordering": [
+        {
+          "text": "Anschläge vom 11. September",
+          "name": "September 2001"
+        },
+        {
+          "text": "Der Euro kommt als Bargeld",
+          "name": "Januar 2002"
+        },
+        {
+          "text": "Benedikt XVI. wird Papst",
+          "name": "April 2005"
+        },
+        {
+          "text": "Das iPhone 3G kommt auf den Markt",
+          "name": "Juli 2008"
+        },
+        {
+          "text": "Michael Jackson stirbt",
+          "name": "Juni 2009"
+        }
+      ]
+    }
+  ]
+}

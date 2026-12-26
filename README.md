@@ -59,7 +59,7 @@ Den ganzen Aufbau kann er als Vorlage speichern; Vorlagen liegen in `templates.j
 Die App erkennt Fragen an dem, was die Teams sehen: Lösungen korrigieren, Fragen ergänzen oder umsortieren ist kein Problem.
 Ändern sich aber Fragetext, Feldnamen, Dateinamen, Hinweise oder Elemente, gilt die Frage als neu und fehlt in Vorlagen mit eigener Auswahl.
 
-Statt `fields` kann eine Frage auch `matching` oder `grouping` haben. Optionen und Felder mischt die App selbst.
+Statt `fields` kann eine Frage auch `matching`, `grouping` oder `ordering` haben. Optionen und Felder mischt die App selbst.
 Ein Element ist entweder nur ein Text oder ein Objekt mit `text`, `images` und `name`. Den Namen zeigt erst die Auflösung.
 
 ```jsonc
@@ -77,6 +77,10 @@ Ein Element ist entweder nur ein Text oder ein Objekt mit `text`, `images` und `
     "groups": [{ "title": "Kriegsenden", "accepted": ["Frieden"], "items": [{ "text": "11.11.1918", "name": "Erster Weltkrieg" }] }]
   }
 }
+
+// Sortieren: in der richtigen Reihenfolge angeben, die App mischt. Der Name, etwa das Datum, erscheint erst bei der Auflösung.
+// Punkte: Anzahl der Elemente minus 1, abzüglich derer, die man herausnehmen müsste, damit der Rest stimmt
+{ "ordering": [{ "text": "Mondlandung", "name": "1969" }, { "text": "Mauerfall", "name": "1989" }] }
 
 // Stufenweise Hinweise: jede Stufe nach der ersten kostet einen Punkt
 { "hints": ["Eier, Zucker", "Mehl"], "fields": [{ "label": "Gericht", "solution": "Frankfurter Kranz", "points": 4 }] }

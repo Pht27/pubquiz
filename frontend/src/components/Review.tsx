@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { formatSlot, parseIndexes } from '../lib/answers'
+import { formatSlot, itemsInOrder, parseIndexes } from '../lib/answers'
 import { formatPoints } from '../lib/format'
-import type { Answer, CategoryReview, Item, Question } from '../lib/types'
+import type { Answer, CategoryReview, Item, Ordering, Question } from '../lib/types'
 import { JokerBadge } from './Standings'
 import { ItemContent } from './Boards'
 import { Cloze } from './Cloze'
@@ -117,7 +117,7 @@ function QuestionContent({ question }: { question: Question }) {
 }
 
 function Slots({ question, answer }: { question: Question; answer: Answer }) {
-  const { fields, matching, grouping, coloring } = question
+  const { fields, matching, grouping, ordering, coloring } = question
   const { values, points } = answer
   const pick = (items: Item[], indexes: number[]) => indexes.flatMap((i) => items[i] ?? [])
 
@@ -164,6 +164,8 @@ function Slots({ question, answer }: { question: Question; answer: Answer }) {
       </>
     )
 
+  if (ordering) return <OrderingResult ordering={ordering} value={values[0]} />
+
   return (
     <>
       {coloring && (
@@ -188,6 +190,38 @@ function Slots({ question, answer }: { question: Question; answer: Answer }) {
         </Slot>
       ))}
       {question.anyOrder && <Line label="Lösung">{fields.map((f) => f.solution).join(', ')}</Line>}
+    </>
+  )
+}
+
+/** The team's order, with those items marked that spoil it, and the right one. */
+export function OrderingResult({ ordering, value }: { ordering: Ordering; value: string }) {
+  const { items } = ordering
+  const solution = ordering.solution ?? []
+  const chosen = parseIndexes(value).filter((i) => items[i])
+  const kept = itemsInOrder(chosen, solution)
+  const list = (indexes: number[], color: (i: number) => string) => (
+    <ol className="space-y-1">
+      {indexes.map((i) => (
+        <li key={i} className="flex justify-between gap-4">
+          <span className={`min-w-0 font-semibold ${color(i)}`}>
+            <ItemContent item={{ ...items[i], name: null }} imageClass="h-12" />
+          </span>
+          <span className="text-brass shrink-0 font-bold">{items[i].name}</span>
+        </li>
+      ))}
+    </ol>
+  )
+  return (
+    <>
+      <p className="text-muted">Eure Reihenfolge{chosen.length === 0 && ': keine'}</p>
+      {list(chosen, (i) => (kept.includes(i) ? 'text-correct' : 'text-wrong'))}
+      {kept.length < items.length && (
+        <>
+          <p className="text-muted">Lösung</p>
+          {list(solution, () => '')}
+        </>
+      )}
     </>
   )
 }

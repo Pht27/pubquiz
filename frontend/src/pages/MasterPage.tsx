@@ -434,6 +434,16 @@ function Grading({ view, questionIndex, question, answers, call }: GradingProps)
           </h3>
           {question.cloze && <Cloze text={question.cloze} fields={question.fields} />}
           {question.grouping && <GroupingBoard grouping={question.grouping} />}
+          {question.ordering?.solution?.map((i) => {
+            const { label, text, name } = question.ordering!.items[i]
+            return (
+              <p key={i} className="flex items-center gap-2">
+                <Label>{label}</Label>
+                <strong>{text}</strong>
+                <span className="text-brass">{name}</span>
+              </p>
+            )
+          })}
           {question.note && <p className="text-brass">{question.note}</p>}
         </div>
         {question.media

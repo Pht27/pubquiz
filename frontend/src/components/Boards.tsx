@@ -1,4 +1,4 @@
-import type { Grouping, Hints, Item, Matching } from '../lib/types'
+import type { Grouping, Hints, Item, Matching, Ordering } from '../lib/types'
 
 /** Pictures and text of an item, plus its name once that is known. */
 export function ItemContent({ item, imageClass }: { item: Item; imageClass: string }) {
@@ -95,6 +95,24 @@ export function GroupingBoard({ grouping }: { grouping: Grouping }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Items to put in order; the reveal shows them in the right one. */
+export function OrderingBoard({ ordering }: { ordering: Ordering }) {
+  const { items, solution } = ordering
+  return (
+    <ol className="space-y-[1.5vh]">
+      {(solution ?? items.map((_, i) => i)).map((i) => (
+        <li key={i} className="border-rail bg-bar flex items-center gap-4 rounded-xl border-2 px-5 py-[1.8vh] text-4xl font-bold">
+          <Label>{items[i].label}</Label>
+          <span className="min-w-0 flex-1">
+            <ItemContent item={{ ...items[i], name: null }} imageClass="h-[8vh]" />
+          </span>
+          {items[i].name && <span className="text-brass shrink-0 tabular-nums">{items[i].name}</span>}
+        </li>
+      ))}
+    </ol>
   )
 }
 

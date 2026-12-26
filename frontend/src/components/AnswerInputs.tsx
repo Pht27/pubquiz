@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { joinIndexes, parseIndexes } from '../lib/answers'
-import type { Grouping, Matching } from '../lib/types'
+import type { Grouping, Matching, Ordering } from '../lib/types'
 import { ItemContent, Label } from './Boards'
 
 interface Props {
@@ -76,6 +76,55 @@ export function MatchingInput({ matching, values, disabled, onChange }: Props & 
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Tap the items one after the other; those already in line can still be moved. The only slot lists them in order. */
+export function OrderingInput({ ordering, values, disabled, onChange }: Props & { ordering: Ordering }) {
+  const { items } = ordering
+  const chosen = parseIndexes(values[0])
+  const open = items.map((_, i) => i).filter((i) => !chosen.includes(i))
+  const set = (next: number[]) => onChange([next.join(',')])
+  const swap = (a: number, b: number) => set(chosen.with(a, chosen[b]).with(b, chosen[a]))
+
+  return (
+    <div className="space-y-5">
+      {chosen.length > 0 && (
+        <ol className="space-y-2">
+          {chosen.map((item, i) => {
+            const name = items[item].text ?? `Bild ${items[item].label}`
+            return (
+              <li key={item} className="border-brass bg-bar flex items-center gap-1 rounded-lg border-2 p-2">
+                <span className="font-display text-brass w-7 shrink-0 text-center">{i + 1}</span>
+                <span className="min-w-0 flex-1 font-semibold">
+                  <ItemContent item={items[item]} imageClass="h-14" />
+                </span>
+                <button type="button" className="btn size-11 shrink-0 p-0" aria-label={`${name} früher`} disabled={disabled || i === 0} onClick={() => swap(i, i - 1)}>
+                  ↑
+                </button>
+                <button type="button" className="btn size-11 shrink-0 p-0" aria-label={`${name} später`} disabled={disabled || i === chosen.length - 1} onClick={() => swap(i, i + 1)}>
+                  ↓
+                </button>
+                <button type="button" className="btn size-11 shrink-0 p-0" aria-label={`${name} entfernen`} disabled={disabled} onClick={() => set(chosen.filter((c) => c !== item))}>
+                  ✕
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+      {open.length > 0 && (
+        <div className="space-y-2">
+          <p className="font-semibold">{chosen.length === 0 ? 'Tippt an, was zuerst kam' : 'Was kam als Nächstes?'}</p>
+          {open.map((item) => (
+            <button key={item} type="button" className="btn flex min-h-12 w-full items-center gap-2 px-2 text-left" disabled={disabled} onClick={() => set([...chosen, item])}>
+              <Label>{items[item].label}</Label>
+              <ItemContent item={items[item]} imageClass="h-14" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 

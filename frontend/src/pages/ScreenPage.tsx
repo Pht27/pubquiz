@@ -1,6 +1,6 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState } from 'react'
-import { GroupingBoard, HintsBoard, MatchingBoard } from '../components/Boards'
+import { GroupingBoard, HintsBoard, MatchingBoard, OrderingBoard } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
 import { ColoringImage } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
@@ -8,7 +8,7 @@ import { JokerBadge, Standings, rankTeams } from '../components/Standings'
 import { SoundPlayer } from '../components/SoundPlayer'
 import { Loading, Offline } from '../components/Status'
 import { YouTubePlayer } from '../components/YouTubePlayer'
-import { formatSlot } from '../lib/answers'
+import { formatSlot, itemsInOrder, parseIndexes } from '../lib/answers'
 import { formatPoints, pickOptions, roundLabel } from '../lib/format'
 import type { Answer, Media, MediaCommand, Question } from '../lib/types'
 import { useQuizCode } from '../lib/useQuizCode'
@@ -203,6 +203,7 @@ function QuestionScreen({ view }: { view: ReceivedView }) {
         {question.hints && <HintsBoard hints={question.hints} />}
         {question.matching && <MatchingBoard matching={question.matching} />}
         {question.grouping && <GroupingBoard grouping={question.grouping} />}
+        {question.ordering && <OrderingBoard ordering={question.ordering} />}
         {question.coloring && <ColoringImage url={question.coloring} className="mx-auto min-h-0 w-full max-w-[110vh] flex-1 rounded-2xl p-[4vh]" />}
         <MediaList media={question.media} command={view.mediaCommand} />
       </div>
@@ -225,6 +226,7 @@ function instruction(question: Question) {
     const { groupCount, titleLabel } = question.grouping
     return `Bildet ${groupCount} Gruppen und ${titleLabel ? `nennt jeweils: ${titleLabel}` : 'sagt, was sie verbindet'}!`
   }
+  if (question.ordering) return 'Bringt alles in die richtige Reihenfolge!'
   if (question.coloring) return 'Malt das Bild auf dem Handy aus!'
   const labels = question.fields.map((f) => f.label).join(' · ')
   const { hints } = question
@@ -259,6 +261,22 @@ function TeamAnswer({ question, answer }: { question: Question; answer: Answer }
         <span className="ml-auto">+{formatPoints(answer.points.reduce((sum, p) => sum + p, 0))}</span>
       </p>
     )
+  if (question.ordering) {
+    const { items, solution } = question.ordering
+    const chosen = parseIndexes(answer.values[0])
+    const kept = itemsInOrder(chosen, solution ?? [])
+    return (
+      <p className="flex items-baseline gap-5 text-3xl font-bold">
+        {chosen.length === 0 && 'keine Antwort'}
+        {chosen.map((i) => (
+          <span key={i} className={kept.includes(i) ? 'text-correct' : 'text-wrong'}>
+            {items[i].label}
+          </span>
+        ))}
+        <span className="ml-auto text-2xl">+{formatPoints(answer.points[0])}</span>
+      </p>
+    )
+  }
   return answer.values.map((value, i) => (
     <p key={i} className={`flex justify-between gap-4 ${question.grouping ? 'text-xl' : 'text-2xl'}`}>
       <span className="min-w-0 break-words">{formatSlot(question, i, value) || 'keine Antwort'}</span>
@@ -283,6 +301,7 @@ function RevealScreen({ view }: { view: ReceivedView }) {
           )}
           {question.matching && <MatchingBoard matching={question.matching} />}
           {question.grouping && <GroupingBoard grouping={question.grouping} />}
+          {question.ordering && <OrderingBoard ordering={question.ordering} />}
           {question.hints && media.length === 0 && <HintsBoard hints={question.hints} compact />}
           {question.solutionVideo ? (
             <YouTubePlayer video={question.solutionVideo} command={view.mediaCommand} />
@@ -292,7 +311,7 @@ function RevealScreen({ view }: { view: ReceivedView }) {
           {question.coloring && (
             <ColoringImage url={question.coloring} colors={question.fields.map((f) => f.solution)} className="h-[55vh] rounded-2xl p-[4vh]" />
           )}
-          {!question.cloze && !question.matching && !question.grouping && !question.coloring && (
+          {!question.cloze && !question.matching && !question.grouping && !question.ordering && !question.coloring && (
             <dl className="space-y-3">
               {question.fields.map((field, i) => (
                 <div key={i}>

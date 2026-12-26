@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { GroupingInput, MatchingInput } from '../components/AnswerInputs'
+import { GroupingInput, MatchingInput, OrderingInput } from '../components/AnswerInputs'
 import { ItemContent } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
 import { ColoringInput, Swatch } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
-import { Review } from '../components/Review'
+import { OrderingResult, Review } from '../components/Review'
 import { JokerBadge, rankTeams } from '../components/Standings'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
 import { formatPoints, pickOptions, pointsLabel } from '../lib/format'
@@ -292,10 +292,13 @@ function AnswerForm({ view, teamId, connected, callOrThrow }: {
       {question.grouping && (
         <GroupingInput grouping={question.grouping} values={values} disabled={!inputOpen} onChange={change} />
       )}
+      {question.ordering && (
+        <OrderingInput ordering={question.ordering} values={values} disabled={!inputOpen} onChange={change} />
+      )}
       {question.coloring && (
         <ColoringInput url={question.coloring} fields={question.fields} values={values} disabled={!inputOpen} onChange={change} />
       )}
-      {!question.matching && !question.grouping && !question.coloring && question.fields.map((field, i) => (
+      {!question.matching && !question.grouping && !question.ordering && !question.coloring && question.fields.map((field, i) => (
         <label key={i} className="block space-y-2">
           <span className="font-semibold">{field.label}</span>
           <input
@@ -343,7 +346,13 @@ function OwnResult({ view, teamId }: { view: ReceivedView; teamId: string }) {
   return (
     <section className="space-y-5">
       <h1 className="font-display text-brass text-3xl">Auflösung {view.questionIndex + 1}</h1>
-      {question.fields.map((field, i) => (
+      {question.ordering && (
+        <>
+          <p className="text-xl font-bold">+{pointsLabel(answer?.points[0] ?? 0)}</p>
+          <OrderingResult ordering={question.ordering} value={answer?.values[0] ?? ''} />
+        </>
+      )}
+      {!question.ordering && question.fields.map((field, i) => (
         <div key={i} className="border-rail bg-bar space-y-1 rounded-xl border-2 p-4">
           <p className="text-muted">{field.label}</p>
           {solution(i) && <p className="text-xl font-bold">{question.coloring ? <Swatch color={solution(i)} /> : solution(i)}</p>}

@@ -2,7 +2,7 @@ namespace Pubquiz.Api;
 
 /// <summary>
 /// Every answer is a list of strings, one per slot:
-/// a text field; a color ("#e1020c"); the chosen options of a prompt ("2,5"); or, per group, its items ("0,3,7") followed by its title.
+/// a text field; a color ("#e1020c"); items in the chosen order ("3,0,2"); the chosen options of a prompt ("2,5"); or, per group, its items ("0,3,7") followed by its title.
 /// </summary>
 public static class Scoring
 {
@@ -10,6 +10,7 @@ public static class Scoring
     public static double[] MaxPoints(Question question) =>
         question.MatchBoard is { } match ? match.Solutions.Select(s => s.Length * question.Matching!.Points).ToArray()
         : question.Grouping is { } grouping ? grouping.Groups.SelectMany(_ => new[] { grouping.GroupPoints, grouping.TitlePoints }).ToArray()
+        : question.Ordering is { } ordering ? [ordering.Length - 1]
         : question.Fields!.Select(f => f.Points).ToArray();
 
     /// <summary>Suggested points of each slot. Every hint after the first costs one point.</summary>
@@ -21,6 +22,8 @@ public static class Scoring
                 ParseIndexes(values[i]).Take(solution.Length).Intersect(solution).Count() * question.Matching!.Points).ToArray();
 
         if (question.GroupBoard is { } board) return SuggestGroups(question.Grouping!, board, values);
+
+        if (question.OrderBoard is { } order) return [SuggestOrder(order, values[0])];
 
         if (question.Coloring is not null)
             return question.Fields!.Select((field, i) => field.Points * ColorMatcher.Share(field.Solution, values[i])).ToArray();
@@ -36,6 +39,19 @@ public static class Scoring
             open.Remove(field);
             return Math.Max(0, field.Points - deduction - (hintsUsed - 1));
         }).ToArray();
+    }
+
+    /// <summary>
+    /// All but one of the items that remain if as few as possible are taken out to make the order right.
+    /// A single item is always in order, so it is worth nothing. Items that were not placed count as taken out.
+    /// </summary>
+    private static double SuggestOrder(OrderBoard board, string value)
+    {
+        var positions = ParseIndexes(value).Select(i => Array.IndexOf(board.Solution, i)).Where(p => p >= 0).ToArray();
+        var longest = new int[positions.Length];
+        for (var i = 0; i < positions.Length; i++)
+            longest[i] = 1 + Enumerable.Range(0, i).Where(j => positions[j] < positions[i]).Select(j => longest[j]).DefaultIfEmpty().Max();
+        return Math.Max(0, longest.DefaultIfEmpty().Max() - 1);
     }
 
     private static double[] SuggestGroups(Grouping grouping, GroupBoard board, string[] values)

@@ -36,7 +36,8 @@ public record ItemGroup(string Title, Item[] Items, string[]? Accepted = null, s
 public record Grouping(ItemGroup[] Groups, double GroupPoints = 1, double TitlePoints = 1, string? TitleLabel = null);
 
 /// <summary>
-/// Exactly one of <paramref name="Fields"/>, <paramref name="Matching"/> and <paramref name="Grouping"/> is set.
+/// Exactly one of <paramref name="Fields"/>, <paramref name="Matching"/>, <paramref name="Grouping"/> and <paramref name="Ordering"/> is set.
+/// <paramref name="Ordering"/> lists items in the right order; their names, like dates, stay hidden until the reveal.
 /// In <paramref name="Cloze"/>, each ___ is a gap for the next field, and ___1 one for the first field, which allows repetition.
 /// <paramref name="Coloring"/> is an SVG whose areas have to be colored. The solutions of the fields are colors like #e1020c;
 /// field n belongs to the elements with data-area="n", which are painted with var(--cN, some gray).
@@ -47,6 +48,7 @@ public partial record Question(
     Field[]? Fields = null,
     Matching? Matching = null,
     Grouping? Grouping = null,
+    Item[]? Ordering = null,
     string? Text = null,
     string? Cloze = null,
     bool AnyOrder = false,
@@ -89,13 +91,14 @@ public partial record Question(
         .. Coloring is null ? [] : new[] { Coloring },
     ]))))[..12];
 
-    /// <summary>Everything in hints, matching and grouping.</summary>
+    /// <summary>Everything in hints, matching, grouping and ordering.</summary>
     [JsonIgnore]
     public Item[] Items => [
         .. Hints ?? [],
         .. Matching?.Pairs.SelectMany(p => p.Answers.Prepend(p.Prompt)) ?? [],
         .. Matching?.Distractors ?? [],
         .. Grouping?.Groups.SelectMany(g => g.Items) ?? [],
+        .. Ordering ?? [],
     ];
 
     [JsonIgnore]
@@ -106,6 +109,9 @@ public partial record Question(
 
     [JsonIgnore]
     public GroupBoard? GroupBoard => field ??= Grouping is null ? null : GroupBoard.From(Grouping);
+
+    [JsonIgnore]
+    public OrderBoard? OrderBoard => field ??= Ordering is null ? null : OrderBoard.From(Ordering);
 }
 
 public partial record YouTubeVideo(string Id, int StartSeconds, string Url)
@@ -150,6 +156,17 @@ public record GroupBoard(Item[] Items, int[][] Solutions)
         var items = Shuffling.Shuffle(grouping.Groups.SelectMany(g => g.Items).ToArray());
         var keys = items.Select(Shuffling.Key).ToList();
         return new GroupBoard(items, grouping.Groups.Select(g => g.Items.Select(i => keys.IndexOf(Shuffling.Key(i))).Order().ToArray()).ToArray());
+    }
+}
+
+/// <summary>An ordering question as played: items are shuffled, the solution lists their indexes in the right order.</summary>
+public record OrderBoard(Item[] Items, int[] Solution)
+{
+    public static OrderBoard From(Item[] ordered)
+    {
+        var items = Shuffling.Shuffle([.. ordered]);
+        var keys = items.Select(Shuffling.Key).ToList();
+        return new OrderBoard(items, ordered.Select(i => keys.IndexOf(Shuffling.Key(i))).ToArray());
     }
 }
 
@@ -245,8 +262,8 @@ public static class ContentLoader
 
     private static string? FindProblem(Question question, string dir)
     {
-        if (new object?[] { question.Fields, question.Matching, question.Grouping }.Count(x => x is not null) != 1)
-            return "needs exactly one of fields, matching and grouping";
+        if (new object?[] { question.Fields, question.Matching, question.Grouping, question.Ordering }.Count(x => x is not null) != 1)
+            return "needs exactly one of fields, matching, grouping and ordering";
         if (question.Fields?.Length == 0) return "has no fields";
         if (question.Hints is not null && (question.Hints.Length == 0 || question.Fields is null)) return "hints need content and fields";
         if (question.AutoHints && question.Hints is null) return "autoHints needs hints";
@@ -274,6 +291,8 @@ public static class ContentLoader
             && (grouping.Groups.Length == 0 || grouping.Groups.Any(g => g.Items.Length == 0)
                 || items.DistinctBy(Shuffling.Key).Count() != items.Length))
             return "grouping needs groups with items that are all different";
+        if (question.Ordering is { } ordering && (ordering.Length < 2 || ordering.DistinctBy(Shuffling.Key).Count() != ordering.Length))
+            return "ordering needs at least two items that are all different";
 
         var missing = (question.Media ?? []).Concat(question.SolutionMedia ?? []).Select(m => m.File)
             .Concat(items.SelectMany(i => i.Images ?? []))

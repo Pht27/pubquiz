@@ -61,6 +61,12 @@ export interface Grouping {
   solutions: { title: string; items: number[]; image: string | null }[] | null
 }
 
+export interface Ordering {
+  items: Item[]
+  /** Indexes of the items in the right order. */
+  solution: number[] | null
+}
+
 export interface Question {
   text: string | null
   cloze: string | null
@@ -73,6 +79,7 @@ export interface Question {
   anyOrder: boolean
   matching: Matching | null
   grouping: Grouping | null
+  ordering: Ordering | null
   hints: Hints | null
   /** An SVG to color; answers and solutions are colors, one per area. */
   coloring: string | null

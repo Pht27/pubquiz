@@ -541,6 +541,23 @@ public class ScoringTests
         Assert.Equal([0, 1, 0, 0], Scoring.Suggest(question, [$"{colors[0]},{colors[1]},{animals[0]}", "Farben", "", ""], 1));
     }
 
+    [Theory]
+    [InlineData("ABCDE", 4)]
+    [InlineData("BCDEA", 3)] // only A is out of place
+    [InlineData("BADCE", 2)]
+    [InlineData("EDCBA", 0)]
+    [InlineData("ACE", 2)] // not placed counts like taken out
+    [InlineData("AAB", 1)]
+    [InlineData("C", 0)]
+    [InlineData("", 0)]
+    public void Order_loses_a_point_for_each_item_in_the_way(string answer, double expected)
+    {
+        var question = new Question(Ordering: "ABCDE".Select(c => new Item(c.ToString())).ToArray());
+        var items = question.OrderBoard!.Items.Select(i => i.Text![0]).ToList();
+        Assert.Equal([4], Scoring.MaxPoints(question));
+        Assert.Equal([expected], Scoring.Suggest(question, [string.Join(',', answer.Select(c => items.IndexOf(c)))], 1));
+    }
+
     [Fact]
     public void Each_further_hint_costs_a_point_once_the_answer_changes()
     {

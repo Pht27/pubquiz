@@ -60,6 +60,7 @@ Dabei zu sein ist [fest] (Exportnationen: vielleicht), Spielmodus und Punkte sin
 | Exportnationen | [fest] Länder ihren wichtigsten Exportgütern zuordnen | Zuordnen | 1 je Paar | fehlen |
 | Gespaltene Staaten | [fest] Drei Länderumrisse in je drei Teilen: Teile zusammenfinden und das Land nennen | Gruppieren, dazu je Gruppe ein Feld „Land“ | 1 je Gruppe, 1 je Land | 3 Runden, die dritte ist schwer |
 | Farbverlust | [fest] Logos und Figuren ohne Farben ausmalen | Farbwähler je Fläche | [Vorschlag] 1 je Fläche, 0,5 bei falschem Farbton | 6 Bilder |
+| Zeitstrahl | [fest] Fünf Ereignisse in die richtige Reihenfolge bringen | Sortieren | [fest] 4, minus 1 je Ereignis, das man herausnehmen müsste, damit der Rest stimmt | 3 Runden |
 | Weltgeschehen | [fest] Jahr anhand von drei Bildern erraten, alle 60 Sekunden oder per Klick eines mehr | Jahreszahl | [fest] 3 minus 1 je weiterem Hinweis; bis 2 Jahre daneben 0,5 weniger, sonst 0 | 2011 und 1996 |
 | Vogelperspektive | Stadt von oben erkennen | Freitext | 1 je Stadt | 6 Städte, 4 Bilder in der PowerPoint 2024-12 |
 | Absolute Cinema | Szene in fremder Sprache: Film und Sprache nennen | 2 Freitextfelder | 1 je Feld | 3 YouTube-Links |
