@@ -29,6 +29,8 @@ COUNTRIES = {
     "ukraine": ("UKR", (20, 146)),
     "china": ("CHN", (15, 60)),
 }
+# Inseln, die trotz ihrer Größe wegfallen: je Land ein Punkt (Länge, Breite) darauf.
+WITHOUT = {"GBR": (-6.7, 54.6)}  # Nordirland gehört nicht zu Großbritannien.
 OUT = Path(__file__).parent.parent / "content" / "gespaltene-staaten"
 SIZE = 500  # Kantenlänge der fertigen Bilder
 RASTER = 1600  # Es wird größer gezeichnet und dann verkleinert, damit die Kanten glatt sind.
@@ -40,9 +42,17 @@ def area(ring):
     return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:]))) / 2
 
 
-def draw(geometry):
+def contains(ring, point):
+    x, y = point
+    crossings = [(b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(ring, ring[1:]) if (a[1] > y) != (b[1] > y)]
+    return sum(x < crossing for crossing in crossings) % 2 == 1
+
+
+def draw(geometry, without=None):
     """Der Umriss als Maske, in der Breite passend zur geografischen Lage gestaucht."""
     polygons = geometry["coordinates"] if geometry["type"] == "MultiPolygon" else [geometry["coordinates"]]
+    if without:
+        polygons = [p for p in polygons if not contains(p[0], without)]
     biggest = max(area(p[0]) for p in polygons)
     polygons = [p for p in polygons if area(p[0]) > biggest * MIN_ISLAND]
     lats = [y for p in polygons for _, y in p[0]]
@@ -88,7 +98,7 @@ def save(mask, side, file):
 shapes = {f["properties"]["ADM0_A3"]: f["geometry"] for f in json.loads(Path(sys.argv[1]).read_text())["features"]}
 OUT.mkdir(exist_ok=True)
 for name, (code, angles) in COUNTRIES.items():
-    pieces, whole = cut(draw(shapes[code]), angles)
+    pieces, whole = cut(draw(shapes[code], WITHOUT.get(code)), angles)
     save(whole, max(whole.shape), f"{name}.png")
     pieces = [crop(piece) for piece in pieces]
     # Alle Teile eines Landes behalten denselben Maßstab.
