@@ -50,6 +50,8 @@ jobs:
             cd /root/opt/pubquiz
             docker compose -f deploy/docker-compose.yml up --build -d --wait
             caddy-site deploy/pubquiz.caddy
+            # Every build leaves the previous image behind without a name. Only removes such images that no container uses.
+            docker image prune -f
 
       - name: Check the website
         run: curl --fail --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors https://pubquiz.phtanywhere.org/health
