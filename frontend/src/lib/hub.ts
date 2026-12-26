@@ -1,4 +1,4 @@
-import type { MediaAction, Sound } from './types'
+import type { MediaAction, MediaTarget, Sound } from './types'
 
 /** What pages may call on the server. Mirrors backend/Pubquiz.Api/QuizHub.cs; only useQuiz calls Watch. */
 export interface HubMethods {
@@ -29,7 +29,8 @@ export interface HubMethods {
   ExtendTimer: (seconds: number) => void
   LockInput: () => void
   ShowNextHint: () => void
-  ControlMedia: (action: MediaAction) => void
+  ControlMedia: (action: MediaAction, target: MediaTarget) => void
+  ShowStandings: (shown: boolean) => void
   PlaySound: (sound: Sound) => void
   StopSound: () => void
   Grade: (teamId: string, categoryId: string, questionIndex: number, slot: number, points: number) => void

@@ -3,6 +3,7 @@
 export type Role = 'screen' | 'team' | 'master'
 export type Phase = 'lobby' | 'rules' | 'question' | 'grading' | 'reveal' | 'standings' | 'final' | 'picking'
 export type MediaAction = 'play' | 'pause' | 'restart'
+export type MediaTarget = 'files' | 'youTube'
 
 export interface Category {
   id: string
@@ -20,6 +21,8 @@ export interface Media {
 export interface YouTubeVideo {
   id: string
   startSeconds: number
+  /** Null plays the video to its end. */
+  endSeconds: number | null
   url: string
 }
 
@@ -119,8 +122,10 @@ export interface Team {
   jokerAvailable: boolean
 }
 
+/** Whatever is not the target falls silent, so that only one thing plays at a time. */
 export interface MediaCommand {
   action: MediaAction
+  target: MediaTarget
   nonce: number
 }
 
@@ -172,6 +177,8 @@ export interface QuizView {
   question: Question | null
   inputOpen: boolean
   timer: { remainingMs: number; totalMs: number } | null
+  /** The screen shows the standings on top of the current step. */
+  standingsShown: boolean
   mediaCommand: MediaCommand | null
   soundCommand: SoundCommand | null
   teams: Team[]

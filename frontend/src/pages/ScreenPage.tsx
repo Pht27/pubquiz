@@ -11,8 +11,8 @@ import { Loading, Offline } from '../components/Status'
 import { YouTubePlayer } from '../components/YouTubePlayer'
 import { pickOptions, roundLabel } from '../lib/format'
 import { revealMedia } from '../lib/media'
-import { rankTeams } from '../lib/ranking'
-import type { Media, MediaCommand } from '../lib/types'
+import { rankTeams, withoutCategory } from '../lib/ranking'
+import type { Media, MediaCommand, Team } from '../lib/types'
 import { useCommand } from '../lib/useCommand'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type ReceivedView } from '../lib/useQuiz'
@@ -48,6 +48,12 @@ export function ScreenPage() {
       <ErrorBoundary key={view.step}>
         <ScreenContent view={view} />
       </ErrorBoundary>
+      {/* On top instead of in place, so that sounds and videos go on. */}
+      {view.standingsShown && (
+        <div className="bg-bottle fixed inset-0 z-10 flex px-16 py-10">
+          <CurrentStandings teams={withoutCategory(view.teams)} note={view.category && `Noch ohne „${view.category.title}“`} />
+        </div>
+      )}
     </main>
   )
 }
@@ -83,12 +89,7 @@ function ScreenContent({ view }: { view: ReceivedView }) {
     case 'reveal':
       return <RevealScreen key={view.step} view={view} />
     case 'standings':
-      return (
-        <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-8">
-          <h1 className="font-display text-brass text-6xl">Zwischenstand</h1>
-          <Standings teams={view.teams} categoryId={view.category!.id} />
-        </section>
-      )
+      return <CurrentStandings teams={view.teams} categoryId={view.category!.id} />
     case 'final': {
       const winners = rankTeams(view.teams).filter((t) => t.rank === 1)
       return (
@@ -100,6 +101,16 @@ function ScreenContent({ view }: { view: ReceivedView }) {
       )
     }
   }
+}
+
+function CurrentStandings({ teams, categoryId, note }: { teams: Team[]; categoryId?: string; note?: string | null }) {
+  return (
+    <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-8">
+      <h1 className="font-display text-brass text-6xl">Zwischenstand</h1>
+      <Standings teams={teams} categoryId={categoryId} />
+      {note && <p className="text-muted text-3xl">{note}</p>}
+    </section>
+  )
 }
 
 /** Who doubles this category, and a reminder for those who still can. */
@@ -237,7 +248,10 @@ function RevealScreen({ view }: { view: ReceivedView }) {
           )}
           {question.hints && media.length === 0 && <HintsBoard hints={question.hints} compact />}
           {question.solutionVideo ? (
-            <YouTubePlayer video={question.solutionVideo} command={view.mediaCommand} />
+            <div className="flex items-center gap-6">
+              <YouTubePlayer video={question.solutionVideo} command={view.mediaCommand} />
+              <MediaList media={media} command={view.mediaCommand} compact />
+            </div>
           ) : (
             <MediaList media={media} command={view.mediaCommand} compact />
           )}
@@ -263,9 +277,9 @@ function RevealScreen({ view }: { view: ReceivedView }) {
 function MediaList({ media, command, compact = false }: { media: Media[]; command: MediaCommand | null; compact?: boolean }) {
   const container = useRef<HTMLDivElement>(null)
   const [playing, setPlaying] = useState(false)
-  useCommand(command, ({ action }) => {
+  useCommand(command, ({ action, target }) => {
     container.current?.querySelectorAll<HTMLMediaElement>('audio, video').forEach((element) => {
-      if (action === 'pause') return element.pause()
+      if (action === 'pause' || target !== 'files') return element.pause()
       if (action === 'restart') element.currentTime = 0
       element.play().catch((e) => console.error('Playback failed', e))
     })

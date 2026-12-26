@@ -58,6 +58,8 @@ public class QuizState
     /// So points and order stay the same if the content changes.
     /// </summary>
     public Dictionary<string, string[]> QuestionKeys { get; init; } = [];
+    /// <summary>Whether the screen shows the standings on top of the current step.</summary>
+    public bool StandingsShown { get; set; }
     /// <summary>Last play/pause command for the screen.</summary>
     public MediaCommand? MediaCommand { get; set; }
     /// <summary>Last sound effect for the screen.</summary>
@@ -83,7 +85,11 @@ public class QuizState
 
 public enum MediaAction { Play, Pause, Restart }
 
-public record MediaCommand(MediaAction Action, long Nonce);
+/// <summary>The reveal may have both sounds of the question and a YouTube video.</summary>
+public enum MediaTarget { Files, YouTube }
+
+/// <summary>Whatever is not the <paramref name="Target"/> falls silent, so that only one thing plays at a time.</summary>
+public record MediaCommand(MediaAction Action, long Nonce, MediaTarget Target = MediaTarget.Files);
 
 /// <summary>Files in frontend/public/sounds.</summary>
 public enum Sound { Intro, Think1, Think2, InputClosed, Grading, Winner }

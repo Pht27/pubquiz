@@ -33,7 +33,7 @@ Rahmen: 2 bis 3 Teams, wenig Vorlaufzeit. Ein durchgängig spielbarer Ablauf geh
    Wahlweise wählt stattdessen das jeweils letzte Team die nächste Kategorie, und zwar aus zwei zufällig ausgelosten, die noch nicht dran waren [fest]. Der Quizmaster legt fest, was zur Wahl steht und wie viele Kategorien aus diesem Pool gespielt werden, beides auch noch zwischendurch. [fest] Die erste Kategorie wird immer ausgelost, da wählt kein Team. [Vorschlag] Bei Gleichstand entscheidet das Los, wer wählt. Der Quizmaster kann jederzeit selbst wählen oder zur Siegerehrung gehen.
    [fest] Pro Kategorie legt der Quizmaster fest, welche Fragen drankommen. Kategorien, Reihenfolge und Fragen lassen sich als Vorlage speichern und in ein neues Quiz laden.
 2. [fest] Kapitäne treten bei und geben einen Teamnamen an. [Vorschlag] Die Leinwand zeigt dafür einen QR-Code.
-3. [Vorschlag] Je Kategorie: Regeln → alle Fragen → Bewertung → Auflösung → Zwischenstand. [fest] Aufgelöst wird gesammelt am Ende der Kategorie.
+3. [Vorschlag] Je Kategorie: Regeln → alle Fragen → Bewertung → Auflösung → Zwischenstand. [fest] Aufgelöst wird gesammelt am Ende der Kategorie. [fest] Den Zwischenstand kann der Quizmaster auch sonst jederzeit auf der Leinwand einblenden, dann ohne die Punkte der laufenden Kategorie.
 4. [Vorschlag] Je Frage: Frage zeigen → Timer starten → Eingabe gesperrt. Bei Ablauf zählt der letzte Stand. Der Quizmaster kann verlängern oder früher beenden.
 5. [fest] Am Ende Siegerehrung. Danach sieht jedes Team auf dem Handy seine genaue Auswertung: alle Fragen mit eigener Antwort, Lösung und Punkten. [Vorschlag] Die Antworten der anderen Teams sieht es dort nicht.
 6. [fest] Sounds auf der Leinwand: Intro beim Start, Denk-Musik während des Timers (nicht bei Fragen mit eigenem Ton), Lock In 1 beim Schließen der Eingabe, Lock In 2 bei der Bewertung, Sieger bei der Siegerehrung. Der Quizmaster kann sie auch selbst auslösen und stoppen.
@@ -54,7 +54,7 @@ Dabei zu sein ist [fest] (Exportnationen: vielleicht), Spielmodus und Punkte sin
 |---|---|---|---|---|
 | Flaggenwahnsinn | Flaggen der Menge ihrer Nachbarländer zuordnen | Zuordnen | 1 je Paar | fehlen |
 | Geschichtsträchtige Grüppchen | 9 Daten, Orte oder Bilder in drei 3er-Gruppen teilen | Gruppieren, dazu je Gruppe ein Feld „Was verbindet sie?“ | 1 je Gruppe, 1 je Gemeinsamkeit | Themenideen da |
-| Sounds raten | Bekannte Clips rückwärts erkennen | Freitext | 1 je Clip | 3 Ideen, Audios fehlen |
+| Ich hör’ wohl nicht richtig! | Bekannte Clips rückwärts erkennen | Freitext | 1 je Clip | 3 Ideen, Audios fehlen |
 | Statistik Tut | [fest] Grafik ohne Titel sehen, erraten, was sie zeigt (wie 2024-07) | Freitext | 1 je Grafik | Grafiken aus 2024-07 (evtl. schon bekannt), 1 Google-Trends-Link |
 | Wortwahnsinn | [fest] Worthäufigkeit über die Zeit: Wörter den Kurven zuordnen | Zuordnen | 1 je Paar | 1 Link |
 | Exportnationen | [fest] Länder ihren wichtigsten Exportgütern zuordnen | Zuordnen | 1 je Paar | fehlen |

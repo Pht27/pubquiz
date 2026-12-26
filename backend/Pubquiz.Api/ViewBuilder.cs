@@ -56,6 +56,7 @@ public class ViewBuilder(Quiz quiz, IReadOnlySet<string> connectedTeams, DateTim
             quiz.Question is null ? null : ToView(category!, quiz.Question, quiz.HintsShown(category!.Id, state.QuestionIndex), showSolution, isMaster),
             quiz.InputOpen,
             state.TimerEndsAt is { } end ? new TimerView(Math.Max(0, (end - now).TotalMilliseconds), state.TimerTotalSeconds * 1000) : null,
+            state.StandingsShown,
             state.MediaCommand,
             state.SoundCommand,
             teams,

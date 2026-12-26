@@ -1,11 +1,14 @@
 namespace Pubquiz.Api;
 
-// Media and sounds on the screen.
+// What the quizmaster controls on the screen: media, sounds and the standings.
 public partial class Quiz
 {
-    public void ControlMedia(MediaAction action)
+    /// <summary>Shows the standings on top of the current step, until the next one.</summary>
+    public void ShowStandings(bool shown) => state.StandingsShown = shown;
+
+    public void ControlMedia(MediaAction action, MediaTarget target)
     {
-        state.MediaCommand = new MediaCommand(action, state.Version + 1);
+        state.MediaCommand = new MediaCommand(action, state.Version + 1, target);
         if (action != MediaAction.Pause) StopSound();
     }
 

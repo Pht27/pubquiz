@@ -1,8 +1,8 @@
 {
-  "title": "Sounds raten",
+  "title": "Ich hör’ wohl nicht richtig!",
   "subtitle": "Was hört ihr?",
   "rules": [
-    "Die Sounds können verfremdet sein: Tempo, Tonhöhe oder rückwärts.",
+    "Alle Sounds laufen rückwärts.",
     "Jeder Sound wird zweimal gespielt.",
     "1 Punkt pro Sound."
   ],
@@ -44,7 +44,8 @@
             "Tatort Titelmelodie"
           ]
         }
-      ]
+      ],
+      "solutionVideo": "https://www.youtube.com/watch?v=k0pV2faxne4"
     },
     {
       "media": [
@@ -110,7 +111,8 @@
             "WM 2014"
           ]
         }
-      ]
+      ],
+      "solutionVideo": "https://www.youtube.com/watch?v=YiWllGdMITE&t=2m23s&end=172"
     }
   ]
 }

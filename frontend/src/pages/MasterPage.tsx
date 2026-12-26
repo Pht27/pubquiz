@@ -12,6 +12,7 @@ import { Jump } from './master/Jump'
 import { HintControls, MediaControls, TimerControls } from './master/QuestionControls'
 import { Rounds } from './master/Rounds'
 import { Soundboard } from './master/Soundboard'
+import { StandingsSwitch } from './master/StandingsSwitch'
 import { Teams } from './master/Teams'
 import { Templates } from './master/Templates'
 
@@ -50,6 +51,7 @@ export function MasterPage() {
         </main>
         <aside className="space-y-6">
           <Teams teams={view.teams} categoryId={view.category?.id} showAnswered={view.phase === 'question'} call={call} />
+          <StandingsSwitch view={view} call={call} />
           <Soundboard playing={view.soundCommand?.sound ?? null} call={call} />
           {view.phase !== 'lobby' && view.plannedCount > 0 && <Jump view={view} call={call} />}
         </aside>

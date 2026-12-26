@@ -105,6 +105,7 @@ public partial class Quiz(QuizState state, IReadOnlyDictionary<string, Category>
         (state.Phase, state.CategoryIndex, state.QuestionIndex) = (phase, categoryIndex, questionIndex);
         state.Locked = false;
         state.MediaCommand = null;
+        state.StandingsShown = false;
         // Long music belongs to one step, short effects may ring out.
         if (state.SoundCommand?.Sound is not (Sound.InputClosed or Sound.Grading)) StopSound();
     }

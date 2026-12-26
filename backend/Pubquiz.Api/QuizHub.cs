@@ -56,7 +56,8 @@ public class QuizHub(QuizRegistry registry, TemplateStore templates) : Hub
     public Task ExtendTimer(int seconds) => Change(q => q.ExtendTimer(seconds));
     public Task LockInput() => Change(q => q.LockInput());
     public Task ShowNextHint() => Change(q => q.ShowNextHint());
-    public Task ControlMedia(MediaAction action) => Change(q => q.ControlMedia(action));
+    public Task ControlMedia(MediaAction action, MediaTarget target) => Change(q => q.ControlMedia(action, target));
+    public Task ShowStandings(bool shown) => Change(q => q.ShowStandings(shown));
     public Task PlaySound(Sound sound) => Change(q => q.PlaySound(sound));
     public Task StopSound() => Change(q => q.StopSound());
     public Task Grade(string teamId, string categoryId, int questionIndex, int slot, double points) =>

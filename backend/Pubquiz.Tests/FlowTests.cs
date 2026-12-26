@@ -70,6 +70,18 @@ public class FlowTests : GameTests
     }
 
     [Fact]
+    public void Standings_can_be_shown_at_any_time_until_the_next_step()
+    {
+        StartAtFirstQuestion();
+        Assert.False(View(Role.Screen).StandingsShown);
+        quiz.ShowStandings(true);
+        quiz.LockInput();
+        Assert.True(View(Role.Screen).StandingsShown);
+        quiz.Next(quiz.Step);
+        Assert.False(View(Role.Screen).StandingsShown);
+    }
+
+    [Fact]
     public void Questions_with_sound_get_no_thinking_music()
     {
         catalog["b"] = new Category("B", [new Question([new Field("Film", "X")], Media: [new Media(MediaType.Audio, "1.mp3")])]) { Id = "b" };

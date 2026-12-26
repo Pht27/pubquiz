@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react'
 import { Countdown } from '../../components/Countdown'
 import { ItemContent } from '../../components/Item'
 import type { Call } from '../../lib/hub'
 import { revealMedia } from '../../lib/media'
-import type { Question } from '../../lib/types'
+import type { MediaTarget, Question } from '../../lib/types'
 import { useAction } from '../../lib/useAction'
 import type { ReceivedView } from '../../lib/useQuiz'
 
@@ -53,24 +54,36 @@ export function HintControls({ question, call }: { question: Question; call: Cal
 export function MediaControls({ question, isReveal, call }: { question: Question; isReveal: boolean; call: Call }) {
   const video = isReveal ? question.solutionVideo : null
   const media = isReveal ? revealMedia(question) : question.media
-  if (!video && !media.some((m) => m.type !== 'image')) return null
+  return (
+    <>
+      {media.some((m) => m.type !== 'image') && (
+        <MediaButtons label={video ? 'Sound auf der Leinwand:' : 'Auf der Leinwand:'} target="files" call={call} />
+      )}
+      {video && (
+        <MediaButtons label="YouTube auf der Leinwand:" target="youTube" call={call}>
+          <a className="text-brass font-semibold underline" href={video.url} target="_blank" rel="noreferrer">
+            In neuem Tab öffnen
+          </a>
+        </MediaButtons>
+      )}
+    </>
+  )
+}
+
+function MediaButtons({ label, target, call, children }: { label: string; target: MediaTarget; call: Call; children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="font-semibold">{video ? 'YouTube auf der Leinwand:' : 'Auf der Leinwand:'}</span>
-      <button className="btn" onClick={() => call('ControlMedia', 'play')}>
+      <span className="font-semibold">{label}</span>
+      <button className="btn" onClick={() => call('ControlMedia', 'play', target)}>
         Abspielen
       </button>
-      <button className="btn" onClick={() => call('ControlMedia', 'pause')}>
+      <button className="btn" onClick={() => call('ControlMedia', 'pause', target)}>
         Pause
       </button>
-      <button className="btn" onClick={() => call('ControlMedia', 'restart')}>
+      <button className="btn" onClick={() => call('ControlMedia', 'restart', target)}>
         Von vorn
       </button>
-      {video && (
-        <a className="text-brass font-semibold underline" href={video.url} target="_blank" rel="noreferrer">
-          In neuem Tab öffnen
-        </a>
-      )}
+      {children}
     </div>
   )
 }

@@ -36,7 +36,8 @@ Nach Änderungen das Backend neu starten. Fehler, etwa eine fehlende Datei, meld
       "text": "Optionaler Fragetext",
       "media": [{ "type": "image", "file": "1.jpg" }],         // image, audio oder video
       "solutionMedia": [{ "type": "image", "file": "1-loesung.jpg" }],
-      "solutionVideo": "https://www.youtube.com/watch?v=ymtTUPqSFcM&t=4m10s",  // läuft bei der Auflösung auf der Leinwand
+      // Läuft bei der Auflösung auf der Leinwand, neben dem Sound der Frage. Mit &end=280 hört es nach 280 Sekunden im Video auf
+      "solutionVideo": "https://www.youtube.com/watch?v=ymtTUPqSFcM&t=4m10s",
       "solutionText": "Zusatzinfo, die erst die Auflösung zeigt",
       "anyOrder": true,                  // Bei mehreren Feldern ist die Reihenfolge egal
       "note": "Sieht nur der Quizmaster",

@@ -67,6 +67,7 @@ public record QuizView(
     QuestionView? Question,
     bool InputOpen,
     TimerView? Timer,
+    bool StandingsShown,
     MediaCommand? MediaCommand,
     SoundCommand? SoundCommand,
     TeamView[] Teams,
