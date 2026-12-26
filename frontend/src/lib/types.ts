@@ -92,6 +92,8 @@ export interface Answer {
   values: string[]
   points: number[]
   graded: boolean[]
+  /** For ordering: the chosen items that are in the right order among themselves. Only set along with points. */
+  inOrder: number[] | null
 }
 
 export interface CategoryReview {

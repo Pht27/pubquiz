@@ -1,5 +1,5 @@
 import { ItemContent, Label } from '../../components/Item'
-import { itemsInOrder, parseIndexes } from '../../lib/answers'
+import { parseIndexes } from '../../lib/answers'
 import { formatPoints } from '../../lib/format'
 import type { AnswerProps, QuestionWith } from '../types'
 
@@ -10,7 +10,7 @@ export function Review({ question: { ordering }, answer }: Props) {
   const { items } = ordering
   const solution = ordering.solution ?? []
   const chosen = parseIndexes(answer.values[0]).filter((i) => items[i])
-  const kept = itemsInOrder(chosen, solution)
+  const kept = answer.inOrder ?? []
   const list = (indexes: number[], color: (i: number) => string) => (
     <ol className="space-y-1">
       {indexes.map((i) => (
@@ -38,9 +38,9 @@ export function Review({ question: { ordering }, answer }: Props) {
 }
 
 export function TeamAnswer({ question: { ordering }, answer }: Props) {
-  const { items, solution } = ordering
+  const { items } = ordering
   const chosen = parseIndexes(answer.values[0])
-  const kept = itemsInOrder(chosen, solution ?? [])
+  const kept = answer.inOrder ?? []
   return (
     <p className="flex items-baseline gap-5 text-3xl font-bold">
       {chosen.length === 0 && 'keine Antwort'}

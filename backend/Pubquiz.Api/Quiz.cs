@@ -102,8 +102,6 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
     /// <summary>Nobody reacts to a new hint faster than this, so such answers were typed before it.</summary>
     private static readonly TimeSpan HintGrace = TimeSpan.FromSeconds(1);
     private const int PickOptionCount = 2;
-    /// <summary>What a perfect category is worth, however many questions it has.</summary>
-    public const int CategoryWorth = 10;
 
     private (string CategoryId, int QuestionIndex, DateTimeOffset Until)? recentlyClosed;
     private DateTimeOffset lastHintAt;
@@ -111,6 +109,7 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
     private readonly Dictionary<string, Category> played = [];
 
     public QuizState State => state;
+    public Scoreboard Scores => field ??= new Scoreboard(state, Played);
     /// <summary>All categories with all their questions.</summary>
     public IReadOnlyDictionary<string, Category> Catalog => catalog;
     /// <summary>The category with only the questions of this quiz. Question indexes refer to these.</summary>
@@ -309,7 +308,7 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
     /// <summary>The team with the fewest points picks; ties are decided by lot.</summary>
     private void DrawPicker()
     {
-        var last = state.Teams.GroupBy(Total).MinBy(g => g.Key)?.ToArray() ?? [];
+        var last = state.Teams.GroupBy(Scores.Total).MinBy(g => g.Key)?.ToArray() ?? [];
         state.PickerId = last.Length == 0 ? null : last[Random.Shared.Next(last.Length)].Id;
     }
 
@@ -558,30 +557,4 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
 
     public Answer? FindAnswer(string categoryId, int questionIndex, string teamId) =>
         state.Answers.GetValueOrDefault(new(IdOf(categoryId, questionIndex), teamId));
-
-    /// <summary>Points per slot: the quizmaster's grade, otherwise the automatic suggestion.</summary>
-    public double[] PointsFor(string categoryId, int questionIndex, string teamId)
-    {
-        var question = Played(categoryId).Questions[questionIndex];
-        var answer = FindAnswer(categoryId, questionIndex, teamId);
-        if (answer is null) return new double[Scoring.MaxPoints(question).Length];
-        return Scoring.Suggest(question, answer.Values, answer.HintsUsed).Select((points, i) => answer.Points[i] ?? points).ToArray();
-    }
-
-    /// <summary>The points as graded, before they are converted.</summary>
-    public double RawPoints(string categoryId, string teamId) =>
-        Enumerable.Range(0, Played(categoryId).Questions.Length).Sum(q => PointsFor(categoryId, q, teamId).Sum());
-
-    public double MaxRawPoints(string categoryId) => Played(categoryId).Questions.Sum(q => Scoring.MaxPoints(q).Sum());
-
-    /// <summary>Converted, so that all categories weigh the same, and rounded to half points. The joker doubles the result.</summary>
-    public double CategoryPoints(string categoryId, Team team)
-    {
-        var max = MaxRawPoints(categoryId);
-        if (max <= 0) return 0;
-        var points = Math.Round(RawPoints(categoryId, team.Id) / max * CategoryWorth * 2, MidpointRounding.AwayFromZero) / 2;
-        return team.JokerCategoryId == categoryId ? points * 2 : points;
-    }
-
-    public double Total(Team team) => team.Adjustment + state.CategoryIds.Sum(id => CategoryPoints(id, team));
 }

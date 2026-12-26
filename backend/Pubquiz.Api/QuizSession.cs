@@ -64,7 +64,7 @@ public sealed class QuizSession : IDisposable
         connections.Add(connectionId);
         await hub.Groups.AddToGroupAsync(connectionId, GroupName(role, teamId));
         if (role == Role.Team) Broadcast();
-        return Build(role, teamId);
+        return CreateViews().Build(role, teamId);
     }
 
     public async Task DisconnectAsync(string connectionId)
@@ -142,6 +142,7 @@ public sealed class QuizSession : IDisposable
 
     private void SendViews()
     {
+        var views = CreateViews();
         foreach (var team in quiz.State.Teams) SendView(Role.Team, team.Id);
         SendView(Role.Screen);
         SendView(Role.Master);
@@ -152,10 +153,10 @@ public sealed class QuizSession : IDisposable
             teamByConnection.Remove(connectionId);
             Send(hub.Clients.Client(connectionId), "teamGone");
         }
-    }
 
-    private void SendView(Role role, string? teamId = null) =>
-        Send(hub.Clients.Group(GroupName(role, teamId)), "view", Build(role, teamId));
+        void SendView(Role role, string? teamId = null) =>
+            Send(hub.Clients.Group(GroupName(role, teamId)), "view", views.Build(role, teamId));
+    }
 
     /// <summary>
     /// Does not wait for the clients, because a single phone without reception would hold up the whole quiz.
@@ -172,8 +173,7 @@ public sealed class QuizSession : IDisposable
         }
     }
 
-    private QuizView Build(Role role, string? teamId) =>
-        ViewBuilder.Build(quiz, teamByConnection.Values.ToHashSet(), time.GetUtcNow(), role, teamId);
+    private ViewBuilder CreateViews() => new(quiz, teamByConnection.Values.ToHashSet(), time.GetUtcNow());
 
     private void ScheduleExpiry()
     {

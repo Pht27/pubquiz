@@ -42,16 +42,26 @@ public static class Scoring
     }
 
     /// <summary>
-    /// All but one of the items that remain if as few as possible are taken out to make the order right.
-    /// A single item is always in order, so it is worth nothing. Items that were not placed count as taken out.
+    /// All but one of the items that are in order. A single item always is, so it is worth nothing.
     /// </summary>
-    private static double SuggestOrder(OrderBoard board, string value)
+    private static double SuggestOrder(OrderBoard board, string value) => Math.Max(0, ItemsInOrder(board, value).Length - 1);
+
+    /// <summary>
+    /// The items that remain if as few as possible are taken out to make the order right.
+    /// Those that were not placed count as taken out.
+    /// </summary>
+    public static int[] ItemsInOrder(OrderBoard board, string value)
     {
-        var positions = ParseIndexes(value).Select(i => Array.IndexOf(board.Solution, i)).Where(p => p >= 0).ToArray();
-        var longest = new int[positions.Length];
-        for (var i = 0; i < positions.Length; i++)
-            longest[i] = 1 + Enumerable.Range(0, i).Where(j => positions[j] < positions[i]).Select(j => longest[j]).DefaultIfEmpty().Max();
-        return Math.Max(0, longest.DefaultIfEmpty().Max() - 1);
+        var chosen = ParseIndexes(value).Where(board.Solution.Contains).ToArray();
+        // For every chosen item, the most items in order that end with it.
+        var best = new int[chosen.Length][];
+        for (var i = 0; i < chosen.Length; i++)
+        {
+            var position = Array.IndexOf(board.Solution, chosen[i]);
+            var before = best.Take(i).Where(items => Array.IndexOf(board.Solution, items[^1]) < position);
+            best[i] = [.. before.MaxBy(items => items.Length) ?? [], chosen[i]];
+        }
+        return best.MaxBy(items => items.Length) ?? [];
     }
 
     private static double[] SuggestGroups(Grouping grouping, GroupBoard board, string[] values)

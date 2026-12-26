@@ -87,7 +87,7 @@ public class QuizRegistryTests : ServerTests
     private async Task<double> TotalAfterRestartAsync(string code, Dictionary<string, Category> catalog)
     {
         using var registry = Start(catalog);
-        return await registry.Get(code).ReadAsync(quiz => quiz.Total(quiz.State.Teams[0]));
+        return await registry.Get(code).ReadAsync(quiz => quiz.Scores.Total(quiz.State.Teams[0]));
     }
 
     [Fact]

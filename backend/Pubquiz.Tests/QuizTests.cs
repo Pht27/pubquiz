@@ -62,7 +62,7 @@ public class QuizTests
         var team = StartAtFirstQuestion();
         Assert.Equal("Film", quiz.Question!.Fields![0].Label);
         quiz.Submit(team.Id, "a", 0, ["Frozen", "Tschechisch"]);
-        Assert.Equal(10, quiz.Total(team));
+        Assert.Equal(10, quiz.Scores.Total(team));
         Assert.Throws<QuizException>(() => quiz.SelectQuestions("a", null)); // already running
         quiz.Next(quiz.Step);
         Assert.Equal(Phase.Grading, quiz.State.Phase);
@@ -80,7 +80,7 @@ public class QuizTests
         quiz.Submit(other.Id, "a", 0, ["Rom"]);
         quiz.Grade(team.Id, "a", 1, 0, 0.5);
         quiz.Adjust(team.Id, 2);
-        QuizView View(Role role, string? id = null) => ViewBuilder.Build(quiz, new HashSet<string>(), time.Now, role, id);
+        QuizView View(Role role, string? id = null) => new ViewBuilder(quiz, new HashSet<string>(), time.Now).Build(role, id);
 
         while (quiz.State.Phase != Phase.Final)
         {
@@ -95,7 +95,7 @@ public class QuizTests
         Assert.Equal(["Madrid"], category.Questions[0].Answer.Values);
         Assert.Equal("Madrid", category.Questions[0].Question.Fields[0].Solution);
         Assert.Equal([0.5, 0], category.Questions[1].Answer.Points);
-        Assert.Equal(quiz.Total(team), review.Categories.Sum(c => c.Points) + review.Adjustment);
+        Assert.Equal(quiz.Scores.Total(team), review.Categories.Sum(c => c.Points) + review.Adjustment);
 
         Assert.Equal(["Rom"], View(Role.Team, other.Id).Review!.Categories[0].Questions[0].Answer.Values);
     }
@@ -105,14 +105,14 @@ public class QuizTests
     {
         var team = StartAtFirstQuestion();
         quiz.Submit(team.Id, "a", 0, ["Madrid"]);
-        Assert.Equal(3.5, quiz.CategoryPoints("a", team)); // 1 of 3
+        Assert.Equal(3.5, quiz.Scores.CategoryPoints("a", team)); // 1 of 3
         quiz.Grade(team.Id, "a", 1, 0, 1);
-        Assert.Equal(6.5, quiz.CategoryPoints("a", team));
+        Assert.Equal(6.5, quiz.Scores.CategoryPoints("a", team));
         quiz.Grade(team.Id, "a", 1, 1, 1);
-        Assert.Equal(10, quiz.CategoryPoints("a", team));
+        Assert.Equal(10, quiz.Scores.CategoryPoints("a", team));
         quiz.Grade(team.Id, "b", 0, 0, 1);
-        Assert.Equal(10, quiz.CategoryPoints("b", team));
-        Assert.Equal(20, quiz.Total(team));
+        Assert.Equal(10, quiz.Scores.CategoryPoints("b", team));
+        Assert.Equal(20, quiz.Scores.Total(team));
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public class QuizTests
         Assert.Throws<QuizException>(() => quiz.SetJoker(other.Id, "a", true));
         quiz.Submit(team.Id, "a", 0, ["Madrid"]);
         quiz.Submit(other.Id, "a", 0, ["Madrid"]);
-        Assert.Equal((7, 3.5), (quiz.Total(team), quiz.Total(other)));
+        Assert.Equal((7, 3.5), (quiz.Scores.Total(team), quiz.Scores.Total(other)));
 
         // Going back does not help once the questions are known.
         quiz.Previous(quiz.Step);
@@ -179,7 +179,7 @@ public class QuizTests
     [Fact]
     public void Unfinished_categories_cannot_be_added()
     {
-        string[] Offered() => ViewBuilder.Build(quiz, new HashSet<string>(), time.Now, Role.Master).Master!.Catalog.Select(c => c.Id).ToArray();
+        string[] Offered() => new ViewBuilder(quiz, new HashSet<string>(), time.Now).Build(Role.Master).Master!.Catalog.Select(c => c.Id).ToArray();
         quiz.SetCategories(["a", "b"]);
         var template = quiz.ToTemplate("Alt");
         catalog["b"] = catalog["b"] with { Unfinished = true };
@@ -245,7 +245,7 @@ public class QuizTests
 
         quiz.Finish();
         Assert.Equal(Phase.Final, quiz.State.Phase);
-        Assert.Equal(10, quiz.Total(first));
+        Assert.Equal(10, quiz.Scores.Total(first));
         quiz.Previous(quiz.Step);
         Assert.Equal("Standings:0:0", quiz.Step);
     }
@@ -416,7 +416,7 @@ public class QuizTests
         var team = StartAtFirstQuestion();
         quiz.Next(quiz.Step);
         quiz.Submit(team.Id, "a", 0, ["Madrid"]);
-        Assert.Equal(1, quiz.RawPoints("a", team.Id));
+        Assert.Equal(1, quiz.Scores.RawPoints("a", team.Id));
     }
 
     [Fact]
@@ -426,11 +426,11 @@ public class QuizTests
         quiz.Submit(team.Id, "a", 0, ["Madrid"]);
         quiz.Grade(team.Id, "a", 0, 0, 0.5);
         quiz.Adjust(team.Id, 2);
-        Assert.Equal(0.5, quiz.RawPoints("a", team.Id));
-        Assert.Equal(3.5, quiz.Total(team)); // 0.5 of 3 is 1.67 of 10
+        Assert.Equal(0.5, quiz.Scores.RawPoints("a", team.Id));
+        Assert.Equal(3.5, quiz.Scores.Total(team)); // 0.5 of 3 is 1.67 of 10
 
         quiz.Submit(team.Id, "a", 0, ["madrid"]);
-        Assert.Equal(1, quiz.RawPoints("a", team.Id));
+        Assert.Equal(1, quiz.Scores.RawPoints("a", team.Id));
     }
 
     [Fact]
@@ -488,13 +488,13 @@ public class QuizTests
         var other = quiz.Join("Andere");
         quiz.Submit(other.Id, "a", 0, ["Madrid"]);
 
-        var view = ViewBuilder.Build(quiz, new HashSet<string>(), time.Now, Role.Team, team.Id);
+        var view = new ViewBuilder(quiz, new HashSet<string>(), time.Now).Build(Role.Team, team.Id);
         Assert.Null(view.Question!.Fields[0].Solution);
         Assert.Equal(team.Id, Assert.Single(view.Answers).TeamId);
         Assert.Null(view.Master);
 
         while (quiz.State.Phase != Phase.Reveal) quiz.Next(quiz.Step);
-        view = ViewBuilder.Build(quiz, new HashSet<string>(), time.Now, Role.Screen);
+        view = new ViewBuilder(quiz, new HashSet<string>(), time.Now).Build(Role.Screen);
         Assert.Equal("Madrid", view.Question!.Fields[0].Solution);
         Assert.Equal(2, view.Answers.Length);
     }
@@ -558,6 +558,33 @@ public class ScoringTests
         Assert.Equal([expected], Scoring.Suggest(question, [string.Join(',', answer.Select(c => items.IndexOf(c)))], 1));
     }
 
+    [Theory]
+    [InlineData("2,0,3,1", new[] { 2, 0, 3, 1 })]
+    [InlineData("1,2,0,3", new[] { 2, 0, 3 })] // only 1 is out of place
+    [InlineData("1,3,0,2", new[] { 1 })]
+    [InlineData("2,1", new[] { 2, 1 })]
+    [InlineData("9,2,9,1", new[] { 2, 1 })] // does not exist
+    [InlineData("", new int[0])]
+    public void Finds_the_items_in_order(string answer, int[] expected) =>
+        Assert.Equal(expected, Scoring.ItemsInOrder(new OrderBoard([], [2, 0, 3, 1]), answer));
+
+    [Fact]
+    public void Teams_see_which_items_were_in_order_only_with_the_points()
+    {
+        var question = new Question(Ordering: [new Item("Eins"), new Item("Zwei"), new Item("Drei")]);
+        var catalog = new Dictionary<string, Category> { ["a"] = new("A", [question]) { Id = "a" } };
+        var quiz = new Quiz(new QuizState { Code = "TEST" }, catalog, TimeProvider.System);
+        var team = quiz.Join("Team");
+        quiz.SetCategories(["a"]);
+        while (quiz.State.Phase != Phase.Question) quiz.Next(quiz.Step);
+        quiz.Submit(team.Id, "a", 0, [Indexes(question.OrderBoard!.Solution)]);
+        int[]? InOrder() => new ViewBuilder(quiz, new HashSet<string>(), DateTimeOffset.UtcNow).Build(Role.Team, team.Id).Answers[0].InOrder;
+
+        Assert.Null(InOrder());
+        while (quiz.State.Phase != Phase.Reveal) quiz.Next(quiz.Step);
+        Assert.Equal(question.OrderBoard.Solution, InOrder());
+    }
+
     [Fact]
     public void Each_further_hint_costs_a_point_once_the_answer_changes()
     {
@@ -574,18 +601,18 @@ public class ScoringTests
         quiz.Submit(team.Id, "a", 0, ["Pho"]);
         quiz.ShowNextHint();
         quiz.Submit(team.Id, "a", 0, ["Pho"]);
-        Assert.Equal(3, quiz.RawPoints("a", team.Id));
+        Assert.Equal(3, quiz.Scores.RawPoints("a", team.Id));
 
-        var view = ViewBuilder.Build(quiz, new HashSet<string>(), DateTimeOffset.UtcNow, Role.Screen);
+        var view = new ViewBuilder(quiz, new HashSet<string>(), DateTimeOffset.UtcNow).Build(Role.Screen);
         Assert.Equal(["Wasser", "Nudeln"], view.Question!.Hints!.Items.Select(i => i.Text));
 
         // Typed before the hint but arrived just after it
         quiz.Submit(team.Id, "a", 0, ["pho"]);
-        Assert.Equal(3, quiz.RawPoints("a", team.Id));
+        Assert.Equal(3, quiz.Scores.RawPoints("a", team.Id));
 
         time.Now += TimeSpan.FromSeconds(2);
         quiz.Submit(team.Id, "a", 0, ["Pho"]);
-        Assert.Equal(2, quiz.RawPoints("a", team.Id));
+        Assert.Equal(2, quiz.Scores.RawPoints("a", team.Id));
         quiz.ShowNextHint();
         Assert.Throws<QuizException>(quiz.ShowNextHint);
     }
@@ -641,7 +668,7 @@ public class ScoringTests
         quiz.SetCategories(["a"]);
         quiz.Next(quiz.Step);
         quiz.Next(quiz.Step);
-        var matching = ViewBuilder.Build(quiz, new HashSet<string>(), DateTimeOffset.UtcNow, Role.Screen).Question!.Matching!;
+        var matching = new ViewBuilder(quiz, new HashSet<string>(), DateTimeOffset.UtcNow).Build(Role.Screen).Question!.Matching!;
         Assert.Null(matching.Prompts[0].Name);
         Assert.Null(matching.Solutions);
     }
