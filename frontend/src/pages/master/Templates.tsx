@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { listTemplates } from '../lib/api'
-import type { Call } from '../lib/hub'
+import { listTemplates } from '../../lib/api'
+import type { Call } from '../../lib/hub'
 
 /** Loads and saves prepared setups: categories, their order, the number of rounds and the selected questions. */
 export function Templates({ canSave, call }: { canSave: boolean; call: Call }) {
