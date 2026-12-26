@@ -43,6 +43,8 @@ Rahmen: 2 bis 3 Teams, wenig Vorlaufzeit. Ein durchgängig spielbarer Ablauf geh
 - Zuordnen und Gruppieren wertet die App aus.
 - Bei Freitext schlägt die App richtig/falsch vor, der Quizmaster bestätigt oder ändert.
 - Der Quizmaster kann Punkte jederzeit von Hand korrigieren.
+- [fest] Jede Kategorie zählt gleich viel: Alles richtig ergibt 10 Punkte, sonst anteilig. Gerundet wird auf halbe Punkte. Die Punkte in der Tabelle unten bestimmen nur das Gewicht innerhalb der Kategorie.
+- [fest] Joker: Einmal pro Quiz kann ein Team vor den Fragen einer Kategorie festlegen, dass sie für es doppelt zählt. [Vorschlag] Bis zur ersten Frage lässt er sich zurücknehmen, und die Leinwand zeigt, wer ihn gesetzt hat.
 
 ## Kategorien der ersten Version
 

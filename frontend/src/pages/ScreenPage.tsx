@@ -4,7 +4,7 @@ import { GroupingBoard, HintsBoard, MatchingBoard } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
 import { ColoringImage } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
-import { Standings, rankTeams } from '../components/Standings'
+import { JokerBadge, Standings, rankTeams } from '../components/Standings'
 import { SoundPlayer } from '../components/SoundPlayer'
 import { Loading, Offline } from '../components/Status'
 import { YouTubePlayer } from '../components/YouTubePlayer'
@@ -63,6 +63,7 @@ function ScreenContent({ view }: { view: ReceivedView }) {
               <li key={rule}>{rule}</li>
             ))}
           </ul>
+          <Jokers view={view} />
         </section>
       )
     case 'picking':
@@ -82,7 +83,7 @@ function ScreenContent({ view }: { view: ReceivedView }) {
       return (
         <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-8">
           <h1 className="font-display text-brass text-6xl">Zwischenstand</h1>
-          <Standings teams={view.teams} showCategory />
+          <Standings teams={view.teams} categoryId={view.category!.id} />
         </section>
       )
     case 'final': {
@@ -96,6 +97,27 @@ function ScreenContent({ view }: { view: ReceivedView }) {
       )
     }
   }
+}
+
+/** Who doubles this category, and a reminder for those who still can. */
+function Jokers({ view }: { view: ReceivedView }) {
+  const doubling = view.teams.filter((t) => t.jokerCategoryId === view.category!.id)
+  return (
+    <div className="min-h-32 space-y-4 text-3xl">
+      {view.teams.some((t) => t.jokerAvailable && !doubling.includes(t)) && (
+        <p className="text-brass font-semibold">Joker noch da? Setzt ihn jetzt auf dem Handy, dann zählt diese Kategorie für euch doppelt.</p>
+      )}
+      {doubling.length > 0 && (
+        <ul className="flex flex-wrap gap-4">
+          {doubling.map((team) => (
+            <li key={team.id} className="border-brass bg-bar flex items-center gap-4 rounded-xl border-2 px-5 py-2 font-bold">
+              {team.name} <JokerBadge />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
 }
 
 function Lobby({ view }: { view: ReceivedView }) {

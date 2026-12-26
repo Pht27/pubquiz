@@ -85,6 +85,9 @@ Ein Element ist entweder nur ein Text oder ein Objekt mit `text`, `images` und `
 
 Beim Ausmalen vergleicht die App die Farben so, wie Menschen sie wahrnehmen (CIEDE2000). Die Grenzen für ganze und halbe Punkte stehen in `ColorMatcher.cs`.
 
+Punkte an Fragen und Feldern bestimmen nur das Gewicht innerhalb der Kategorie. Für den Punktestand rechnet die App um:
+Alles richtig ergibt immer 10 Punkte, egal wie viele Fragen gespielt werden.
+
 Hinweise können wie andere Elemente auch Bilder haben. Mit `"autoHints": true` gilt der Timer pro Hinweis: Läuft er ab,
 erscheint der nächste. Mit `"tolerance": 2` an einem Feld mit Zahl zählen auch Antworten, die um höchstens 2 abweichen,
 mit einem halben Punkt weniger (anpassbar über `toleranceDeduction`). Beispiel: `content/weltgeschehen`.

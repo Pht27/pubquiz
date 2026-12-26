@@ -21,6 +21,7 @@ public class QuizHub(QuizRegistry registry, TemplateStore templates) : Hub
     public Task<string> Join(string name) => Change(q => q.Join(name).Id);
     public Task Submit(string teamId, string categoryId, int questionIndex, string[] values) =>
         Change(q => q.Submit(teamId, categoryId, questionIndex, values));
+    public Task SetJoker(string teamId, string categoryId, bool enabled) => Change(q => q.SetJoker(teamId, categoryId, enabled));
     public Task PickCategory(string step, string categoryId) => Change(q => q.PickCategory(step, categoryId));
 
     // Quizmaster

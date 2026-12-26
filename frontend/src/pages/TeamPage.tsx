@@ -5,7 +5,7 @@ import { Cloze } from '../components/Cloze'
 import { ColoringInput, Swatch } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
 import { Review } from '../components/Review'
-import { rankTeams } from '../components/Standings'
+import { JokerBadge, rankTeams } from '../components/Standings'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
 import { formatPoints, pickOptions, pointsLabel } from '../lib/format'
 import { formatSlot } from '../lib/answers'
@@ -81,7 +81,11 @@ function Play({ code, teamId, onGone }: { code: string; teamId: string; onGone: 
       <Offline connected={connected} />
       <header className="border-rail flex items-baseline justify-between gap-4 border-b-2 pb-3">
         <span className="min-w-0 text-lg font-bold break-words">{team.name}</span>
-        {view.category && <span className="text-muted text-right">{view.category.title}</span>}
+        {view.category && (
+          <span className="text-muted text-right">
+            {view.category.title} {team.jokerCategoryId === view.category.id && <JokerBadge />}
+          </span>
+        )}
       </header>
       <TeamContent view={view} teamId={teamId} connected={connected} callOrThrow={callOrThrow} />
     </main>
@@ -104,6 +108,7 @@ function TeamContent(props: { view: ReceivedView; teamId: string; connected: boo
               <li key={rule}>{rule}</li>
             ))}
           </ul>
+          <Joker {...props} />
         </section>
       )
     case 'picking':
@@ -119,7 +124,7 @@ function TeamContent(props: { view: ReceivedView; teamId: string; connected: boo
       const ranked = rankTeams(view.teams)
       const own = ranked.find((t) => t.id === teamId)!
       const title = view.phase === 'final' && own.rank === 1 ? 'Gewonnen!' : `Platz ${own.rank}`
-      const text = `Ihr habt ${pointsLabel(own.total)}.`
+      const text = `Ihr habt ${pointsLabel(own.total)}.${view.phase === 'standings' ? ` Diese Kategorie: +${formatPoints(own.categoryPoints)}` : ''}`
       if (!view.review?.categories.length) return <Message title={title} text={text} />
       return (
         <>
@@ -127,11 +132,49 @@ function TeamContent(props: { view: ReceivedView; teamId: string; connected: boo
             <h1 className="font-display text-brass text-4xl">{title}</h1>
             <p className="text-xl">{text}</p>
           </section>
-          <Review {...view.review} />
+          <Review {...view.review} jokerCategoryId={own.jokerCategoryId} />
         </>
       )
     }
   }
+}
+
+/** Once per quiz, a team may let a category count twice. */
+function Joker({ view, teamId, connected, callOrThrow }: Parameters<typeof TeamContent>[0]) {
+  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
+  const team = view.teams.find((t) => t.id === teamId)!
+  const category = view.category!
+  const isSet = team.jokerCategoryId === category.id
+  const set = async (enabled: boolean) => {
+    setState('busy')
+    await callOrThrow('SetJoker', teamId, category.id, enabled).then(
+      () => setState('idle'),
+      () => setState('failed'),
+    )
+  }
+
+  if (!team.jokerAvailable)
+    return (
+      <p className="text-muted">
+        {isSet
+          ? 'Euer Joker gilt: Diese Kategorie zählt für euch doppelt.'
+          : `Euren Joker habt ihr schon eingesetzt: ${view.categories.find((c) => c.id === team.jokerCategoryId)?.title}.`}
+      </p>
+    )
+  return (
+    <div className={`bg-bar space-y-3 rounded-xl border-2 p-4 ${isSet ? 'border-brass' : 'border-rail'}`}>
+      <h2 className="text-xl font-bold">{isSet ? 'Joker gesetzt' : 'Euer Joker'}</h2>
+      <p>
+        {isSet
+          ? 'Diese Kategorie zählt für euch doppelt. Bis zur ersten Frage könnt ihr es euch noch anders überlegen.'
+          : 'Einmal im Quiz zählt eine Kategorie für euch doppelt. Setzen könnt ihr ihn nur vor der ersten Frage.'}
+      </p>
+      {state === 'failed' && <p className="text-wrong font-semibold">Das hat nicht geklappt. Versucht es noch einmal.</p>}
+      <button className={`w-full ${isSet ? 'btn' : 'btn-primary'}`} disabled={!connected || state === 'busy'} onClick={() => set(!isSet)}>
+        {isSet ? 'Joker zurücknehmen' : 'Diese Kategorie doppelt zählen'}
+      </button>
+    </div>
+  )
 }
 
 function Pick({ view, teamId, connected, callOrThrow }: Parameters<typeof TeamContent>[0]) {

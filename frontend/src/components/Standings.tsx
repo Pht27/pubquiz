@@ -8,7 +8,16 @@ export function rankTeams(teams: Team[]) {
     .sort((a, b) => a.rank - b.rank)
 }
 
-export function Standings({ teams, showCategory = false }: { teams: Team[]; showCategory?: boolean }) {
+export function JokerBadge() {
+  return (
+    <span className="bg-brass text-bottle shrink-0 rounded px-[0.4em] font-bold" title="Joker: Diese Kategorie zählt doppelt">
+      ×2
+    </span>
+  )
+}
+
+/** With `categoryId`, also shows the points from that category. */
+export function Standings({ teams, categoryId }: { teams: Team[]; categoryId?: string }) {
   return (
     <ol className="w-full space-y-3">
       {rankTeams(teams).map((team) => (
@@ -18,7 +27,12 @@ export function Standings({ teams, showCategory = false }: { teams: Team[]; show
         >
           <span className="font-display text-brass text-3xl">{team.rank}</span>
           <span className="min-w-0 flex-1 text-3xl font-bold break-words">{team.name}</span>
-          {showCategory && <span className="text-muted text-xl">+{formatPoints(team.categoryPoints)}</span>}
+          {categoryId && team.jokerCategoryId === categoryId && (
+            <span className="text-xl">
+              <JokerBadge />
+            </span>
+          )}
+          {categoryId && <span className="text-muted text-xl">+{formatPoints(team.categoryPoints)}</span>}
           <span className="font-display text-4xl tabular-nums">{formatPoints(team.total)}</span>
         </li>
       ))}

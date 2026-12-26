@@ -5,6 +5,7 @@ import { Cloze } from '../components/Cloze'
 import { ColoringImage, Swatch } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
 import { QuestionPicker, questionCountLabel } from '../components/QuestionPicker'
+import { JokerBadge } from '../components/Standings'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
 import { Templates } from '../components/Templates'
 import { formatSlot } from '../lib/answers'
@@ -45,7 +46,7 @@ export function MasterPage() {
           <MasterContent view={view} call={call} />
         </main>
         <aside className="space-y-6">
-          <Teams teams={view.teams} showAnswered={view.phase === 'question'} call={call} />
+          <Teams teams={view.teams} categoryId={view.category?.id} showAnswered={view.phase === 'question'} call={call} />
           <Soundboard playing={view.soundCommand?.sound ?? null} call={call} />
           {view.phase !== 'lobby' && view.plannedCount > 0 && <Jump view={view} call={call} />}
         </aside>
@@ -146,6 +147,9 @@ function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
               <li key={rule}>{rule}</li>
             ))}
           </ul>
+          {view.teams.some((t) => t.jokerAvailable) && (
+            <p className="text-brass">Lass den Teams kurz Zeit für ihren Joker. Ab Frage 1 geht er für diese Kategorie nicht mehr.</p>
+          )}
         </>
       )
     case 'question':
@@ -448,7 +452,7 @@ function Grading({ view, questionIndex, question, answers, call }: GradingProps)
   )
 }
 
-function Teams({ teams, showAnswered, call }: { teams: Team[]; showAnswered: boolean; call: Call }) {
+function Teams({ teams, categoryId, showAnswered, call }: { teams: Team[]; categoryId?: string; showAnswered: boolean; call: Call }) {
   const [editing, setEditing] = useState(false)
 
   const rename = (team: Team) => {
@@ -474,6 +478,7 @@ function Teams({ teams, showAnswered, call }: { teams: Team[]; showAnswered: boo
         <div key={team.id} className="space-y-2">
           <div className="flex items-baseline gap-2">
             <span className="min-w-0 flex-1 font-semibold break-words">{team.name}</span>
+            {categoryId && team.jokerCategoryId === categoryId && <JokerBadge />}
             {!team.connected && <span className="text-wrong text-sm">offline</span>}
             {showAnswered && team.hasAnswered && <span className="text-correct text-sm">hat geantwortet</span>}
             <span className="font-display text-xl">{formatPoints(team.total)}</span>

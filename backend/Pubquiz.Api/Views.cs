@@ -20,10 +20,12 @@ public record QuestionView(string? Text, string? Cloze, MediaView[] Media, Media
     FieldView[] Fields, bool AnyOrder, MatchingView? Matching, GroupingView? Grouping, HintsView? Hints, string? Coloring, string? SolutionText, string? Note);
 public record TimerView(double RemainingMs, double TotalMs);
 public record AnswerView(string TeamId, string[] Values, double[] Points, bool[] Graded);
-public record TeamView(string Id, string Name, bool Connected, bool HasAnswered, double Total, double CategoryPoints);
+/// <summary><paramref name="CategoryPoints"/> are converted and doubled by the joker, unlike the points of single answers.</summary>
+public record TeamView(string Id, string Name, bool Connected, bool HasAnswered, double Total, double CategoryPoints,
+    string? JokerCategoryId, bool JokerAvailable);
 public record GradingView(int QuestionIndex, QuestionView Question, AnswerView[] Answers);
 public record QuestionReviewView(QuestionView Question, AnswerView Answer);
-public record CategoryReviewView(CategoryView Category, double Points, double MaxPoints, QuestionReviewView[] Questions);
+public record CategoryReviewView(CategoryView Category, double RawPoints, double MaxRawPoints, double Points, QuestionReviewView[] Questions);
 /// <summary>A team's own answers to everything that was played. <paramref name="Adjustment"/> is the quizmaster's manual correction.</summary>
 public record ReviewView(CategoryReviewView[] Categories, double Adjustment);
 /// <summary><paramref name="Selected"/>: whether the question is played in this quiz.</summary>
@@ -80,7 +82,7 @@ public static class ViewBuilder
         // Skips categories without any answer: they were jumped over, or left when the quizmaster ended the quiz early.
         ReviewView BuildReview(Team team) => new(
             state.CategoryIds.Where(quiz.HasAnswers).Select(quiz.Played).Select(c => new CategoryReviewView(
-                ToView(c), quiz.CategoryPoints(c.Id, team.Id), c.Questions.Sum(q => Scoring.MaxPoints(q).Sum()),
+                ToView(c), quiz.RawPoints(c.Id, team.Id), quiz.MaxRawPoints(c.Id), quiz.CategoryPoints(c.Id, team),
                 c.Questions.Select((q, i) => new QuestionReviewView(
                     ToView(c, q, quiz.HintsShown(c.Id, i), true, false), BuildAnswer(c.Id, i, team, true))).ToArray())).ToArray(),
             team.Adjustment);
@@ -105,7 +107,8 @@ public static class ViewBuilder
                 t.Id, t.Name, connectedTeams.Contains(t.Id),
                 quiz.Question is not null && quiz.FindAnswer(category!.Id, state.QuestionIndex, t.Id)?.Values.Any(v => v.Trim() != "") == true,
                 quiz.Total(t),
-                category is null ? 0 : quiz.CategoryPoints(category.Id, t.Id))).ToArray(),
+                category is null ? 0 : quiz.CategoryPoints(category.Id, t),
+                t.JokerCategoryId, quiz.JokerAvailable(t))).ToArray(),
             answers,
             role == Role.Team && state.Phase == Phase.Final && state.Teams.Find(t => t.Id == teamId) is { } own ? BuildReview(own) : null,
             !isMaster ? null : new MasterView(
@@ -144,7 +147,7 @@ public static class ViewBuilder
 
     private static string Url(string categoryId, string file) => $"/media/{categoryId}/{Uri.EscapeDataString(file)}";
 
-    private static CategoryView ToView(Category c) => new(c.Id, c.Title, c.Subtitle, c.Rules ?? [], c.Questions.Length);
+    private static CategoryView ToView(Category c) => new(c.Id, c.Title, c.Subtitle, [.. c.Rules ?? [], $"Am Ende wird umgerechnet: Alles richtig ergibt {Quiz.CategoryWorth} Punkte."], c.Questions.Length);
 
     private static QuestionView ToView(Category category, Question q, int hintsShown, bool showSolution, bool isMaster)
     {

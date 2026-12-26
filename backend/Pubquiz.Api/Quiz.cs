@@ -9,6 +9,8 @@ public class Team
     public required string Name { get; set; }
     /// <summary>Manual correction by the quizmaster, on top of the graded answers.</summary>
     public double Adjustment { get; set; }
+    /// <summary>The category that counts twice for this team.</summary>
+    public string? JokerCategoryId { get; set; }
 }
 
 /// <summary>One team's answer to one question; one entry per slot, see <see cref="Scoring"/>.</summary>
@@ -79,6 +81,8 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
     /// <summary>Nobody reacts to a new hint faster than this, so such answers were typed before it.</summary>
     private static readonly TimeSpan HintGrace = TimeSpan.FromSeconds(1);
     private const int PickOptionCount = 2;
+    /// <summary>What a perfect category is worth, however many questions it has.</summary>
+    public const int CategoryWorth = 10;
 
     private (string CategoryId, int QuestionIndex, DateTimeOffset Until)? recentlyClosed;
     private DateTimeOffset lastHintAt;
@@ -117,6 +121,22 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         if (!double.IsFinite(delta)) throw new QuizException("Ungültige Punktzahl.");
         FindTeam(teamId).Adjustment += delta;
     }
+
+    /// <summary>
+    /// Once per quiz, a team may let a category count twice, before it sees the questions.
+    /// The joker is only used up once somebody has answered, so it is not lost if the category is skipped after all.
+    /// </summary>
+    public void SetJoker(string teamId, string categoryId, bool enabled)
+    {
+        var team = FindTeam(teamId);
+        if (state.Phase != Phase.Rules || Category!.Id != categoryId || HasAnswers(categoryId))
+            throw new QuizException("Der Joker geht nur vor der ersten Frage.");
+        if (!JokerAvailable(team)) throw new QuizException("Euer Joker ist schon eingesetzt.");
+        if (enabled) team.JokerCategoryId = categoryId;
+        else if (team.JokerCategoryId == categoryId) team.JokerCategoryId = null;
+    }
+
+    public bool JokerAvailable(Team team) => team.JokerCategoryId is not { } id || !HasAnswers(id);
 
     private string CheckName(string name, string? ownId)
     {
@@ -478,8 +498,20 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         return Scoring.Suggest(question, answer.Values, answer.HintsUsed).Select((points, i) => answer.Points[i] ?? points).ToArray();
     }
 
-    public double CategoryPoints(string categoryId, string teamId) =>
+    /// <summary>The points as graded, before they are converted.</summary>
+    public double RawPoints(string categoryId, string teamId) =>
         Enumerable.Range(0, Played(categoryId).Questions.Length).Sum(q => PointsFor(categoryId, q, teamId).Sum());
 
-    public double Total(Team team) => team.Adjustment + state.CategoryIds.Sum(id => CategoryPoints(id, team.Id));
+    public double MaxRawPoints(string categoryId) => Played(categoryId).Questions.Sum(q => Scoring.MaxPoints(q).Sum());
+
+    /// <summary>Converted, so that all categories weigh the same, and rounded to half points. The joker doubles the result.</summary>
+    public double CategoryPoints(string categoryId, Team team)
+    {
+        var max = MaxRawPoints(categoryId);
+        if (max <= 0) return 0;
+        var points = Math.Round(RawPoints(categoryId, team.Id) / max * CategoryWorth * 2, MidpointRounding.AwayFromZero) / 2;
+        return team.JokerCategoryId == categoryId ? points * 2 : points;
+    }
+
+    public double Total(Team team) => team.Adjustment + state.CategoryIds.Sum(id => CategoryPoints(id, team));
 }

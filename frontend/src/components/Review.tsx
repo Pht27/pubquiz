@@ -2,17 +2,22 @@ import { useState, type ReactNode } from 'react'
 import { formatSlot, parseIndexes } from '../lib/answers'
 import { formatPoints } from '../lib/format'
 import type { Answer, CategoryReview, Item, Question } from '../lib/types'
+import { JokerBadge } from './Standings'
 import { ItemContent } from './Boards'
 import { Cloze } from './Cloze'
 import { ColoringImage, Swatch } from './Coloring'
 
 /** Everything a team answered, per category, with solutions and points. */
-export function Review({ categories, adjustment }: { categories: CategoryReview[]; adjustment: number }) {
+export function Review({ categories, adjustment, jokerCategoryId }: {
+  categories: CategoryReview[]
+  adjustment: number
+  jokerCategoryId: string | null
+}) {
   return (
     <section className="space-y-3 pb-8">
       <h2 className="font-display text-2xl">Eure Auswertung</h2>
       {categories.map((review) => (
-        <CategoryDetails key={review.category.id} {...review} />
+        <CategoryDetails key={review.category.id} {...review} isDoubled={review.category.id === jokerCategoryId} />
       ))}
       {adjustment !== 0 && (
         <p className="border-rail flex justify-between gap-4 rounded-xl border-2 p-4 font-semibold">
@@ -29,7 +34,7 @@ const sum = (points: number[]) => points.reduce((total, p) => total + p, 0)
 const pointsColor = (points: number, max: number) =>
   points >= max ? 'text-correct' : points > 0 ? 'text-brass' : 'text-wrong'
 
-function CategoryDetails({ category, points, maxPoints, questions }: CategoryReview) {
+function CategoryDetails({ category, rawPoints, maxRawPoints, points, questions, isDoubled }: CategoryReview & { isDoubled: boolean }) {
   // Pictures and sounds load only once somebody wants to see them.
   const [open, setOpen] = useState(false)
   return (
@@ -38,10 +43,14 @@ function CategoryDetails({ category, points, maxPoints, questions }: CategoryRev
         <span aria-hidden className={`text-brass transition-transform ${open ? 'rotate-90' : ''}`}>
           ▸
         </span>
-        <span className="min-w-0 flex-1 break-words">{category.title}</span>
-        <span className="shrink-0 tabular-nums">
-          {formatPoints(points)} <span className="text-muted font-normal">von {formatPoints(maxPoints)}</span>
+        <span className="min-w-0 flex-1 break-words">
+          {category.title}
+          <span className="text-muted block text-base font-normal">
+            {formatPoints(rawPoints)} von {formatPoints(maxRawPoints)} richtig
+          </span>
         </span>
+        {isDoubled && <JokerBadge />}
+        <span className="shrink-0 tabular-nums">{signed(points)}</span>
       </summary>
       {open && (
         <ol>

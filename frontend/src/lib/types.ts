@@ -89,8 +89,10 @@ export interface Answer {
 
 export interface CategoryReview {
   category: Category
+  /** As graded, before they are converted to points for the standings. */
+  rawPoints: number
+  maxRawPoints: number
   points: number
-  maxPoints: number
   questions: { question: Question; answer: Answer }[]
 }
 
@@ -100,7 +102,12 @@ export interface Team {
   connected: boolean
   hasAnswered: boolean
   total: number
+  /** Converted and doubled by the joker, unlike the points of single answers. */
   categoryPoints: number
+  /** The category that counts twice. */
+  jokerCategoryId: string | null
+  /** Not used up yet, so it can still be set, moved or taken back before a category begins. */
+  jokerAvailable: boolean
 }
 
 export interface MediaCommand {
