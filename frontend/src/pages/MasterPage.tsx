@@ -1,23 +1,22 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { GroupingBoard, ItemContent, Label } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
-import { ColoringImage, Swatch } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
 import { ErrorBoundary } from '../components/ErrorBoundary'
+import { ItemContent } from '../components/Item'
 import { QuestionPicker, questionCountLabel } from '../components/QuestionPicker'
 import { Rules } from '../components/Rules'
 import { JokerBadge } from '../components/Standings'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
 import { Templates } from '../components/Templates'
-import { formatSlot } from '../lib/answers'
 import { formatPoints, roundLabel } from '../lib/format'
 import type { Call } from '../lib/hub'
 import { revealMedia } from '../lib/media'
-import type { Answer, Field, Matching, Question, Sound, Team } from '../lib/types'
+import type { Answer, Field, Question, Sound, Team } from '../lib/types'
 import { useAction } from '../lib/useAction'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type ReceivedView } from '../lib/useQuiz'
+import { typeOf } from '../questions'
 
 export function MasterPage() {
   const code = useQuizCode()
@@ -395,22 +394,6 @@ function pointSteps({ points: max, isNumber }: Field) {
   return [...Array.from({ length: Math.ceil(max / step) }, (_, i) => i * step), max]
 }
 
-function MatchSolution({ matching, prompt }: { matching: Matching; prompt: number }) {
-  return (
-    <p className="flex flex-wrap items-center gap-3">
-      <Label>{matching.prompts[prompt].label}</Label>
-      <ItemContent item={matching.prompts[prompt]} imageClass="h-10" />
-      <span aria-hidden>→</span>
-      {matching.solutions?.[prompt].map((option) => (
-        <span key={option} className="flex items-center">
-          <Label>{matching.options[option].label}</Label>
-          <ItemContent item={matching.options[option]} imageClass="h-8" />
-        </span>
-      ))}
-    </p>
-  )
-}
-
 interface GradingProps {
   view: ReceivedView
   questionIndex: number
@@ -420,6 +403,7 @@ interface GradingProps {
 }
 
 function Grading({ view, questionIndex, question, answers, call }: GradingProps) {
+  const { Overview, Thumbnail, SlotSolution, SlotAnswer } = typeOf(question)
   const grade = (teamId: string, field: number, points: number) =>
     call('Grade', teamId, view.category!.id, questionIndex, field, points)
 
@@ -432,17 +416,7 @@ function Grading({ view, questionIndex, question, answers, call }: GradingProps)
             {question.text && `: ${question.text}`}
           </h3>
           {question.cloze && <Cloze text={question.cloze} fields={question.fields} />}
-          {question.grouping && <GroupingBoard grouping={question.grouping} />}
-          {question.ordering?.solution?.map((i) => {
-            const { label, text, name } = question.ordering!.items[i]
-            return (
-              <p key={i} className="flex items-center gap-2">
-                <Label>{label}</Label>
-                <strong>{text}</strong>
-                <span className="text-brass">{name}</span>
-              </p>
-            )
-          })}
+          {Overview && <Overview question={question} />}
           {question.note && <p className="text-brass">{question.note}</p>}
         </div>
         {question.media
@@ -450,28 +424,20 @@ function Grading({ view, questionIndex, question, answers, call }: GradingProps)
           .map((m) => (
             <img key={m.url} src={m.url} alt="" className="h-24 rounded-lg" />
           ))}
-        {question.coloring && (
-          <ColoringImage url={question.coloring} colors={question.fields.map((f) => f.solution)} className="h-28 w-40 rounded-lg p-2" />
-        )}
+        {Thumbnail && <Thumbnail question={question} />}
       </div>
       {question.fields.map((field, i) => (
         <div key={i} className="space-y-2">
-          {question.matching ? (
-            <MatchSolution matching={question.matching} prompt={i} />
-          ) : (
-            <p>
-              <span className="text-muted">
-                {field.label}
-                {field.solution && ': '}
-              </span>
-              <strong className="text-lg">{question.coloring ? <Swatch color={field.solution} /> : field.solution}</strong>
-            </p>
-          )}
+          <SlotSolution question={question} slot={i} />
           {answers.map((answer) => (
             <div key={answer.teamId} className="bg-bar flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg p-2 pl-3">
               <span className="text-muted w-32 truncate">{view.teams.find((t) => t.id === answer.teamId)?.name}</span>
               <span className="min-w-32 flex-1 font-semibold break-words">
-                {(question.coloring ? answer.values[i] && <Swatch color={answer.values[i]} /> : formatSlot(question, i, answer.values[i])) || <span className="text-muted font-normal">keine Antwort</span>}
+                {answer.values[i].trim() ? (
+                  <SlotAnswer question={question} slot={i} value={answer.values[i]} />
+                ) : (
+                  <span className="text-muted font-normal">keine Antwort</span>
+                )}
               </span>
               <div className="flex gap-1" role="group" aria-label="Punkte">
                 {pointSteps(field).map((points) => (

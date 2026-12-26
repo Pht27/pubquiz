@@ -1,22 +1,20 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { GroupingInput, MatchingInput, OrderingInput } from '../components/AnswerInputs'
-import { ItemContent } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
-import { ColoringInput, Swatch } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
 import { ErrorBoundary } from '../components/ErrorBoundary'
-import { OrderingResult, Review } from '../components/Review'
+import { HintList } from '../components/Hints'
+import { Review } from '../components/Review'
 import { Rules } from '../components/Rules'
 import { JokerBadge } from '../components/Standings'
 import { ActionFailed, ErrorMessage, Loading, Offline } from '../components/Status'
 import { formatPoints, pickOptions, pointsLabel } from '../lib/format'
-import { formatSlot, parseIndexes } from '../lib/answers'
 import type { CallOrThrow } from '../lib/hub'
 import { rankTeams } from '../lib/ranking'
 import { useAction } from '../lib/useAction'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type ReceivedView } from '../lib/useQuiz'
 import { useWakeLock } from '../lib/useWakeLock'
+import { typeOf } from '../questions'
 
 export function TeamPage() {
   const code = useQuizCode()
@@ -126,7 +124,7 @@ function TeamContent(props: TeamProps) {
     case 'grading':
       return <Message title="Stifte weg!" text="Eure Antworten werden gerade ausgewertet." />
     case 'reveal':
-      return <OwnResult view={view} teamId={teamId} />
+      return <Reveal view={view} teamId={teamId} />
     case 'standings':
     case 'final': {
       const ranked = rankTeams(view.teams)
@@ -222,6 +220,7 @@ const SAVE_DELAY_MS = 300
 /** Saves while typing, so the last state counts when the time is up. */
 function AnswerForm({ view, teamId, connected, callOrThrow }: TeamProps) {
   const question = view.question!
+  const { Input } = typeOf(question)
   const { id: categoryId } = view.category!
   const { questionIndex, inputOpen } = view
   const [values, setValues] = useState(
@@ -267,44 +266,12 @@ function AnswerForm({ view, teamId, connected, callOrThrow }: TeamProps) {
       </div>
       {question.hints && (
         <div className="border-rail space-y-2 border-l-4 pl-4">
-          <ul className={question.hints.items.some((hint) => hint.images.length) ? 'flex flex-wrap gap-2' : 'space-y-1 text-lg'}>
-            {question.hints.items.map((hint) => (
-              <li key={hint.label}>
-                <ItemContent item={hint} imageClass="h-24" />
-              </li>
-            ))}
-          </ul>
+          <HintList hints={question.hints} imageClass="h-24" textClass="space-y-1 text-lg" />
           <p className="text-brass font-semibold">Eine Antwort oder Änderung bringt jetzt höchstens {pointsLabel(question.hints.worth)}.</p>
         </div>
       )}
       <Countdown view={view} />
-      {question.matching && (
-        <MatchingInput matching={question.matching} values={values} disabled={!inputOpen} onChange={change} />
-      )}
-      {question.grouping && (
-        <GroupingInput grouping={question.grouping} values={values} disabled={!inputOpen} onChange={change} />
-      )}
-      {question.ordering && (
-        <OrderingInput ordering={question.ordering} values={values} disabled={!inputOpen} onChange={change} />
-      )}
-      {question.coloring && (
-        <ColoringInput url={question.coloring} fields={question.fields} values={values} disabled={!inputOpen} onChange={change} />
-      )}
-      {!question.matching && !question.grouping && !question.ordering && !question.coloring && question.fields.map((field, i) => (
-        <label key={i} className="block space-y-2">
-          <span className="font-semibold">{field.label}</span>
-          <input
-            className="field"
-            value={values[i]}
-            maxLength={300}
-            inputMode={field.isNumber ? 'numeric' : undefined}
-            disabled={!inputOpen}
-            autoComplete="off"
-            autoCorrect="off"
-            onChange={(e) => change(values.with(i, e.target.value))}
-          />
-        </label>
-      ))}
+      <Input question={question} values={values} disabled={!inputOpen} onChange={change} />
       <p role="status" className={`font-semibold ${status === 'failed' ? 'text-wrong' : 'text-muted'}`}>
         {!inputOpen
           ? status === 'failed'
@@ -321,41 +288,14 @@ function AnswerForm({ view, teamId, connected, callOrThrow }: TeamProps) {
   )
 }
 
-function OwnResult({ view, teamId }: { view: ReceivedView; teamId: string }) {
-  const answer = view.answers.find((a) => a.teamId === teamId)
+function Reveal({ view, teamId }: { view: ReceivedView; teamId: string }) {
   const question = view.question!
-  const { matching } = question
-  // The phone does not show the options during the reveal, so letters alone would say little.
-  const optionNames = (indexes: number[]) => indexes.map((o) => matching!.options[o].text ?? matching!.options[o].label).join(' + ')
-  const given = (slot: number) => {
-    const value = answer?.values[slot] ?? ''
-    return matching ? optionNames(parseIndexes(value)) : formatSlot(question, slot, value)
-  }
-  const solution = (slot: number) =>
-    matching?.solutions
-      ? [matching.prompts[slot].name, optionNames(matching.solutions[slot])].filter(Boolean).join(': ')
-      : question.fields[slot].solution
+  const { OwnResult } = typeOf(question)
+  const answer = view.answers.find((a) => a.teamId === teamId)!
   return (
     <section className="space-y-5">
       <h1 className="font-display text-brass text-3xl">Auflösung {view.questionIndex + 1}</h1>
-      {question.ordering && (
-        <>
-          <p className="text-xl font-bold">+{pointsLabel(answer?.points[0] ?? 0)}</p>
-          <OrderingResult ordering={question.ordering} value={answer?.values[0] ?? ''} />
-        </>
-      )}
-      {!question.ordering && question.fields.map((field, i) => (
-        <div key={i} className="border-rail bg-bar space-y-1 rounded-xl border-2 p-4">
-          <p className="text-muted">{field.label}</p>
-          {solution(i) && <p className="text-xl font-bold">{question.coloring ? <Swatch color={solution(i)} /> : solution(i)}</p>}
-          <p className="flex justify-between gap-4">
-            <span className="min-w-0 break-words">Eure Antwort: {question.coloring ? <Swatch color={answer?.values[i]} /> : given(i) || 'keine'}</span>
-            <span className={`shrink-0 font-bold ${answer?.points[i] ? 'text-correct' : 'text-wrong'}`}>
-              +{formatPoints(answer?.points[i] ?? 0)}
-            </span>
-          </p>
-        </div>
-      ))}
+      <OwnResult question={question} answer={answer} />
     </section>
   )
 }
