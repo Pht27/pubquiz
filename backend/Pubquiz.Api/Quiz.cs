@@ -50,16 +50,35 @@ public class QuizState
     public DateTimeOffset? TimerEndsAt { get; set; }
     public double TimerTotalSeconds { get; set; }
     public List<Team> Teams { get; init; } = [];
-    /// <summary>Keyed by <see cref="AnswerKey"/>.</summary>
-    public Dictionary<string, Answer> Answers { get; init; } = [];
-    /// <summary>Number of visible hints per question ("categoryId/questionIndex"); the first is always visible.</summary>
-    public Dictionary<string, int> HintsShown { get; init; } = [];
+    public Dictionary<AnswerId, Answer> Answers { get; init; } = [];
+    /// <summary>Number of visible hints per question; the first is always visible.</summary>
+    public Dictionary<QuestionId, int> HintsShown { get; init; } = [];
+    /// <summary>
+    /// Keys of all questions, selected or not, that a category had when the first answer came in.
+    /// So points and order stay the same if the content changes.
+    /// </summary>
+    public Dictionary<string, string[]> QuestionKeys { get; init; } = [];
     /// <summary>Last play/pause command for the screen.</summary>
     public MediaCommand? MediaCommand { get; set; }
     /// <summary>Last sound effect for the screen.</summary>
     public SoundCommand? SoundCommand { get; set; }
 
-    public static string AnswerKey(string categoryId, int questionIndex, string teamId) => $"{categoryId}/{questionIndex}/{teamId}";
+    /// <summary>The category with only the questions of this quiz.</summary>
+    public Category Played(Category category) =>
+        category.With(Selections.GetValueOrDefault(category.Id), QuestionKeys.GetValueOrDefault(category.Id));
+
+    public void RememberQuestions(Category category) => QuestionKeys.TryAdd(category.Id, category.Questions.Select(q => q.Key).ToArray());
+
+    /// <summary>Moves everything that is stored for a question to another key.</summary>
+    public void RenameQuestion(string categoryId, string from, string to)
+    {
+        var (source, target) = (new QuestionId(categoryId, from), new QuestionId(categoryId, to));
+        foreach (var id in Answers.Keys.Where(a => a.Question == source).ToList())
+            if (Answers.Remove(id, out var answer)) Answers[id with { Question = target }] = answer;
+        if (HintsShown.Remove(source, out var shown)) HintsShown[target] = shown;
+        foreach (var keys in new[] { Selections, QuestionKeys }.Select(d => d.GetValueOrDefault(categoryId)).OfType<string[]>())
+            keys.AsSpan().Replace(from, to);
+    }
 }
 
 public enum MediaAction { Play, Pause, Restart }
@@ -88,12 +107,15 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
 
     private (string CategoryId, int QuestionIndex, DateTimeOffset Until)? recentlyClosed;
     private DateTimeOffset lastHintAt;
+    /// <summary>Remembers <see cref="Played"/>, which is needed all the time.</summary>
+    private readonly Dictionary<string, Category> played = [];
 
     public QuizState State => state;
     /// <summary>All categories with all their questions.</summary>
     public IReadOnlyDictionary<string, Category> Catalog => catalog;
     /// <summary>The category with only the questions of this quiz. Question indexes refer to these.</summary>
-    public Category Played(string categoryId) => catalog[categoryId].With(state.Selections.GetValueOrDefault(categoryId));
+    public Category Played(string categoryId) =>
+        played.TryGetValue(categoryId, out var category) ? category : played[categoryId] = state.Played(catalog[categoryId]);
     public Category? Category => state.Phase is Phase.Lobby or Phase.Final or Phase.Picking ? null : Played(state.CategoryIds[state.CategoryIndex]);
     public Question? Question => state.Phase is Phase.Question or Phase.Reveal ? Category!.Questions[state.QuestionIndex] : null;
     public bool InputOpen => state.Phase == Phase.Question && !state.Locked;
@@ -114,7 +136,7 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
     public void RemoveTeam(string teamId)
     {
         state.Teams.Remove(FindTeam(teamId));
-        foreach (var key in state.Answers.Keys.Where(k => k.EndsWith("/" + teamId)).ToList()) state.Answers.Remove(key);
+        foreach (var key in state.Answers.Keys.Where(a => a.TeamId == teamId).ToList()) state.Answers.Remove(key);
         if (state.PickerId == teamId) DrawPicker();
     }
 
@@ -195,13 +217,16 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
             throw new QuizException("Gespielte Kategorien lassen sich nicht mehr ändern.");
         if (keys?.Length == 0) throw new QuizException("Mindestens eine Frage muss dabei sein.");
         if (keys?.All(key => category.Questions.Any(q => q.Key == key)) == false) throw new QuizException("Diese Frage gibt es nicht.");
-        // Answers are stored by position, so they would end up at other questions.
+        // The answers would belong to questions that are no longer played.
         if (HasAnswers(categoryId))
             throw new QuizException($"Zu „{category.Title}“ gibt es schon Antworten. Lege für andere Fragen ein neues Quiz an.");
 
         if (keys is null) state.Selections.Remove(categoryId);
         else state.Selections[categoryId] = keys;
-        foreach (var key in state.HintsShown.Keys.Where(k => k.StartsWith(categoryId + "/")).ToList()) state.HintsShown.Remove(key);
+        // Remembered by answers that are gone by now.
+        state.QuestionKeys.Remove(categoryId);
+        played.Remove(categoryId);
+        foreach (var id in state.HintsShown.Keys.Where(q => q.CategoryId == categoryId).ToList()) state.HintsShown.Remove(id);
     }
 
     /// <summary>Adds or removes a single question, so that quick clicks do not overwrite each other.</summary>
@@ -212,7 +237,7 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         SelectQuestions(categoryId, [.. others, .. selected ? new[] { key } : []]);
     }
 
-    public bool HasAnswers(string categoryId) => state.Answers.Keys.Any(k => k.StartsWith(categoryId + "/"));
+    public bool HasAnswers(string categoryId) => state.Answers.Keys.Any(a => a.Question.CategoryId == categoryId);
 
     // ---- Templates ----
 
@@ -232,6 +257,8 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
             .Where(s => s.Existing.Length > 0)
             .ToDictionary(s => s.Key, s => s.Existing);
         state.HintsShown.Clear();
+        state.QuestionKeys.Clear();
+        played.Clear();
     }
 
     /// <summary>The quizmaster may also choose a category that was not drawn.</summary>
@@ -427,13 +454,13 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
 
     // ---- Hints ----
 
-    public int HintsShown(string categoryId, int questionIndex) => state.HintsShown.GetValueOrDefault($"{categoryId}/{questionIndex}", 1);
+    public int HintsShown(string categoryId, int questionIndex) => state.HintsShown.GetValueOrDefault(IdOf(categoryId, questionIndex), 1);
 
     public void ShowNextHint()
     {
         RequireQuestion();
         if (!HasMoreHints) throw new QuizException("Es gibt keinen weiteren Hinweis.");
-        state.HintsShown[$"{Category!.Id}/{state.QuestionIndex}"] = HintsShown(Category.Id, state.QuestionIndex) + 1;
+        state.HintsShown[IdOf(Category!.Id, state.QuestionIndex)] = HintsShown(Category.Id, state.QuestionIndex) + 1;
         lastHintAt = time.GetUtcNow();
         // The next hint gets its full time, also if the quizmaster shows this one early.
         if (Question!.AutoHints && state.TimerEndsAt is not null) SetTimer(TimeSpan.FromSeconds(Question.Seconds ?? Category.Seconds));
@@ -483,8 +510,7 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         if (values.Length != Scoring.MaxPoints(question).Length || values.Any(v => v is null || v.Length > 300))
             throw new QuizException("Ungültige Antwort.");
 
-        var key = QuizState.AnswerKey(categoryId, questionIndex, teamId);
-        if (state.Answers.TryGetValue(key, out var answer))
+        if (FindAnswer(categoryId, questionIndex, teamId) is { } answer)
         {
             // A changed answer invalidates an earlier manual grade.
             if (answer.Values.SequenceEqual(values)) return;
@@ -495,12 +521,12 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         }
         else
         {
-            state.Answers[key] = new Answer
+            AddAnswer(categoryId, questionIndex, teamId, new Answer
             {
                 Values = values,
                 Points = new double?[values.Length],
                 HintsUsed = HintsUsedNow(categoryId, questionIndex),
-            };
+            });
         }
     }
 
@@ -514,18 +540,24 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
             throw new QuizException("Ungültige Bewertung.");
 
         var slotCount = Scoring.MaxPoints(category.Questions[questionIndex]).Length;
-        var key = QuizState.AnswerKey(categoryId, questionIndex, teamId);
-        if (!state.Answers.TryGetValue(key, out var answer))
-            state.Answers[key] = answer = new Answer
-            {
-                Values = Enumerable.Repeat("", slotCount).ToArray(),
-                Points = new double?[slotCount],
-            };
+        var answer = FindAnswer(categoryId, questionIndex, teamId) ?? AddAnswer(categoryId, questionIndex, teamId, new Answer
+        {
+            Values = Enumerable.Repeat("", slotCount).ToArray(),
+            Points = new double?[slotCount],
+        });
         answer.Points[slot] = points;
     }
 
+    private QuestionId IdOf(string categoryId, int questionIndex) => new(categoryId, Played(categoryId).Questions[questionIndex].Key);
+
+    private Answer AddAnswer(string categoryId, int questionIndex, string teamId, Answer answer)
+    {
+        state.RememberQuestions(catalog[categoryId]);
+        return state.Answers[new(IdOf(categoryId, questionIndex), teamId)] = answer;
+    }
+
     public Answer? FindAnswer(string categoryId, int questionIndex, string teamId) =>
-        state.Answers.GetValueOrDefault(QuizState.AnswerKey(categoryId, questionIndex, teamId));
+        state.Answers.GetValueOrDefault(new(IdOf(categoryId, questionIndex), teamId));
 
     /// <summary>Points per slot: the quizmaster's grade, otherwise the automatic suggestion.</summary>
     public double[] PointsFor(string categoryId, int questionIndex, string teamId)

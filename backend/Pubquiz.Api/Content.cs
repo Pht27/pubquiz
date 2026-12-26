@@ -74,7 +74,7 @@ public partial record Question(
         }
     }
 
-    // Mirrored in frontend/src/components/Cloze.tsx
+    // Mirrored in frontend/src/lib/cloze.ts
     [GeneratedRegex(@"___(\d)?")]
     private static partial Regex GapPattern();
 
@@ -210,12 +210,18 @@ public record Category(
     /// <summary>Name of the content folder.</summary>
     public string Id { get; init; } = "";
 
-    /// <summary>The category with only the selected questions (see <see cref="Question.Key"/>), or all of them without a selection.</summary>
-    public Category With(string[]? selection)
+    public Question? Find(string key) => Array.Find(Questions, q => q.Key == key);
+
+    /// <summary>
+    /// The category with only the selected questions (see <see cref="Question.Key"/>), or all of them without a selection.
+    /// If there are <paramref name="known"/> ones, they determine the order, and others do not count.
+    /// </summary>
+    public Category With(string[]? selection, string[]? known)
     {
+        var questions = known is null ? Questions : known.Select(Find).OfType<Question>().ToArray();
         // Selected questions may have disappeared with a deployment.
-        var selected = Questions.Where(q => selection?.Contains(q.Key) == true).ToArray();
-        return selected.Length > 0 ? this with { Questions = selected } : this;
+        var selected = questions.Where(q => selection?.Contains(q.Key) == true).ToArray();
+        return this with { Questions = selected.Length > 0 ? selected : questions };
     }
 }
 
@@ -291,6 +297,8 @@ public static class ContentLoader
             && (grouping.Groups.Length == 0 || grouping.Groups.Any(g => g.Items.Length == 0)
                 || items.DistinctBy(Shuffling.Key).Count() != items.Length))
             return "grouping needs groups with items that are all different";
+        // The phones offer the same number of places in every group.
+        if (question.Grouping?.Groups.DistinctBy(g => g.Items.Length).Count() > 1) return "grouping needs groups that are equally large";
         if (question.Ordering is { } ordering && (ordering.Length < 2 || ordering.DistinctBy(Shuffling.Key).Count() != ordering.Length))
             return "ordering needs at least two items that are all different";
 

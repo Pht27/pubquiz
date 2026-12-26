@@ -3,7 +3,7 @@
 Web-App für den Quizabend: Quizmaster steuern, Teams antworten per Handy, die Leinwand zeigt Fragen und Punkte.
 Was sie können soll, steht in [docs/anforderungen.md](docs/anforderungen.md).
 
-- `backend/`: .NET 10 mit SignalR. Mehrere Quizze können gleichzeitig laufen, jedes mit eigenem Code. Sie liegen im Speicher und je in einer JSON-Datei. Nach 30 Tagen ohne Änderung werden sie beim nächsten Serverstart gelöscht.
+- `backend/`: .NET 10 mit SignalR. Mehrere Quizze können gleichzeitig laufen, jedes mit eigenem Code. Sie liegen im Speicher und je in einer JSON-Datei. Nach 30 Tagen ohne Änderung werden sie gelöscht.
 - `frontend/`: React, Vite, Tailwind. Was einen Fragetyp ausmacht, liegt gesammelt in einem Ordner unter `src/questions/`.
 - `content/`: Fragen und Medien
 - `frontend/public/sounds/`: Sounds für den Ablauf; zum Austauschen einfach die Datei ersetzen
@@ -59,6 +59,9 @@ Den ganzen Aufbau kann er als Vorlage speichern; Vorlagen liegen in `templates.j
 Die App erkennt Fragen an dem, was die Teams sehen: Lösungen korrigieren, Fragen ergänzen oder umsortieren ist kein Problem.
 Ändern sich aber Fragetext, Feldnamen, Dateinamen, Hinweise oder Elemente, gilt die Frage als neu und fehlt in Vorlagen mit eigener Auswahl.
 
+Gespielte Quizze behalten ihre Punkte, auch wenn du Fragen ergänzt, umsortierst oder bei Textfragen umformulierst. Korrigierte Lösungen gelten rückwirkend.
+Löschst du dagegen eine beantwortete Frage oder änderst Elemente zum Zuordnen, Gruppieren oder Sortieren, passt das Quiz nicht mehr zum Inhalt: Es verschwindet aus der App, die Datei bleibt mit der Endung `.bak` noch 30 Tage liegen.
+
 Statt `fields` kann eine Frage auch `matching`, `grouping` oder `ordering` haben. Optionen und Felder mischt die App selbst.
 Ein Element ist entweder nur ein Text oder ein Objekt mit `text`, `images` und `name`. Den Namen zeigt erst die Auflösung.
 
@@ -71,7 +74,7 @@ Ein Element ist entweder nur ein Text oder ein Objekt mit `text`, `images` und `
   }
 }
 
-// Gruppieren: 1 Punkt pro richtiger Gruppe, 1 Punkt pro erkannter Gemeinsamkeit
+// Gruppieren: 1 Punkt pro richtiger Gruppe, 1 Punkt pro erkannter Gemeinsamkeit. Alle Gruppen müssen gleich groß sein
 {
   "grouping": {
     "groups": [{ "title": "Kriegsenden", "accepted": ["Frieden"], "items": [{ "text": "11.11.1918", "name": "Erster Weltkrieg" }] }]

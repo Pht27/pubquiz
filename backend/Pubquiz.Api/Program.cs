@@ -13,6 +13,7 @@ builder.Services.AddSingleton<IReadOnlyDictionary<string, Category>>(catalog);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<QuizRegistry>();
 builder.Services.AddSingleton<TemplateStore>();
+builder.Services.AddHostedService<Housekeeping>();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 builder.Services

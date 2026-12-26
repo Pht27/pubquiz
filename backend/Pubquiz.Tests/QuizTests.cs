@@ -705,6 +705,22 @@ public class ContentTests
     [Fact]
     public void Rejects_other_links() => Assert.Null(YouTubeVideo.Parse("https://example.com/watch?v=ymtTUPqSFcM"));
 
+    [Theory]
+    [InlineData("[\"A\", \"B\"]", "[\"C\", \"D\"]", true)]
+    [InlineData("[\"A\", \"B\"]", "[\"C\"]", false)]
+    public void Groups_must_be_equally_large(string first, string second, bool valid)
+    {
+        var root = Directory.CreateTempSubdirectory("pubquiz-test-");
+        try
+        {
+            File.WriteAllText(Path.Combine(root.CreateSubdirectory("a").FullName, "category.json"),
+                $$"""{ "title": "A", "questions": [{ "grouping": { "groups": [{ "title": "X", "items": {{first}} }, { "title": "Y", "items": {{second}} }] } }] }""");
+            if (valid) Assert.Single(ContentLoader.Load(root.FullName));
+            else Assert.Contains("equally large", Assert.Throws<InvalidDataException>(() => ContentLoader.Load(root.FullName)).Message);
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
     [Fact]
     public void All_categories_are_valid()
     {
