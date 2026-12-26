@@ -18,7 +18,7 @@ public static class ContentChanges
     }
 
     private static bool HasSlotsFor(Answer answer, Question? question) =>
-        question is not null && Scoring.MaxPoints(question).Length == answer.Values.Length;
+        question is not null && question.Kind.MaxPoints.Length == answer.Values.Length;
 
     /// <summary>
     /// A question that is gone, with a new one in its place, has only been reworded. Not if there are items to choose,
@@ -30,7 +30,7 @@ public static class ContentChanges
         for (var i = 0; i < Math.Min(known.Length, category.Questions.Length); i++)
         {
             var question = category.Questions[i];
-            if (category.Find(known[i]) is null && !known.Contains(question.Key) && question.Fields is not null)
+            if (category.Find(known[i]) is null && !known.Contains(question.Key) && question.Kind.Items.Length == 0)
                 state.RenameQuestion(category.Id, known[i], question.Key);
         }
     }

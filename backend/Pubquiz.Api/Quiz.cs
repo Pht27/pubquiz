@@ -13,7 +13,7 @@ public class Team
     public string? JokerCategoryId { get; set; }
 }
 
-/// <summary>One team's answer to one question; one entry per slot, see <see cref="Scoring"/>.</summary>
+/// <summary>One team's answer to one question; one entry per slot, see <see cref="QuestionKind"/>.</summary>
 public class Answer
 {
     public required string[] Values { get; set; }
@@ -506,7 +506,7 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         if (!isCurrent && !isLate) throw new QuizException("Die Eingabe ist geschlossen.");
 
         var question = Played(categoryId).Questions[questionIndex];
-        if (values.Length != Scoring.MaxPoints(question).Length || values.Any(v => v is null || v.Length > 300))
+        if (values.Length != question.Kind.MaxPoints.Length || values.Any(v => v is null || v.Length > 300))
             throw new QuizException("Ungültige Antwort.");
 
         if (FindAnswer(categoryId, questionIndex, teamId) is { } answer)
@@ -534,11 +534,11 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         FindTeam(teamId);
         if (!catalog.ContainsKey(categoryId) || Played(categoryId) is not { } category
             || questionIndex < 0 || questionIndex >= category.Questions.Length
-            || slot < 0 || slot >= Scoring.MaxPoints(category.Questions[questionIndex]).Length
+            || slot < 0 || slot >= category.Questions[questionIndex].Kind.MaxPoints.Length
             || !double.IsFinite(points))
             throw new QuizException("Ungültige Bewertung.");
 
-        var slotCount = Scoring.MaxPoints(category.Questions[questionIndex]).Length;
+        var slotCount = category.Questions[questionIndex].Kind.MaxPoints.Length;
         var answer = FindAnswer(categoryId, questionIndex, teamId) ?? AddAnswer(categoryId, questionIndex, teamId, new Answer
         {
             Values = Enumerable.Repeat("", slotCount).ToArray(),

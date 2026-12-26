@@ -3,7 +3,7 @@
 Web-App für den Quizabend: Quizmaster steuern, Teams antworten per Handy, die Leinwand zeigt Fragen und Punkte.
 Was sie können soll, steht in [docs/anforderungen.md](docs/anforderungen.md).
 
-- `backend/`: .NET 10 mit SignalR. Mehrere Quizze können gleichzeitig laufen, jedes mit eigenem Code. Sie liegen im Speicher und je in einer JSON-Datei. Nach 30 Tagen ohne Änderung werden sie gelöscht.
+- `backend/`: .NET 10 mit SignalR. Mehrere Quizze können gleichzeitig laufen, jedes mit eigenem Code. Sie liegen im Speicher und je in einer JSON-Datei. Nach 30 Tagen ohne Änderung werden sie gelöscht. Was einen Fragetyp ausmacht, liegt gesammelt in einer Klasse unter `Pubquiz.Api/Questions/`.
 - `frontend/`: React, Vite, Tailwind. Was einen Fragetyp ausmacht, liegt gesammelt in einem Ordner unter `src/questions/`.
 - `content/`: Fragen und Medien
 - `frontend/public/sounds/`: Sounds für den Ablauf; zum Austauschen einfach die Datei ersetzen

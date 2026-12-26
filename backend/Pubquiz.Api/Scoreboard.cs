@@ -12,15 +12,15 @@ public class Scoreboard(QuizState state, Func<string, Category> played)
     {
         var question = played(categoryId).Questions[questionIndex];
         if (!state.Answers.TryGetValue(new(new(categoryId, question.Key), teamId), out var answer))
-            return new double[Scoring.MaxPoints(question).Length];
-        return Scoring.Suggest(question, answer.Values, answer.HintsUsed).Select((points, i) => answer.Points[i] ?? points).ToArray();
+            return new double[question.Kind.MaxPoints.Length];
+        return question.Kind.Suggest(answer.Values, answer.HintsUsed).Select((points, i) => answer.Points[i] ?? points).ToArray();
     }
 
     /// <summary>The points as graded, before they are converted.</summary>
     public double RawPoints(string categoryId, string teamId) =>
         Enumerable.Range(0, played(categoryId).Questions.Length).Sum(q => PointsFor(categoryId, q, teamId).Sum());
 
-    public double MaxRawPoints(string categoryId) => played(categoryId).Questions.Sum(q => Scoring.MaxPoints(q).Sum());
+    public double MaxRawPoints(string categoryId) => played(categoryId).Questions.Sum(q => q.Kind.MaxPoints.Sum());
 
     /// <summary>Converted, so that all categories weigh the same, and rounded to half points. The joker doubles the result.</summary>
     public double CategoryPoints(string categoryId, Team team)

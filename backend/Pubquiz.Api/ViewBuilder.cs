@@ -26,13 +26,12 @@ public class ViewBuilder(Quiz quiz, IReadOnlySet<string> connectedTeams, DateTim
             var answer = quiz.FindAnswer(categoryId, questionIndex, team.Id);
             var points = quiz.Scores.PointsFor(categoryId, questionIndex, team.Id);
             var values = answer?.Values ?? points.Select(_ => "").ToArray();
-            var orderBoard = quiz.Played(categoryId).Questions[questionIndex].OrderBoard;
             return new AnswerView(
                 team.Id,
                 values,
                 withPoints ? points : [],
                 withPoints ? answer?.Points.Select(p => p is not null).ToArray() ?? points.Select(_ => false).ToArray() : [],
-                withPoints && orderBoard is not null ? Scoring.ItemsInOrder(orderBoard, values[0]) : null);
+                withPoints ? quiz.Played(categoryId).Questions[questionIndex].Kind.ItemsInOrder(values) : null);
         }
 
         // Skips categories without any answer: they were jumped over, or left when the quizmaster ended the quiz early.
@@ -73,66 +72,38 @@ public class ViewBuilder(Quiz quiz, IReadOnlySet<string> connectedTeams, DateTim
 
     private static QuestionOptionsView ToOptions(Quiz quiz, string categoryId)
     {
-        var category = quiz.Catalog[categoryId];
+        var context = new ViewContext(categoryId, ShowSolution: true);
         var played = quiz.Played(categoryId).Questions.Select(q => q.Key).ToHashSet();
-        return new QuestionOptionsView(categoryId,
-            category.Questions.Select(q => new QuestionOptionView(q.Key, Title(q), Detail(q), Image(q), played.Contains(q.Key))).ToArray());
-
-        static string Title(Question q) => q.Text ?? (
-            q.Matching is { } matching ? string.Join(", ", matching.Pairs.Select(p => p.Prompt.Name ?? p.Answers[0].Text ?? p.Prompt.Text ?? "?"))
-            : q.Grouping is { } grouping ? string.Join(", ", grouping.Groups.Select(g => g.Title))
-            : q.Ordering is { } ordering ? string.Join(", ", ordering.Select(i => i.Text ?? i.Name))
-            : Solutions(q));
-
-        static string? Detail(Question q) =>
-            q.Text is null ? q.SolutionText
-            : q.Grouping is { } grouping ? string.Join(", ", grouping.Groups.Select(g => g.Title))
-            : q.Coloring is not null ? string.Join(" · ", q.Fields!.Select(f => f.Label))
-            : q.Fields is null ? null : Solutions(q);
-
-        static string Solutions(Question q) => string.Join(" · ", q.Fields!.Select(f => f.Solution));
-
-        string? Image(Question q) =>
-            ((q.Media ?? []).Concat(q.SolutionMedia ?? []).FirstOrDefault(m => m.Type == MediaType.Image)?.File
-                ?? q.Coloring ?? q.Hints?.SelectMany(h => h.Images ?? []).FirstOrDefault()) is { } file ? Url(categoryId, file) : null;
+        return new QuestionOptionsView(categoryId, quiz.Catalog[categoryId].Questions.Select(q => new QuestionOptionView(
+            q.Key,
+            q.Text ?? q.Kind.Summary,
+            q.Text is null ? q.SolutionText : q.Kind.SummaryAddsToText ? q.Kind.Summary : null,
+            FindImage(q) is { } file ? context.Url(file) : null,
+            played.Contains(q.Key))).ToArray());
     }
 
-    private static string Url(string categoryId, string file) => $"/media/{categoryId}/{Uri.EscapeDataString(file)}";
+    private static string? FindImage(Question q) =>
+        (q.Media ?? []).Concat(q.SolutionMedia ?? []).FirstOrDefault(m => m.Type == MediaType.Image)?.File
+            ?? q.Coloring ?? q.Hints?.SelectMany(h => h.Images ?? []).FirstOrDefault();
 
-    private static CategoryView ToView(Category c) => new(c.Id, c.Title, c.Subtitle, [.. c.Rules ?? [], $"Am Ende wird umgerechnet: Alles richtig ergibt {Scoreboard.CategoryWorth} Punkte."], c.Questions.Length);
+    private static CategoryView ToView(Category c) => new(
+        c.Id, c.Title, c.Subtitle,
+        [.. c.Rules ?? [], $"Am Ende wird umgerechnet: Alles richtig ergibt {Scoreboard.CategoryWorth} Punkte."], c.Questions.Length);
 
     private static QuestionView ToView(Category category, Question q, int hintsShown, bool showSolution, bool isMaster)
     {
-        string Url(string file) => ViewBuilder.Url(category.Id, file);
-        MediaView[] ToMedia(Media[]? media) => (media ?? []).Select(m => new MediaView(m.Type, Url(m.File))).ToArray();
-        ItemView[] ToItems(Item[] items, bool letters = false) => items.Select((item, i) => new ItemView(
-            letters ? ((char)('A' + i)).ToString() : (i + 1).ToString(),
-            item.Text, (item.Images ?? []).Select(Url).ToArray(), showSolution ? item.Name : null)).ToArray();
+        var context = new ViewContext(category.Id, showSolution);
+        MediaView[] ToMedia(Media[]? media) => (media ?? []).Select(m => new MediaView(m.Type, context.Url(m.File))).ToArray();
 
-        var points = Scoring.MaxPoints(q);
-        FieldView[] fields = q.Fields is not null
-            ? q.Fields.Select(f => new FieldView(f.Label, f.Points, showSolution ? f.Solution : null, f.Tolerance is not null)).ToArray()
-            : q.Matching is not null
-                ? points.Select((p, i) => new FieldView((i + 1).ToString(), p, null)).ToArray()
-            : q.Ordering is not null
-                ? [new FieldView("Reihenfolge", points[0], null)]
-                : points.Select((p, i) => new FieldView(i % 2 == 0 ? $"Gruppe {i / 2 + 1}" : $"{q.Grouping!.TitleLabel ?? "Gemeinsamkeit"} {i / 2 + 1}", p, null)).ToArray();
-
-        return new QuestionView(
-            q.Text, q.Cloze, ToMedia(q.Media), showSolution ? ToMedia(q.SolutionMedia) : [], showSolution ? q.YouTubeVideo : null,
-            fields, q.AnyOrder,
-            q.MatchBoard is not { } match ? null : new MatchingView(
-                ToItems(match.Prompts), ToItems(match.Options, letters: true),
-                match.Solutions.Select(s => s.Length).ToArray(), showSolution ? match.Solutions : null),
-            q.GroupBoard is not { } board ? null : new GroupingView(
-                ToItems(board.Items), board.Solutions.Length, board.Items.Length / board.Solutions.Length, q.Grouping!.TitleLabel,
-                showSolution ? q.Grouping.Groups.Select((g, i) => new GroupSolutionView(g.Title, board.Solutions[i], g.Image is null ? null : Url(g.Image))).ToArray() : null),
-            q.OrderBoard is not { } order ? null : new OrderingView(ToItems(order.Items, letters: true), showSolution ? order.Solution : null),
-            q.Hints is null ? null : new HintsView(
-                ToItems(showSolution ? q.Hints : q.Hints.Take(hintsShown).ToArray()), hintsShown, q.Hints.Length,
-                Math.Max(0, points.Max() - (hintsShown - 1)), q.AutoHints),
-            q.Coloring is null ? null : Url(q.Coloring),
-            showSolution ? q.SolutionText : null,
-            isMaster ? q.Note : null);
+        return q.Kind.AddTo(new QuestionView(q.Text, q.Cloze, ToMedia(q.Media), q.AnyOrder)
+        {
+            SolutionMedia = showSolution ? ToMedia(q.SolutionMedia) : [],
+            SolutionVideo = showSolution ? q.YouTubeVideo : null,
+            SolutionText = showSolution ? q.SolutionText : null,
+            Hints = q.Hints is null ? null : new HintsView(
+                context.ToViews(showSolution ? q.Hints : q.Hints.Take(hintsShown).ToArray()), hintsShown, q.Hints.Length,
+                Math.Max(0, q.Kind.MaxPoints.Max() - (hintsShown - 1)), q.AutoHints),
+            Note = isMaster ? q.Note : null,
+        }, context);
     }
 }

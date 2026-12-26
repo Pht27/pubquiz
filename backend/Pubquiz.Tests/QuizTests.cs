@@ -509,22 +509,22 @@ public class ScoringTests
     {
         var question = new Question(Matching: new Matching(
             [new(new("Kind 1"), [new("Mama"), new("Papa")]), new(new("Kind 2"), [new("Oma")])], [new("Fremder")]));
-        var board = question.MatchBoard!;
+        var board = MatchBoard.From(question.Matching!);
         Assert.Equal(4, board.Options.Length);
 
         var wrong = board.Options.ToList().FindIndex(o => o.Text == "Fremder");
-        Assert.Equal([2, 0], Scoring.Suggest(question, [Indexes(board.Solutions[0]), $"{wrong},{board.Solutions[1][0]}"], 1));
-        Assert.Equal([1, 1], Scoring.Suggest(question, [$"{board.Solutions[0][1]}", Indexes(board.Solutions[1])], 1));
-        Assert.Equal([0, 0], Scoring.Suggest(question, ["", "x"], 1));
+        Assert.Equal([2, 0], question.Kind.Suggest([Indexes(board.Solutions[0]), $"{wrong},{board.Solutions[1][0]}"], 1));
+        Assert.Equal([1, 1], question.Kind.Suggest([$"{board.Solutions[0][1]}", Indexes(board.Solutions[1])], 1));
+        Assert.Equal([0, 0], question.Kind.Suggest(["", "x"], 1));
     }
 
     [Fact]
     public void Any_order_accepts_swapped_answers_but_each_only_once()
     {
         var question = new Question([new("1", "Markus Söder", ["Söder"]), new("2", "Robert Habeck")], AnyOrder: true);
-        Assert.Equal([1, 1], Scoring.Suggest(question, ["Robert Habeck", "Söder"], 1));
-        Assert.Equal([1, 0], Scoring.Suggest(question, ["Söder", "Markus Söder"], 1));
-        Assert.Equal([0, 1], Scoring.Suggest(question, ["", "Söder"], 1));
+        Assert.Equal([1, 1], question.Kind.Suggest(["Robert Habeck", "Söder"], 1));
+        Assert.Equal([1, 0], question.Kind.Suggest(["Söder", "Markus Söder"], 1));
+        Assert.Equal([0, 1], question.Kind.Suggest(["", "Söder"], 1));
     }
 
     [Fact]
@@ -532,13 +532,13 @@ public class ScoringTests
     {
         var question = new Question(Grouping: new Grouping(
             [new("Farben", [new("rot"), new("blau"), new("gelb")]), new("Tiere", [new("Hund"), new("Katze"), new("Maus")])]));
-        var colors = question.GroupBoard!.Solutions[0];
-        var animals = question.GroupBoard.Solutions[1];
+        var colors = GroupBoard.From(question.Grouping!).Solutions[0];
+        var animals = GroupBoard.From(question.Grouping!).Solutions[1];
 
-        Assert.Equal([1, 1, 1, 0], Scoring.Suggest(question, [Indexes(animals), "Tier", Indexes(colors), "Autos"], 1));
-        Assert.Equal([1, 1, 0, 0], Scoring.Suggest(question, [Indexes(colors), "Farben", Indexes(colors), "Farben"], 1));
+        Assert.Equal([1, 1, 1, 0], question.Kind.Suggest([Indexes(animals), "Tier", Indexes(colors), "Autos"], 1));
+        Assert.Equal([1, 1, 0, 0], question.Kind.Suggest([Indexes(colors), "Farben", Indexes(colors), "Farben"], 1));
         // Two of three are enough to recognize what the title refers to.
-        Assert.Equal([0, 1, 0, 0], Scoring.Suggest(question, [$"{colors[0]},{colors[1]},{animals[0]}", "Farben", "", ""], 1));
+        Assert.Equal([0, 1, 0, 0], question.Kind.Suggest([$"{colors[0]},{colors[1]},{animals[0]}", "Farben", "", ""], 1));
     }
 
     [Theory]
@@ -553,20 +553,25 @@ public class ScoringTests
     public void Order_loses_a_point_for_each_item_in_the_way(string answer, double expected)
     {
         var question = new Question(Ordering: "ABCDE".Select(c => new Item(c.ToString())).ToArray());
-        var items = question.OrderBoard!.Items.Select(i => i.Text![0]).ToList();
-        Assert.Equal([4], Scoring.MaxPoints(question));
-        Assert.Equal([expected], Scoring.Suggest(question, [string.Join(',', answer.Select(c => items.IndexOf(c)))], 1));
+        var items = OrderBoard.From(question.Ordering!).Items.Select(i => i.Text![0]).ToList();
+        Assert.Equal([4], question.Kind.MaxPoints);
+        Assert.Equal([expected], question.Kind.Suggest([string.Join(',', answer.Select(c => items.IndexOf(c)))], 1));
     }
 
     [Theory]
-    [InlineData("2,0,3,1", new[] { 2, 0, 3, 1 })]
-    [InlineData("1,2,0,3", new[] { 2, 0, 3 })] // only 1 is out of place
-    [InlineData("1,3,0,2", new[] { 1 })]
-    [InlineData("2,1", new[] { 2, 1 })]
-    [InlineData("9,2,9,1", new[] { 2, 1 })] // does not exist
-    [InlineData("", new int[0])]
-    public void Finds_the_items_in_order(string answer, int[] expected) =>
-        Assert.Equal(expected, Scoring.ItemsInOrder(new OrderBoard([], [2, 0, 3, 1]), answer));
+    [InlineData("ABCD", "ABCD")]
+    [InlineData("DABC", "ABC")] // only D is out of place
+    [InlineData("DCBA", "D")]
+    [InlineData("AD", "AD")]
+    [InlineData("?A?D", "AD")] // does not exist
+    [InlineData("", "")]
+    public void Finds_the_items_in_order(string answer, string expected)
+    {
+        var question = new Question(Ordering: "ABCD".Select(c => new Item(c.ToString())).ToArray());
+        var items = string.Concat(OrderBoard.From(question.Ordering!).Items.Select(i => i.Text));
+        var value = string.Join(',', answer.Select(c => c == '?' ? 9 : items.IndexOf(c)));
+        Assert.Equal(expected, string.Concat(question.Kind.ItemsInOrder([value])!.Select(i => items[i])));
+    }
 
     [Fact]
     public void Teams_see_which_items_were_in_order_only_with_the_points()
@@ -577,12 +582,12 @@ public class ScoringTests
         var team = quiz.Join("Team");
         quiz.SetCategories(["a"]);
         while (quiz.State.Phase != Phase.Question) quiz.Next(quiz.Step);
-        quiz.Submit(team.Id, "a", 0, [Indexes(question.OrderBoard!.Solution)]);
+        quiz.Submit(team.Id, "a", 0, [Indexes(OrderBoard.From(question.Ordering!).Solution)]);
         int[]? InOrder() => new ViewBuilder(quiz, new HashSet<string>(), DateTimeOffset.UtcNow).Build(Role.Team, team.Id).Answers[0].InOrder;
 
         Assert.Null(InOrder());
         while (quiz.State.Phase != Phase.Reveal) quiz.Next(quiz.Step);
-        Assert.Equal(question.OrderBoard.Solution, InOrder());
+        Assert.Equal(OrderBoard.From(question.Ordering!).Solution, InOrder());
     }
 
     [Fact]
@@ -655,7 +660,7 @@ public class ScoringTests
     [InlineData("1993", 1, 0)]
     [InlineData("", 1, 0)]
     public void Years_may_be_slightly_off(string answer, int hints, double expected) =>
-        Assert.Equal([expected], Scoring.Suggest(new Question([new Field("Jahr", "1996", Points: 3, Tolerance: 2)]), [answer], hints));
+        Assert.Equal([expected], new Question([new Field("Jahr", "1996", Points: 3, Tolerance: 2)]).Kind.Suggest([answer], hints));
 
     [Fact]
     public void Item_names_and_solutions_stay_hidden()
@@ -716,7 +721,7 @@ public class ColorMatcherTests
     [InlineData("#ffffff", "", 0)]
     [InlineData("#ffffff", "weiß", 0)]
     public void Similar_colors_get_points(string solution, string answer, double expected) =>
-        Assert.Equal([expected * 2], Scoring.Suggest(new Question([new Field("x", solution, Points: 2)], Coloring: "x.svg"), [answer], 1));
+        Assert.Equal([expected * 2], new Question([new Field("x", solution, Points: 2)], Coloring: "x.svg").Kind.Suggest([answer], 1));
 }
 
 public class ContentTests
@@ -744,6 +749,45 @@ public class ContentTests
                 $$"""{ "title": "A", "questions": [{ "grouping": { "groups": [{ "title": "X", "items": {{first}} }, { "title": "Y", "items": {{second}} }] } }] }""");
             if (valid) Assert.Single(ContentLoader.Load(root.FullName));
             else Assert.Contains("equally large", Assert.Throws<InvalidDataException>(() => ContentLoader.Load(root.FullName)).Message);
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
+    [Theory]
+    [InlineData("""{ "text": "Leer" }""", "exactly one of")]
+    [InlineData("""{ "fields": [{ "label": "A", "solution": "B" }], "ordering": ["A", "B"] }""", "exactly one of")]
+    [InlineData("""{ "fields": [] }""", "no fields")]
+    [InlineData("""{ "fields": [{ "label": "Jahr", "solution": "früher", "tolerance": 2 }] }""", "whole number")]
+    [InlineData("""{ "ordering": ["A", "B"], "hints": ["C"] }""", "hints need")]
+    [InlineData("""{ "fields": [{ "label": "A", "solution": "B" }], "autoHints": true }""", "autoHints needs hints")]
+    [InlineData("""{ "fields": [{ "label": "A", "solution": "B" }], "solutionVideo": "https://example.com" }""", "not a YouTube link")]
+    [InlineData("""{ "fields": [{ "label": "A", "solution": "B" }], "cloze": "Ohne" }""", "cloze needs gaps")]
+    [InlineData("""{ "fields": [{ "label": "A", "solution": "B" }], "cloze": "___ und ___" }""", "cloze needs gaps")]
+    [InlineData("""{ "fields": [{ "label": "A", "solution": "B" }], "media": [{ "type": "image", "file": "fehlt.jpg" }] }""", "fehlt.jpg is missing")]
+    [InlineData("""{ "fields": [{ "label": "A", "solution": "#000000" }], "coloring": "fehlt.svg" }""", "fehlt.svg is missing")]
+    [InlineData("""{ "fields": [{ "label": "A", "solution": "schwarz" }], "coloring": "bild.svg" }""", "coloring needs fields")]
+    [InlineData("""{ "ordering": ["A", "B"], "coloring": "bild.svg" }""", "coloring needs fields")]
+    [InlineData("""{ "fields": [{ "label": "A", "solution": "#000000" }, { "label": "B", "solution": "#000000" }], "coloring": "bild.svg" }""", "no area 2")]
+    [InlineData("""{ "matching": { "pairs": [] } }""", "matching needs pairs")]
+    [InlineData("""{ "matching": { "pairs": [{ "prompt": "A", "answers": [] }] } }""", "matching needs pairs")]
+    [InlineData("""{ "matching": { "pairs": [{ "prompt": { "name": "A" }, "answers": ["B"] }] } }""", "neither text nor images")]
+    [InlineData("""{ "matching": { "pairs": [{ "prompt": { "images": ["fehlt.png"] }, "answers": ["B"] }] } }""", "fehlt.png is missing")]
+    [InlineData("""{ "grouping": { "groups": [] } }""", "grouping needs groups")]
+    [InlineData("""{ "grouping": { "groups": [{ "title": "X", "items": ["A"] }, { "title": "Y", "items": ["A"] }] } }""", "all different")]
+    [InlineData("""{ "grouping": { "groups": [{ "title": "X", "items": ["A"], "image": "fehlt.png" }] } }""", "fehlt.png is missing")]
+    [InlineData("""{ "ordering": ["A"] }""", "at least two items")]
+    [InlineData("""{ "ordering": ["A", "A"] }""", "at least two items")]
+    public void Explains_problems_with_the_content(string question, string problem)
+    {
+        var root = Directory.CreateTempSubdirectory("pubquiz-test-");
+        try
+        {
+            var folder = root.CreateSubdirectory("a").FullName;
+            File.WriteAllText(Path.Combine(folder, "bild.svg"), """<svg><path data-area="1" fill="var(--c1, #999)"/></svg>""");
+            File.WriteAllText(Path.Combine(folder, "category.json"), $$"""{ "title": "A", "questions": [{{question}}] }""");
+            var message = Assert.Throws<InvalidDataException>(() => ContentLoader.Load(root.FullName)).Message;
+            Assert.Contains("content/a/category.json: question 1:", message);
+            Assert.Contains(problem, message);
         }
         finally { root.Delete(recursive: true); }
     }

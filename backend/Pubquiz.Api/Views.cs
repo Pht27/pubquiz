@@ -18,8 +18,21 @@ public record OrderingView(ItemView[] Items, int[]? Solution);
 /// </summary>
 public record HintsView(ItemView[] Items, int Shown, int Total, double Worth, bool Auto);
 public record MediaView(MediaType Type, string Url);
-public record QuestionView(string? Text, string? Cloze, MediaView[] Media, MediaView[] SolutionMedia, YouTubeVideo? SolutionVideo,
-    FieldView[] Fields, bool AnyOrder, MatchingView? Matching, GroupingView? Grouping, OrderingView? Ordering, HintsView? Hints, string? Coloring, string? SolutionText, string? Note);
+public record QuestionView(string? Text, string? Cloze, MediaView[] Media, bool AnyOrder)
+{
+    public MediaView[] SolutionMedia { get; init; } = [];
+    public YouTubeVideo? SolutionVideo { get; init; }
+    public string? SolutionText { get; init; }
+    public HintsView? Hints { get; init; }
+    public string? Note { get; init; }
+
+    // Set by the kind of the question; Fields has one entry per slot.
+    public FieldView[] Fields { get; init; } = [];
+    public MatchingView? Matching { get; init; }
+    public GroupingView? Grouping { get; init; }
+    public OrderingView? Ordering { get; init; }
+    public string? Coloring { get; init; }
+}
 public record TimerView(double RemainingMs, double TotalMs);
 /// <summary><paramref name="InOrder"/>: for ordering, the chosen items that are in the right order among themselves.</summary>
 public record AnswerView(string TeamId, string[] Values, double[] Points, bool[] Graded, int[]? InOrder);
