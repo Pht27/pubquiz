@@ -73,8 +73,8 @@ Weihnachtswahnsinn ist nicht dabei [fest].
 
 ### Evtl. dabei, als Vorschlag umgesetzt
 
-**Jeder kann kochen.** Vorschlag: Die Zutaten werden in 4 Stufen aufgedeckt, von unscheinbar bis verräterisch.
-Es zählt die Stufe, in der ein Team seine Antwort zuletzt geändert hat: Stufe 1 bringt 4 Punkte, Stufe 4 noch 1 Punkt, falsch 0.
+**Jeder kann kochen!** [fest] Eine Runde Gruppieren: neun Kernzutaten in drei Gruppen teilen und das Gericht nennen.
+Dann zwei Runden Zuordnen: drei Gerichte ihrem Herkunftsland zuordnen, drei Länder sind Köder.
 
 **Eltern gesucht.** Bisher: Mischbild zweier Promis, 90 Sekunden, 1 Punkt je Elternteil.
 [fest] Pro Baby zwei Textfelder für die Namen der Eltern, die Reihenfolge ist egal. Die Auflösung zeigt die Fotos.
@@ -83,7 +83,7 @@ Es zählt die Stufe, in der ein Team seine Antwort zuletzt geändert hat: Stufe 
 
 - Eingaben: Freitext mit 1 bis n Feldern, Zuordnen, Gruppieren, Ausmalen
 - Medien auf der Leinwand: Bild, Audio, Video, Text
-- Stufenweises Aufdecken: „Jeder kann kochen“, Weltgeschehen, Louvre at Home
+- Stufenweises Aufdecken: Weltgeschehen, Louvre at Home
 
 ## Nicht in der ersten Version
 

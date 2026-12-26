@@ -1,62 +1,206 @@
 {
-  "title": "Jeder kann kochen",
-  "subtitle": "Welches Gericht ist das?",
-  "unfinished": true,
+  "title": "Jeder kann kochen!",
+  "subtitle": "Wie gut kennt ihr euch in der Küche aus?",
   "rules": [
-    "Die Zutaten werden in vier Stufen aufgedeckt.",
-    "Eine richtige Antwort bringt 4 Punkte, mit jeder weiteren Stufe einen weniger.",
-    "Es zählt der Zeitpunkt eurer letzten Änderung. Falsch sind 0 Punkte."
+    "Erst bildet ihr aus neun Zutaten drei Dreiergruppen und nennt das Gericht: je 1 Punkt für Gruppe und Gericht.",
+    "Danach ordnet ihr Gerichte ihrem Herkunftsland zu: 1 Punkt pro richtigem Land. Drei Länder bleiben übrig."
   ],
-  "seconds": 120,
+  "seconds": 90,
   "questions": [
     {
-      "hints": [
-        "Eier, Zucker",
-        "Mehl, Speisestärke, Backpulver",
-        "Butter, Vanillepudding",
-        "Rotes Gelee, Krokant, Belegkirschen"
-      ],
-      "fields": [
-        {
-          "label": "Gericht",
-          "solution": "Frankfurter Kranz",
-          "points": 4
-        }
-      ]
+      "text": "Welche Kernzutaten gehören zum selben Gericht?",
+      "seconds": 120,
+      "grouping": {
+        "titleLabel": "Gericht",
+        "groups": [
+          {
+            "title": "Tafelspitz",
+            "accepted": [
+              "Wiener Tafelspitz"
+            ],
+            "items": [
+              "Rinderhüfte",
+              "Gemüsebrühe",
+              "Meerrettichsoße"
+            ]
+          },
+          {
+            "title": "Speckkuchen",
+            "accepted": [
+              "Hessischer Speckkuchen"
+            ],
+            "items": [
+              "Speck",
+              "Paniermehl",
+              "Sauerteig"
+            ]
+          },
+          {
+            "title": "Käsespätzle",
+            "accepted": [
+              "Kässpätzle",
+              "Kässpatzen",
+              "Käsespatzen",
+              "Allgäuer Käsespätzle"
+            ],
+            "items": [
+              "Spätzle",
+              "Bergkäse",
+              "Röstzwiebeln"
+            ]
+          }
+        ]
+      }
     },
     {
-      "hints": [
-        "Salz, Chili",
-        "Süßkartoffel, Mais",
-        "Rote Zwiebel, Koriander",
-        "Limettensaft, roher Fisch"
-      ],
-      "fields": [
-        {
-          "label": "Gericht",
-          "solution": "Ceviche",
-          "points": 4
-        }
-      ]
+      "text": "Woher kommen diese Gerichte traditionell?",
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "text": "Pho",
+              "images": [
+                "pho.jpg"
+              ]
+            },
+            "answers": [
+              {
+                "text": "Vietnam",
+                "images": [
+                  "vn.svg"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Ceviche",
+              "images": [
+                "ceviche.jpg"
+              ]
+            },
+            "answers": [
+              {
+                "text": "Peru",
+                "images": [
+                  "pe.svg"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Bibimbap",
+              "images": [
+                "bibimbap.jpg"
+              ]
+            },
+            "answers": [
+              {
+                "text": "Südkorea",
+                "images": [
+                  "kr.svg"
+                ]
+              }
+            ]
+          }
+        ],
+        "distractors": [
+          {
+            "text": "China",
+            "images": [
+              "cn.svg"
+            ]
+          },
+          {
+            "text": "Japan",
+            "images": [
+              "jp.svg"
+            ]
+          },
+          {
+            "text": "Ägypten",
+            "images": [
+              "eg.svg"
+            ]
+          }
+        ]
+      }
     },
     {
-      "hints": [
-        "Wasser, Salz, Zucker",
-        "Zwiebel, Ingwer",
-        "Sternanis, Zimt, Rinderknochen",
-        "Reisnudeln, Limette, Thai-Basilikum"
-      ],
-      "fields": [
-        {
-          "label": "Gericht",
-          "solution": "Pho",
-          "points": 4,
-          "accepted": [
-            "Pho Bo",
-            "Vietnamesische Nudelsuppe"
-          ]
-        }
-      ]
+      "text": "Woher kommen diese Gerichte traditionell?",
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "text": "Injera",
+              "images": [
+                "injera.jpg"
+              ]
+            },
+            "answers": [
+              {
+                "text": "Äthiopien",
+                "images": [
+                  "et.svg"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Köttbullar",
+              "images": [
+                "koettbullar.jpg"
+              ]
+            },
+            "answers": [
+              {
+                "text": "Schweden",
+                "images": [
+                  "se.svg"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Enchilada",
+              "images": [
+                "enchilada.jpg"
+              ]
+            },
+            "answers": [
+              {
+                "text": "Mexiko",
+                "images": [
+                  "mx.svg"
+                ]
+              }
+            ]
+          }
+        ],
+        "distractors": [
+          {
+            "text": "Dänemark",
+            "images": [
+              "dk.svg"
+            ]
+          },
+          {
+            "text": "Togo",
+            "images": [
+              "tg.svg"
+            ]
+          },
+          {
+            "text": "Jamaika",
+            "images": [
+              "jm.svg"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

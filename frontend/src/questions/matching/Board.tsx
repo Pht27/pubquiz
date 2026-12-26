@@ -16,7 +16,7 @@ export function MatchingBoard({ matching }: { matching: Matching }) {
         {prompts.map((prompt, i) => (
           <li key={prompt.label} className={cell}>
             <Label>{prompt.label}</Label>
-            <ItemContent item={prompt} imageClass={large ? 'h-[20vh]' : 'h-[7vh]'} />
+            <ItemContent item={prompt} imageClass={!large ? 'h-[7vh]' : prompt.text ? 'h-[14vh]' : 'h-[20vh]'} />
             <span className="text-muted" aria-hidden>
               →
             </span>
@@ -38,7 +38,7 @@ export function MatchingBoard({ matching }: { matching: Matching }) {
           {items.map((item) => (
             <li key={item.label} className={cell}>
               <Label>{item.label}</Label>
-              <ItemContent item={item} imageClass={item.text ? 'h-[8vh]' : imageClass(item.images.length)} />
+              <ItemContent item={item} imageClass={!item.text ? imageClass(item.images.length) : large && items === prompts ? 'h-[16vh]' : 'h-[8vh]'} />
             </li>
           ))}
         </ul>

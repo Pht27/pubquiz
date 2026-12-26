@@ -26,9 +26,9 @@ export function GroupingBoard({ grouping }: { grouping: Grouping }) {
       </ul>
     )
   return (
-    <ul className="grid min-h-0 flex-1 auto-rows-fr gap-5" style={{ gridTemplateColumns: `repeat(${groupSize}, 1fr)` }}>
+    <ul className="grid min-h-0 flex-1 auto-rows-fr gap-5" style={{ gridTemplateColumns: `repeat(${groupSize}, minmax(0, 1fr))` }}>
       {items.map((item) => (
-        <li key={item.label} className="border-rail bg-bar flex min-h-0 items-center gap-4 rounded-xl border-2 p-5 text-5xl font-bold">
+        <li key={item.label} className="border-rail bg-bar flex min-h-0 items-center gap-4 rounded-xl border-2 p-5 text-[min(3rem,2.7vw)] font-bold">
           <Label>{item.label}</Label>
           <ItemContent item={item} imageClass="h-[19vh]" />
         </li>
