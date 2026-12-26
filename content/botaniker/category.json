@@ -114,17 +114,17 @@
           {
             "prompt": {
               "images": [
-                "orange.jpg"
+                "avocado.jpg"
               ]
             },
             "answers": [
-              "Orange"
+              "Avocado"
             ]
           }
         ],
         "distractors": [
           "Lorbeer",
-          "Avocado"
+          "Orange"
         ]
       }
     },
