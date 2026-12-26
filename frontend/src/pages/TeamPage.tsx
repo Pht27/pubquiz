@@ -4,6 +4,7 @@ import { ItemContent } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
 import { ColoringInput, Swatch } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
+import { Review } from '../components/Review'
 import { rankTeams } from '../components/Standings'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
 import { formatPoints, pickOptions, pointsLabel } from '../lib/format'
@@ -117,11 +118,17 @@ function TeamContent(props: { view: ReceivedView; teamId: string; connected: boo
     case 'final': {
       const ranked = rankTeams(view.teams)
       const own = ranked.find((t) => t.id === teamId)!
+      const title = view.phase === 'final' && own.rank === 1 ? 'Gewonnen!' : `Platz ${own.rank}`
+      const text = `Ihr habt ${pointsLabel(own.total)}.`
+      if (!view.review?.categories.length) return <Message title={title} text={text} />
       return (
-        <Message
-          title={view.phase === 'final' && own.rank === 1 ? 'Gewonnen!' : `Platz ${own.rank}`}
-          text={`Ihr habt ${pointsLabel(own.total)}.`}
-        />
+        <>
+          <section className="space-y-3 py-6 text-center">
+            <h1 className="font-display text-brass text-4xl">{title}</h1>
+            <p className="text-xl">{text}</p>
+          </section>
+          <Review {...view.review} />
+        </>
       )
     }
   }

@@ -35,7 +35,7 @@ Rahmen: 2 bis 3 Teams, wenig Vorlaufzeit. Ein durchgängig spielbarer Ablauf geh
 2. [fest] Kapitäne treten bei und geben einen Teamnamen an. [Vorschlag] Die Leinwand zeigt dafür einen QR-Code.
 3. [Vorschlag] Je Kategorie: Regeln → alle Fragen → Bewertung → Auflösung → Zwischenstand. [fest] Aufgelöst wird gesammelt am Ende der Kategorie.
 4. [Vorschlag] Je Frage: Frage zeigen → Timer starten → Eingabe gesperrt. Bei Ablauf zählt der letzte Stand. Der Quizmaster kann verlängern oder früher beenden.
-5. [fest] Am Ende Siegerehrung.
+5. [fest] Am Ende Siegerehrung. Danach sieht jedes Team auf dem Handy seine genaue Auswertung: alle Fragen mit eigener Antwort, Lösung und Punkten. [Vorschlag] Die Antworten der anderen Teams sieht es dort nicht.
 6. [fest] Sounds auf der Leinwand: Intro beim Start, Denk-Musik während des Timers (nicht bei Fragen mit eigenem Ton), Lock In 1 beim Schließen der Eingabe, Lock In 2 bei der Bewertung, Sieger bei der Siegerehrung. Der Quizmaster kann sie auch selbst auslösen und stoppen.
 
 ## Bewertung [Vorschlag]

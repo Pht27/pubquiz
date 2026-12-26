@@ -72,6 +72,35 @@ public class QuizTests
     }
 
     [Fact]
+    public void Teams_review_their_own_answers_at_the_end()
+    {
+        var team = StartAtFirstQuestion();
+        var other = quiz.Join("Andere");
+        quiz.Submit(team.Id, "a", 0, ["Madrid"]);
+        quiz.Submit(other.Id, "a", 0, ["Rom"]);
+        quiz.Grade(team.Id, "a", 1, 0, 0.5);
+        quiz.Adjust(team.Id, 2);
+        QuizView View(Role role, string? id = null) => ViewBuilder.Build(quiz, new HashSet<string>(), time.Now, role, id);
+
+        while (quiz.State.Phase != Phase.Final)
+        {
+            Assert.Null(View(Role.Team, team.Id).Review);
+            quiz.Next(quiz.Step);
+        }
+        Assert.Null(View(Role.Screen).Review);
+
+        var review = View(Role.Team, team.Id).Review!;
+        var category = Assert.Single(review.Categories); // nobody answered anything in b
+        Assert.Equal(("a", 1.5, 3), (category.Category.Id, category.Points, category.MaxPoints));
+        Assert.Equal(["Madrid"], category.Questions[0].Answer.Values);
+        Assert.Equal("Madrid", category.Questions[0].Question.Fields[0].Solution);
+        Assert.Equal([0.5, 0], category.Questions[1].Answer.Points);
+        Assert.Equal(quiz.Total(team), review.Categories.Sum(c => c.Points) + review.Adjustment);
+
+        Assert.Equal(["Rom"], View(Role.Team, other.Id).Review!.Categories[0].Questions[0].Answer.Values);
+    }
+
+    [Fact]
     public void Templates_restore_the_setup_and_skip_missing_content()
     {
         quiz.SetCategories(["b", "a"]);

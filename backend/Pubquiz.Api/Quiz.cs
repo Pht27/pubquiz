@@ -176,7 +176,7 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         SelectQuestions(categoryId, [.. others, .. selected ? new[] { key } : []]);
     }
 
-    private bool HasAnswers(string categoryId) => state.Answers.Keys.Any(k => k.StartsWith(categoryId + "/"));
+    public bool HasAnswers(string categoryId) => state.Answers.Keys.Any(k => k.StartsWith(categoryId + "/"));
 
     // ---- Templates ----
 

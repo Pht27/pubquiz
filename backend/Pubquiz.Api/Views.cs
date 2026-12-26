@@ -17,11 +17,15 @@ public record GroupingView(ItemView[] Items, int GroupCount, int GroupSize, stri
 public record HintsView(ItemView[] Items, int Shown, int Total, double Worth, bool Auto);
 public record MediaView(MediaType Type, string Url);
 public record QuestionView(string? Text, string? Cloze, MediaView[] Media, MediaView[] SolutionMedia, YouTubeVideo? SolutionVideo,
-    FieldView[] Fields, MatchingView? Matching, GroupingView? Grouping, HintsView? Hints, string? Coloring, string? SolutionText, string? Note);
+    FieldView[] Fields, bool AnyOrder, MatchingView? Matching, GroupingView? Grouping, HintsView? Hints, string? Coloring, string? SolutionText, string? Note);
 public record TimerView(double RemainingMs, double TotalMs);
 public record AnswerView(string TeamId, string[] Values, double[] Points, bool[] Graded);
 public record TeamView(string Id, string Name, bool Connected, bool HasAnswered, double Total, double CategoryPoints);
 public record GradingView(int QuestionIndex, QuestionView Question, AnswerView[] Answers);
+public record QuestionReviewView(QuestionView Question, AnswerView Answer);
+public record CategoryReviewView(CategoryView Category, double Points, double MaxPoints, QuestionReviewView[] Questions);
+/// <summary>A team's own answers to everything that was played. <paramref name="Adjustment"/> is the quizmaster's manual correction.</summary>
+public record ReviewView(CategoryReviewView[] Categories, double Adjustment);
 /// <summary><paramref name="Selected"/>: whether the question is played in this quiz.</summary>
 public record QuestionOptionView(string Key, string Title, string? Detail, string? Image, bool Selected);
 public record QuestionOptionsView(string CategoryId, QuestionOptionView[] Questions);
@@ -48,6 +52,7 @@ public record QuizView(
     SoundCommand? SoundCommand,
     TeamView[] Teams,
     AnswerView[] Answers,
+    ReviewView? Review,
     MasterView? Master);
 
 public static class ViewBuilder
@@ -72,6 +77,14 @@ public static class ViewBuilder
                 withPoints ? answer?.Points.Select(p => p is not null).ToArray() ?? points.Select(_ => false).ToArray() : []);
         }
 
+        // Skips categories without any answer: they were jumped over, or left when the quizmaster ended the quiz early.
+        ReviewView BuildReview(Team team) => new(
+            state.CategoryIds.Where(quiz.HasAnswers).Select(quiz.Played).Select(c => new CategoryReviewView(
+                ToView(c), quiz.CategoryPoints(c.Id, team.Id), c.Questions.Sum(q => Scoring.MaxPoints(q).Sum()),
+                c.Questions.Select((q, i) => new QuestionReviewView(
+                    ToView(c, q, quiz.HintsShown(c.Id, i), true, false), BuildAnswer(c.Id, i, team, true))).ToArray())).ToArray(),
+            team.Adjustment);
+
         // Teams see their own answer while a question runs; everybody sees all answers during the reveal.
         AnswerView[] answers = quiz.Question is null ? [] : state.Teams
             .Where(t => showSolution || (role == Role.Team && t.Id == teamId))
@@ -94,6 +107,7 @@ public static class ViewBuilder
                 quiz.Total(t),
                 category is null ? 0 : quiz.CategoryPoints(category.Id, t.Id))).ToArray(),
             answers,
+            role == Role.Team && state.Phase == Phase.Final && state.Teams.Find(t => t.Id == teamId) is { } own ? BuildReview(own) : null,
             !isMaster ? null : new MasterView(
                 quiz.Catalog.Keys.Select(id => ToView(quiz.Played(id))).ToArray(),
                 state.Phase is Phase.Lobby or Phase.Picking ? quiz.Catalog.Keys.Select(id => ToOptions(quiz, id)).ToArray() : [],
@@ -149,7 +163,7 @@ public static class ViewBuilder
 
         return new QuestionView(
             q.Text, q.Cloze, ToMedia(q.Media), showSolution ? ToMedia(q.SolutionMedia) : [], showSolution ? q.YouTubeVideo : null,
-            fields,
+            fields, q.AnyOrder,
             q.MatchBoard is not { } match ? null : new MatchingView(
                 ToItems(match.Prompts), ToItems(match.Options, letters: true),
                 match.Solutions.Select(s => s.Length).ToArray(), showSolution ? match.Solutions : null),

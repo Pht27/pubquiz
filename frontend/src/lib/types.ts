@@ -69,6 +69,8 @@ export interface Question {
   solutionVideo: YouTubeVideo | null
   /** One entry per slot of an answer. */
   fields: Field[]
+  /** Each answer may be in any of the fields. */
+  anyOrder: boolean
   matching: Matching | null
   grouping: Grouping | null
   hints: Hints | null
@@ -83,6 +85,13 @@ export interface Answer {
   values: string[]
   points: number[]
   graded: boolean[]
+}
+
+export interface CategoryReview {
+  category: Category
+  points: number
+  maxPoints: number
+  questions: { question: Question; answer: Answer }[]
 }
 
 export interface Team {
@@ -149,6 +158,8 @@ export interface QuizView {
   soundCommand: SoundCommand | null
   teams: Team[]
   answers: Answer[]
+  /** The team's own answers to everything that was played; only for teams at the very end. */
+  review: { categories: CategoryReview[]; adjustment: number } | null
   master: {
     catalog: Category[]
     /** Only filled while categories can be chosen. */
