@@ -1,134 +1,172 @@
 {
   "title": "Botaniker benötigt!",
-  "subtitle": "Erkennt die Pflanze!",
+  "subtitle": "Welche Pflanze ist das?",
   "rules": [
-    "Was wächst hier?",
+    "Ihr seht drei Pflanzen und fünf Namen.",
+    "Ordnet jedem Bild den richtigen Namen zu. Zwei Namen bleiben übrig.",
     "1 Punkt pro richtiger Pflanze."
   ],
-  "seconds": 45,
+  "seconds": 60,
   "questions": [
     {
-      "media": [
-        {
-          "type": "image",
-          "file": "edelweiss.jpg"
-        }
-      ],
-      "fields": [
-        {
-          "label": "Pflanze",
-          "solution": "Edelweiß",
-          "accepted": [
-            "Alpen-Edelweiß"
-          ]
-        }
-      ]
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "images": [
+                "birke.jpg"
+              ]
+            },
+            "answers": [
+              "Birke"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "buche.jpg"
+              ]
+            },
+            "answers": [
+              "Buche"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "eiche.jpg"
+              ]
+            },
+            "answers": [
+              "Eiche"
+            ]
+          }
+        ],
+        "distractors": [
+          "Linde",
+          "Hainbuche"
+        ]
+      }
     },
     {
-      "media": [
-        {
-          "type": "image",
-          "file": "zitrone.jpg"
-        }
-      ],
-      "fields": [
-        {
-          "label": "Pflanze",
-          "solution": "Zitronenbaum",
-          "accepted": [
-            "Zitrone",
-            "Zitronen"
-          ]
-        }
-      ]
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "images": [
+                "edelweiss.jpg"
+              ]
+            },
+            "answers": [
+              "Edelweiß"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "krokus.jpg"
+              ]
+            },
+            "answers": [
+              "Krokus"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "hortensie.jpg"
+              ]
+            },
+            "answers": [
+              "Hortensie"
+            ]
+          }
+        ],
+        "distractors": [
+          "Herbstzeitlose",
+          "Rhododendron"
+        ]
+      }
     },
     {
-      "media": [
-        {
-          "type": "image",
-          "file": "kartoffel.jpg"
-        }
-      ],
-      "fields": [
-        {
-          "label": "Pflanze",
-          "solution": "Kartoffel",
-          "accepted": [
-            "Kartoffelpflanze"
-          ]
-        }
-      ]
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "images": [
+                "zitrone.jpg"
+              ]
+            },
+            "answers": [
+              "Zitrone"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "olive.jpg"
+              ]
+            },
+            "answers": [
+              "Olive"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "orange.jpg"
+              ]
+            },
+            "answers": [
+              "Orange"
+            ]
+          }
+        ],
+        "distractors": [
+          "Lorbeer",
+          "Avocado"
+        ]
+      }
     },
     {
-      "media": [
-        {
-          "type": "image",
-          "file": "zucchini.jpg"
-        }
-      ],
-      "fields": [
-        {
-          "label": "Pflanze",
-          "solution": "Zucchini",
-          "accepted": [
-            "Zucchinipflanze"
-          ]
-        }
-      ]
-    },
-    {
-      "media": [
-        {
-          "type": "image",
-          "file": "erdnuss.jpg"
-        }
-      ],
-      "fields": [
-        {
-          "label": "Pflanze",
-          "solution": "Erdnuss",
-          "accepted": [
-            "Erdnusspflanze"
-          ]
-        }
-      ]
-    },
-    {
-      "media": [
-        {
-          "type": "image",
-          "file": "birke.jpg"
-        }
-      ],
-      "fields": [
-        {
-          "label": "Pflanze",
-          "solution": "Birke",
-          "accepted": [
-            "Birkenblatt",
-            "Birkenbaum",
-            "Hängebirke"
-          ]
-        }
-      ]
-    },
-    {
-      "media": [
-        {
-          "type": "image",
-          "file": "aloe-vera.jpg"
-        }
-      ],
-      "fields": [
-        {
-          "label": "Pflanze",
-          "solution": "Aloe vera",
-          "accepted": [
-            "Aloe",
-            "Echte Aloe"
-          ]
-        }
-      ]
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "images": [
+                "kartoffel.jpg"
+              ]
+            },
+            "answers": [
+              "Kartoffel"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "zucchini.jpg"
+              ]
+            },
+            "answers": [
+              "Zucchini"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "erdnuss.jpg"
+              ]
+            },
+            "answers": [
+              "Erdnuss"
+            ]
+          }
+        ],
+        "distractors": [
+          "Tomate",
+          "Sojabohne"
+        ]
+      }
     }
   ]
 }

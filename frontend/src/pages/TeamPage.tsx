@@ -8,7 +8,7 @@ import { Review } from '../components/Review'
 import { JokerBadge, rankTeams } from '../components/Standings'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
 import { formatPoints, pickOptions, pointsLabel } from '../lib/format'
-import { formatSlot } from '../lib/answers'
+import { formatSlot, parseIndexes } from '../lib/answers'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type ReceivedView } from '../lib/useQuiz'
 import { useWakeLock } from '../lib/useWakeLock'
@@ -330,9 +330,15 @@ function OwnResult({ view, teamId }: { view: ReceivedView; teamId: string }) {
   const answer = view.answers.find((a) => a.teamId === teamId)
   const question = view.question!
   const { matching } = question
+  // The phone does not show the options during the reveal, so letters alone would say little.
+  const optionNames = (indexes: number[]) => indexes.map((o) => matching!.options[o].text ?? matching!.options[o].label).join(' + ')
+  const given = (slot: number) => {
+    const value = answer?.values[slot] ?? ''
+    return matching ? optionNames(parseIndexes(value)) : formatSlot(question, slot, value)
+  }
   const solution = (slot: number) =>
     matching?.solutions
-      ? [matching.prompts[slot].name, matching.solutions[slot].map((o) => matching.options[o].label).join(' + ')].filter(Boolean).join(': ')
+      ? [matching.prompts[slot].name, optionNames(matching.solutions[slot])].filter(Boolean).join(': ')
       : question.fields[slot].solution
   return (
     <section className="space-y-5">
@@ -342,7 +348,7 @@ function OwnResult({ view, teamId }: { view: ReceivedView; teamId: string }) {
           <p className="text-muted">{field.label}</p>
           {solution(i) && <p className="text-xl font-bold">{question.coloring ? <Swatch color={solution(i)} /> : solution(i)}</p>}
           <p className="flex justify-between gap-4">
-            <span className="min-w-0 break-words">Eure Antwort: {question.coloring ? <Swatch color={answer?.values[i]} /> : formatSlot(question, i, answer?.values[i] ?? '') || 'keine'}</span>
+            <span className="min-w-0 break-words">Eure Antwort: {question.coloring ? <Swatch color={answer?.values[i]} /> : given(i) || 'keine'}</span>
             <span className={`shrink-0 font-bold ${answer?.points[i] ? 'text-correct' : 'text-wrong'}`}>
               +{formatPoints(answer?.points[i] ?? 0)}
             </span>

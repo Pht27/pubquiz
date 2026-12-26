@@ -37,7 +37,7 @@ export function MatchingInput({ matching, values, disabled, onChange }: Props & 
           >
             <span className="flex items-center gap-2 text-lg">
               <Label>{prompt.label}</Label>
-              <ItemContent item={prompt} imageClass="h-14" />
+              <ItemContent item={prompt} imageClass={prompts.length <= 3 ? 'h-28' : 'h-14'} />
             </span>
             {chosen[i].map((option) => (
               <span key={option} className="flex items-center gap-2 pl-6 font-bold">

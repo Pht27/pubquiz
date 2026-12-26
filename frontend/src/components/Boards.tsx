@@ -22,7 +22,8 @@ export function MatchingBoard({ matching }: { matching: Matching }) {
   const { prompts, options, solutions } = matching
   // Few items get more room.
   const dense = options.length > 6
-  const imageClass = (count: number) => (count === 1 ? 'h-[14vh]' : count === 2 ? 'h-[9vh]' : 'h-[5vh]')
+  const large = prompts.length <= 3
+  const imageClass = (count: number) => (large && count === 1 ? 'h-[22vh]' : count === 1 ? 'h-[14vh]' : count === 2 ? 'h-[9vh]' : 'h-[5vh]')
   const cell = `border-rail bg-bar flex min-h-0 items-center gap-3 rounded-xl border-2 px-4 py-1 ${dense ? 'text-3xl' : 'text-4xl'}`
 
   if (solutions)
@@ -31,7 +32,7 @@ export function MatchingBoard({ matching }: { matching: Matching }) {
         {prompts.map((prompt, i) => (
           <li key={prompt.label} className={cell}>
             <Label>{prompt.label}</Label>
-            <ItemContent item={prompt} imageClass="h-[7vh]" />
+            <ItemContent item={prompt} imageClass={large ? 'h-[20vh]' : 'h-[7vh]'} />
             <span className="text-muted" aria-hidden>
               →
             </span>

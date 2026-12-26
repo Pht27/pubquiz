@@ -98,6 +98,7 @@ Beim Gruppieren kann `"titleLabel": "Land"` festlegen, was statt der Gemeinsamke
 Die Länderteile für `content/gespaltene-staaten` erzeugt `tools/gespaltene-staaten.py`.
 
 Quellen: Umrisse aus [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei), Flaggen aus [flag-icons](https://github.com/lipis/flag-icons) (MIT), Wortkurven aus dem Google Books Ngram Viewer.
+Pflanzenbilder von Wikimedia Commons: Buche und Eiche von AnRo0002 (CC0), Olive von Gandalf (gemeinfrei), Krokus von Giuseppe Cristiano (gemeinfrei), Hortensie von Ks aka 98 (freie Nutzung), Orange von [Zeynel Cebeci](https://commons.wikimedia.org/wiki/File:Orange_flowers_-_Portakal_%C3%A7i%C3%A7ekleri_02.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), alle verkleinert.
 
 ## Deployment
 
