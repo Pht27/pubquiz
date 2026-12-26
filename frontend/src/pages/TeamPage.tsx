@@ -4,11 +4,13 @@ import { ItemContent } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
 import { ColoringInput, Swatch } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { OrderingResult, Review } from '../components/Review'
-import { JokerBadge, rankTeams } from '../components/Standings'
+import { JokerBadge } from '../components/Standings'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
 import { formatPoints, pickOptions, pointsLabel } from '../lib/format'
 import { formatSlot, parseIndexes } from '../lib/answers'
+import { rankTeams } from '../lib/ranking'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type ReceivedView } from '../lib/useQuiz'
 import { useWakeLock } from '../lib/useWakeLock'
@@ -87,7 +89,9 @@ function Play({ code, teamId, onGone }: { code: string; teamId: string; onGone: 
           </span>
         )}
       </header>
-      <TeamContent view={view} teamId={teamId} connected={connected} callOrThrow={callOrThrow} />
+      <ErrorBoundary key={view.step}>
+        <TeamContent view={view} teamId={teamId} connected={connected} callOrThrow={callOrThrow} />
+      </ErrorBoundary>
     </main>
   )
 }

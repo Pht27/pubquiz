@@ -4,12 +4,14 @@ import { GroupingBoard, ItemContent, Label } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
 import { ColoringImage, Swatch } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { QuestionPicker, questionCountLabel } from '../components/QuestionPicker'
 import { JokerBadge } from '../components/Standings'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
 import { Templates } from '../components/Templates'
 import { formatSlot } from '../lib/answers'
 import { formatPoints, roundLabel } from '../lib/format'
+import { revealMedia } from '../lib/media'
 import type { Answer, Field, Matching, Question, Sound, Team } from '../lib/types'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type Call, type ReceivedView } from '../lib/useQuiz'
@@ -43,7 +45,9 @@ export function MasterPage() {
       </header>
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <main className="space-y-6">
-          <MasterContent view={view} call={call} />
+          <ErrorBoundary key={view.step}>
+            <MasterContent view={view} call={call} />
+          </ErrorBoundary>
         </main>
         <aside className="space-y-6">
           <Teams teams={view.teams} categoryId={view.category?.id} showAnswered={view.phase === 'question'} call={call} />
@@ -367,7 +371,8 @@ function HintControls({ question, call }: { question: Question; call: Call }) {
 
 function MediaControls({ question, isReveal, call }: { question: Question; isReveal: boolean; call: Call }) {
   const video = isReveal ? question.solutionVideo : null
-  if (!video && !question.media.some((m) => m.type !== 'image')) return null
+  const media = isReveal ? revealMedia(question) : question.media
+  if (!video && !media.some((m) => m.type !== 'image')) return null
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="font-semibold">{video ? 'YouTube auf der Leinwand:' : 'Auf der Leinwand:'}</span>

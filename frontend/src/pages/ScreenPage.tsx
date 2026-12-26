@@ -4,12 +4,15 @@ import { GroupingBoard, HintsBoard, MatchingBoard, OrderingBoard } from '../comp
 import { Cloze } from '../components/Cloze'
 import { ColoringImage } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
-import { JokerBadge, Standings, rankTeams } from '../components/Standings'
+import { ErrorBoundary } from '../components/ErrorBoundary'
+import { JokerBadge, Standings } from '../components/Standings'
 import { SoundPlayer } from '../components/SoundPlayer'
 import { Loading, Offline } from '../components/Status'
 import { YouTubePlayer } from '../components/YouTubePlayer'
 import { formatSlot, itemsInOrder, parseIndexes } from '../lib/answers'
 import { formatPoints, pickOptions, roundLabel } from '../lib/format'
+import { revealMedia } from '../lib/media'
+import { rankTeams } from '../lib/ranking'
 import type { Answer, Media, MediaCommand, Question } from '../lib/types'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type ReceivedView } from '../lib/useQuiz'
@@ -41,7 +44,9 @@ export function ScreenPage() {
     <main className="flex h-dvh flex-col gap-8 overflow-hidden px-16 py-10">
       <Offline connected={connected} />
       <SoundPlayer command={view.soundCommand} />
-      <ScreenContent view={view} />
+      <ErrorBoundary key={view.step}>
+        <ScreenContent view={view} />
+      </ErrorBoundary>
     </main>
   )
 }
@@ -287,7 +292,7 @@ function TeamAnswer({ question, answer }: { question: Question; answer: Answer }
 
 function RevealScreen({ view }: { view: ReceivedView }) {
   const question = view.question!
-  const media = question.solutionMedia.length > 0 ? question.solutionMedia : question.media
+  const media = revealMedia(question)
   return (
     <>
       <Heading view={view} prefix="Auflösung" />
@@ -319,9 +324,9 @@ function RevealScreen({ view }: { view: ReceivedView }) {
                   <dd className="text-5xl font-bold">{field.solution}</dd>
                 </div>
               ))}
-              {question.solutionText && <dd className="text-3xl">{question.solutionText}</dd>}
             </dl>
           )}
+          {question.solutionText && <p className="text-3xl">{question.solutionText}</p>}
         </div>
         <ul className={`shrink-0 space-y-4 ${question.matching ? 'w-1/3' : 'w-2/5'}`}>
           {view.answers.map((answer) => (

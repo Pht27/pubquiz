@@ -18,7 +18,7 @@ cd frontend && npm install && npm run dev     # Terminal 2, http://localhost:517
 
 Handys im selben WLAN erreichen die Seite über die „Network“-Adresse, die Vite ausgibt.
 
-Tests: `dotnet test backend/Pubquiz.Tests`
+Tests: `dotnet test backend/Pubquiz.Tests`, im Ordner `frontend/` außerdem `npm test` und `npm run lint`
 
 ## Fragen pflegen
 
