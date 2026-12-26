@@ -12,6 +12,12 @@ services:
     networks:
       - doko-net
     restart: unless-stopped
+    # Without a limit, the log grows until the next deployment.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
     deploy:
       resources:
         limits:

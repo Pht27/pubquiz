@@ -8,3 +8,7 @@ export const pointsLabel = (points: number) => `${formatPoints(points)} ${points
 export const pickOptions = (view: QuizView) => view.categories.filter((c) => view.pickOptions.includes(c.id))
 
 export const roundLabel = ({ categoryIndex, roundCount }: QuizView) => `Runde ${categoryIndex + 1} von ${roundCount}`
+
+export const signed = (points: number) => `${points < 0 ? '−' : '+'}${formatPoints(Math.abs(points))}`
+
+export const sum = (points: number[]) => points.reduce((total, p) => total + p, 0)

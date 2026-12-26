@@ -1,5 +1,5 @@
-import type { QuestionOptions } from '../lib/types'
-import type { Call } from '../lib/useQuiz'
+import type { Call } from '../../lib/hub'
+import type { QuestionOptions } from '../../lib/types'
 
 export function questionCountLabel({ questions }: QuestionOptions) {
   const total = questions.length

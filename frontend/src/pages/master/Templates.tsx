@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { listTemplates } from '../lib/api'
-import type { Call } from '../lib/useQuiz'
+import { listTemplates } from '../../lib/api'
+import type { Call } from '../../lib/hub'
 
 /** Loads and saves prepared setups: categories, their order, the number of rounds and the selected questions. */
 export function Templates({ canSave, call }: { canSave: boolean; call: Call }) {
@@ -13,9 +13,9 @@ export function Templates({ canSave, call }: { canSave: boolean; call: Call }) {
   }, [])
 
   /** Failed calls show their own message, so only success needs a status. */
-  const run = async (method: string, template: string, success: string) => {
+  const run = async (method: 'LoadTemplate' | 'SaveTemplate' | 'DeleteTemplate', template: string, success: string) => {
     setStatus(null)
-    const updated = await call<string[]>(method, template)
+    const updated = await call(method, template)
     if (!updated) return false
     setNames(updated)
     setStatus(success)

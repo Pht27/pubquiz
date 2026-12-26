@@ -1,21 +1,17 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import type { MediaCommand, YouTubeVideo } from '../lib/types'
+import { useCommand } from '../lib/useCommand'
 
 /** YouTube video in the page, started and paused by the quizmaster. Its own controls work as well. */
 export function YouTubePlayer({ video, command }: { video: YouTubeVideo; command: MediaCommand | null }) {
   const frame = useRef<HTMLIFrameElement>(null)
-  // A command from before this page was opened must not start any sound.
-  const handled = useRef(command?.nonce)
-
-  useEffect(() => {
-    if (!command || handled.current === command.nonce) return
-    handled.current = command.nonce
+  useCommand(command, ({ action }) => {
     const send = (func: string, ...args: unknown[]) =>
       frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*')
-    if (command.action === 'pause') return send('pauseVideo')
-    if (command.action === 'restart') send('seekTo', video.startSeconds, true)
+    if (action === 'pause') return send('pauseVideo')
+    if (action === 'restart') send('seekTo', video.startSeconds, true)
     send('playVideo')
-  }, [command, video.startSeconds])
+  })
 
   const params = new URLSearchParams({
     start: String(video.startSeconds),

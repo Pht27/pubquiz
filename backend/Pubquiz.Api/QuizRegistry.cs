@@ -13,7 +13,8 @@ public sealed class QuizRegistry : IDisposable
 
     /// <summary>No vowels, so that codes never form words; no look-alikes.</summary>
     private const string CodeLetters = "BCDFGHJKLMNPQRSTVWXZ";
-    private static readonly TimeSpan MaxAge = TimeSpan.FromDays(30);
+    /// <summary>Quizzes that have not changed for so long are deleted.</summary>
+    public static readonly TimeSpan MaxAge = TimeSpan.FromDays(30);
 
     private readonly ConcurrentDictionary<string, QuizSession> sessions = new();
     private readonly IReadOnlyDictionary<string, Category> catalog;
@@ -29,11 +30,9 @@ public sealed class QuizRegistry : IDisposable
         (this.catalog, this.hub, this.logger, this.time) = (catalog, hub, logger, time);
         directory = Path.Combine(configuration["DataPath"] ?? "data", "quizzes");
         Directory.CreateDirectory(directory);
+        DeleteOldFiles("*");
         foreach (var file in Directory.GetFiles(directory, "*.json"))
-        {
-            if (File.GetLastWriteTimeUtc(file) < time.GetUtcNow() - MaxAge) File.Delete(file);
-            else if (LoadState(file) is { } state) sessions[state.Code] = Open(state);
-        }
+            if (LoadState(file) is { } state) sessions[state.Code] = Open(state);
     }
 
     public QuizSession Get(string code) =>
@@ -61,6 +60,30 @@ public sealed class QuizRegistry : IDisposable
         sessions.TryRemove(session.Code, out _);
     }
 
+    /// <summary>Deletes quizzes and files that were set aside, once they have not changed for <see cref="MaxAge"/>.</summary>
+    public async Task DeleteOldAsync()
+    {
+        foreach (var session in sessions.Values)
+        {
+            try
+            {
+                if (await session.DeleteIfUnchangedSinceAsync(OldestAllowed)) sessions.TryRemove(session.Code, out _);
+            }
+            catch (QuizException) { /* deleted in the meantime */ }
+        }
+        // The other files belong to sessions.
+        DeleteOldFiles("*.bak");
+        DeleteOldFiles("*.tmp");
+    }
+
+    private DateTimeOffset OldestAllowed => time.GetUtcNow() - MaxAge;
+
+    private void DeleteOldFiles(string pattern)
+    {
+        foreach (var file in Directory.GetFiles(directory, pattern))
+            if (File.GetLastWriteTimeUtc(file) < OldestAllowed) File.Delete(file);
+    }
+
     /// <summary>Newest first.</summary>
     public async Task<QuizSummary[]> ListAsync()
     {
@@ -80,8 +103,13 @@ public sealed class QuizRegistry : IDisposable
     {
         try
         {
-            var state = JsonSerializer.Deserialize<QuizState>(File.ReadAllText(file))!;
-            if (FitsCatalog(state)) return state;
+            var saved = File.ReadAllText(file);
+            var state = JsonSerializer.Deserialize<QuizState>(saved) ?? throw new JsonException("empty file");
+            if (ContentChanges.Adopt(state, catalog))
+            {
+                SaveAdopted(state, saved, file);
+                return state;
+            }
             logger.LogWarning("{File} does not fit the current content", file);
         }
         catch (JsonException e)
@@ -89,29 +117,21 @@ public sealed class QuizRegistry : IDisposable
             logger.LogError(e, "{File} is unreadable", file);
         }
         File.Move(file, file + ".bak", overwrite: true);
+        // Leaves the full time to have a look at it.
+        File.SetLastWriteTimeUtc(file + ".bak", time.GetUtcNow().UtcDateTime);
         return null;
     }
 
-    /// <summary>Content may have changed with a deployment since the state was saved.</summary>
-    private bool FitsCatalog(QuizState state) =>
-        state.CategoryIds.All(catalog.ContainsKey)
-        && (state.CategoryIndex >= state.CategoryIds.Count
-            || state.QuestionIndex < Played(state, state.CategoryIds[state.CategoryIndex])!.Questions.Length)
-        && state.Answers.All(entry =>
-        {
-            var parts = entry.Key.Split('/');
-            return Played(state, parts[0]) is { } category
-                && SelectionExists(state, parts[0])
-                && int.Parse(parts[1]) is var index && index < category.Questions.Length
-                && Scoring.MaxPoints(category.Questions[index]).Length == entry.Value.Values.Length;
-        });
-
-    private Category? Played(QuizState state, string categoryId) =>
-        catalog.GetValueOrDefault(categoryId)?.With(state.Selections.GetValueOrDefault(categoryId));
-
-    /// <summary>If a selected question is gone, the answers no longer belong to the right positions.</summary>
-    private bool SelectionExists(QuizState state, string categoryId) =>
-        state.Selections.GetValueOrDefault(categoryId)?.All(key => catalog[categoryId].Questions.Any(q => q.Key == key)) != false;
+    /// <summary>The next deployment may only build upon the content that the state fits now.</summary>
+    private static void SaveAdopted(QuizState state, string saved, string file)
+    {
+        var adopted = JsonSerializer.Serialize(state);
+        if (adopted == saved) return;
+        // Nobody has used the quiz, so it must not live longer.
+        var changedAt = File.GetLastWriteTimeUtc(file);
+        SafeFile.WriteAsync(file, adopted).GetAwaiter().GetResult();
+        File.SetLastWriteTimeUtc(file, changedAt);
+    }
 
     public void Dispose()
     {

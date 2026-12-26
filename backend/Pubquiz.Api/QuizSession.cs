@@ -63,8 +63,8 @@ public sealed class QuizSession : IDisposable
         }
         connections.Add(connectionId);
         await hub.Groups.AddToGroupAsync(connectionId, GroupName(role, teamId));
-        if (role == Role.Team) await BroadcastAsync();
-        return Build(role, teamId);
+        if (role == Role.Team) Broadcast();
+        return CreateViews().Build(role, teamId);
     }
 
     public async Task DisconnectAsync(string connectionId)
@@ -73,7 +73,7 @@ public sealed class QuizSession : IDisposable
         try
         {
             connections.Remove(connectionId);
-            if (teamByConnection.Remove(connectionId) && !deleted) await BroadcastAsync();
+            if (teamByConnection.Remove(connectionId) && !deleted) Broadcast();
         }
         finally { gate.Release(); }
     }
@@ -81,10 +81,24 @@ public sealed class QuizSession : IDisposable
     public async Task DeleteAsync()
     {
         using var _ = await EnterAsync();
+        Delete();
+    }
+
+    /// <summary>Returns whether the quiz was deleted.</summary>
+    public async Task<bool> DeleteIfUnchangedSinceAsync(DateTimeOffset moment)
+    {
+        using var _ = await EnterAsync();
+        if (File.GetLastWriteTimeUtc(file) >= moment) return false;
+        Delete();
+        return true;
+    }
+
+    private void Delete()
+    {
         deleted = true;
         expiryTimer.Dispose();
         File.Delete(file);
-        await hub.Clients.Clients(connections).SendAsync("quizGone");
+        Send(hub.Clients.Clients(connections), "quizGone");
     }
 
     private async Task<IDisposable> EnterAsync()
@@ -116,36 +130,50 @@ public sealed class QuizSession : IDisposable
     {
         ScheduleExpiry();
         quiz.State.Version++;
-        // Write to a temporary file first, so a crash cannot leave a half-written state behind.
-        await File.WriteAllTextAsync(file + ".tmp", JsonSerializer.Serialize(quiz.State));
-        File.Move(file + ".tmp", file, overwrite: true);
-        await SendAsync();
+        await SafeFile.WriteAsync(file, JsonSerializer.Serialize(quiz.State));
+        SendViews();
     }
 
-    private Task BroadcastAsync()
+    private void Broadcast()
     {
         quiz.State.Version++;
-        return SendAsync();
+        SendViews();
     }
 
-    private Task SendAsync()
+    private void SendViews()
     {
-        var tasks = quiz.State.Teams.Select(t => Send(Role.Team, t.Id)).Append(Send(Role.Screen)).Append(Send(Role.Master)).ToList();
+        var views = CreateViews();
+        foreach (var team in quiz.State.Teams) SendView(Role.Team, team.Id);
+        SendView(Role.Screen);
+        SendView(Role.Master);
 
         // The phones of a removed team have to go back to the join page.
         foreach (var (connectionId, _) in teamByConnection.Where(c => quiz.State.Teams.All(t => t.Id != c.Value)).ToList())
         {
             teamByConnection.Remove(connectionId);
-            tasks.Add(hub.Clients.Client(connectionId).SendAsync("teamGone"));
+            Send(hub.Clients.Client(connectionId), "teamGone");
         }
-        return Task.WhenAll(tasks);
 
-        Task Send(Role role, string? teamId = null) =>
-            hub.Clients.Group(GroupName(role, teamId)).SendAsync("view", Build(role, teamId));
+        void SendView(Role role, string? teamId = null) =>
+            Send(hub.Clients.Group(GroupName(role, teamId)), "view", views.Build(role, teamId));
     }
 
-    private QuizView Build(Role role, string? teamId) =>
-        ViewBuilder.Build(quiz, teamByConnection.Values.ToHashSet(), time.GetUtcNow(), role, teamId);
+    /// <summary>
+    /// Does not wait for the clients, because a single phone without reception would hold up the whole quiz.
+    /// Should views overtake each other, clients drop the older ones by their version.
+    /// </summary>
+    private void Send(IClientProxy clients, string method, params object[] arguments)
+    {
+        _ = SendAsync();
+
+        async Task SendAsync()
+        {
+            try { await clients.SendCoreAsync(method, arguments); }
+            catch (Exception e) { logger.LogWarning(e, "Sending {Method} failed", method); }
+        }
+    }
+
+    private ViewBuilder CreateViews() => new(quiz, teamByConnection.Values.ToHashSet(), time.GetUtcNow());
 
     private void ScheduleExpiry()
     {

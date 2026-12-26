@@ -1,19 +1,23 @@
 import { QRCodeSVG } from 'qrcode.react'
-import { useEffect, useRef, useState } from 'react'
-import { GroupingBoard, HintsBoard, MatchingBoard, OrderingBoard } from '../components/Boards'
+import { useRef, useState } from 'react'
 import { Cloze } from '../components/Cloze'
-import { ColoringImage } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
-import { JokerBadge, Standings, rankTeams } from '../components/Standings'
+import { ErrorBoundary } from '../components/ErrorBoundary'
+import { HintsBoard } from '../components/Hints'
+import { Rules } from '../components/Rules'
+import { JokerBadge, Standings } from '../components/Standings'
 import { SoundPlayer } from '../components/SoundPlayer'
 import { Loading, Offline } from '../components/Status'
 import { YouTubePlayer } from '../components/YouTubePlayer'
-import { formatSlot, itemsInOrder, parseIndexes } from '../lib/answers'
-import { formatPoints, pickOptions, roundLabel } from '../lib/format'
-import type { Answer, Media, MediaCommand, Question } from '../lib/types'
+import { pickOptions, roundLabel } from '../lib/format'
+import { revealMedia } from '../lib/media'
+import { rankTeams } from '../lib/ranking'
+import type { Media, MediaCommand } from '../lib/types'
+import { useCommand } from '../lib/useCommand'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type ReceivedView } from '../lib/useQuiz'
 import { useWakeLock } from '../lib/useWakeLock'
+import { typeOf } from '../questions'
 
 export function ScreenPage() {
   const { view, gone, connected } = useQuiz(useQuizCode(), 'screen')
@@ -41,7 +45,9 @@ export function ScreenPage() {
     <main className="flex h-dvh flex-col gap-8 overflow-hidden px-16 py-10">
       <Offline connected={connected} />
       <SoundPlayer command={view.soundCommand} />
-      <ScreenContent view={view} />
+      <ErrorBoundary key={view.step}>
+        <ScreenContent view={view} />
+      </ErrorBoundary>
     </main>
   )
 }
@@ -59,11 +65,7 @@ function ScreenContent({ view }: { view: ReceivedView }) {
           </p>
           <h1 className="font-display text-brass text-8xl">{view.category!.title}</h1>
           {view.category!.subtitle && <p className="text-5xl font-bold">{view.category!.subtitle}</p>}
-          <ul className="mt-4 list-disc space-y-4 pl-10 text-4xl">
-            {view.category!.rules.map((rule) => (
-              <li key={rule}>{rule}</li>
-            ))}
-          </ul>
+          <Rules rules={view.category!.rules} className="mt-4 space-y-4 pl-10 text-4xl" />
           <Jokers view={view} />
         </section>
       )
@@ -189,6 +191,7 @@ function Heading({ view, prefix }: { view: ReceivedView; prefix: string }) {
 
 function QuestionScreen({ view }: { view: ReceivedView }) {
   const question = view.question!
+  const { Board, instruction } = typeOf(question)
   const answered = view.teams.filter((t) => t.hasAnswered).length
   return (
     <>
@@ -201,10 +204,7 @@ function QuestionScreen({ view }: { view: ReceivedView }) {
           </div>
         )}
         {question.hints && <HintsBoard hints={question.hints} />}
-        {question.matching && <MatchingBoard matching={question.matching} />}
-        {question.grouping && <GroupingBoard grouping={question.grouping} />}
-        {question.ordering && <OrderingBoard ordering={question.ordering} />}
-        {question.coloring && <ColoringImage url={question.coloring} className="mx-auto min-h-0 w-full max-w-[110vh] flex-1 rounded-2xl p-[4vh]" />}
+        <Board question={question} />
         <MediaList media={question.media} command={view.mediaCommand} />
       </div>
       <footer className="space-y-4">
@@ -220,74 +220,10 @@ function QuestionScreen({ view }: { view: ReceivedView }) {
   )
 }
 
-function instruction(question: Question) {
-  if (question.matching) return 'Ordnet zu!'
-  if (question.grouping) {
-    const { groupCount, titleLabel } = question.grouping
-    return `Bildet ${groupCount} Gruppen und ${titleLabel ? `nennt jeweils: ${titleLabel}` : 'sagt, was sie verbindet'}!`
-  }
-  if (question.ordering) return 'Bringt alles in die richtige Reihenfolge!'
-  if (question.coloring) return 'Malt das Bild auf dem Handy aus!'
-  const labels = question.fields.map((f) => f.label).join(' · ')
-  const { hints } = question
-  return hints?.auto && hints.shown < hints.total ? `${labels} · Nach Ablauf der Zeit kommt der nächste Hinweis` : labels
-}
-
-/** Matching answers are short enough for one line; everything else gets a line per slot. */
-function TeamAnswer({ question, answer }: { question: Question; answer: Answer }) {
-  const color = (slot: number) => (answer.points[slot] > 0 ? 'text-correct' : 'text-wrong')
-  if (question.coloring)
-    return (
-      <div className="flex items-center gap-5">
-        <ColoringImage url={question.coloring} colors={answer.values} className="h-[17vh] w-1/2 rounded-lg p-[1vh]" />
-        <ul className="flex-1 text-xl">
-          {question.fields.map((field, i) => (
-            <li key={i} className="flex justify-between gap-3">
-              <span>{field.label}</span>
-              <span className={`font-bold ${color(i)}`}>+{formatPoints(answer.points[i])}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
-  if (question.matching)
-    return (
-      <p className="flex flex-wrap items-baseline gap-x-6 text-2xl font-bold">
-        {answer.values.map((value, i) => (
-          <span key={i} className={color(i)}>
-            {i + 1}: {formatSlot(question, i, value) || '–'}
-          </span>
-        ))}
-        <span className="ml-auto">+{formatPoints(answer.points.reduce((sum, p) => sum + p, 0))}</span>
-      </p>
-    )
-  if (question.ordering) {
-    const { items, solution } = question.ordering
-    const chosen = parseIndexes(answer.values[0])
-    const kept = itemsInOrder(chosen, solution ?? [])
-    return (
-      <p className="flex items-baseline gap-5 text-3xl font-bold">
-        {chosen.length === 0 && 'keine Antwort'}
-        {chosen.map((i) => (
-          <span key={i} className={kept.includes(i) ? 'text-correct' : 'text-wrong'}>
-            {items[i].label}
-          </span>
-        ))}
-        <span className="ml-auto text-2xl">+{formatPoints(answer.points[0])}</span>
-      </p>
-    )
-  }
-  return answer.values.map((value, i) => (
-    <p key={i} className={`flex justify-between gap-4 ${question.grouping ? 'text-xl' : 'text-2xl'}`}>
-      <span className="min-w-0 break-words">{formatSlot(question, i, value) || 'keine Antwort'}</span>
-      <span className={`font-bold ${color(i)}`}>+{formatPoints(answer.points[i])}</span>
-    </p>
-  ))
-}
-
 function RevealScreen({ view }: { view: ReceivedView }) {
   const question = view.question!
-  const media = question.solutionMedia.length > 0 ? question.solutionMedia : question.media
+  const media = revealMedia(question)
+  const { Solution, TeamAnswer, wideSolution } = typeOf(question)
   return (
     <>
       <Heading view={view} prefix="Auflösung" />
@@ -299,31 +235,16 @@ function RevealScreen({ view }: { view: ReceivedView }) {
               <Cloze text={question.cloze} fields={question.fields} />
             </div>
           )}
-          {question.matching && <MatchingBoard matching={question.matching} />}
-          {question.grouping && <GroupingBoard grouping={question.grouping} />}
-          {question.ordering && <OrderingBoard ordering={question.ordering} />}
           {question.hints && media.length === 0 && <HintsBoard hints={question.hints} compact />}
           {question.solutionVideo ? (
             <YouTubePlayer video={question.solutionVideo} command={view.mediaCommand} />
           ) : (
             <MediaList media={media} command={view.mediaCommand} compact />
           )}
-          {question.coloring && (
-            <ColoringImage url={question.coloring} colors={question.fields.map((f) => f.solution)} className="h-[55vh] rounded-2xl p-[4vh]" />
-          )}
-          {!question.cloze && !question.matching && !question.grouping && !question.ordering && !question.coloring && (
-            <dl className="space-y-3">
-              {question.fields.map((field, i) => (
-                <div key={i}>
-                  <dt className="text-muted text-2xl">{field.label}</dt>
-                  <dd className="text-5xl font-bold">{field.solution}</dd>
-                </div>
-              ))}
-              {question.solutionText && <dd className="text-3xl">{question.solutionText}</dd>}
-            </dl>
-          )}
+          <Solution question={question} />
+          {question.solutionText && <p className="text-3xl">{question.solutionText}</p>}
         </div>
-        <ul className={`shrink-0 space-y-4 ${question.matching ? 'w-1/3' : 'w-2/5'}`}>
+        <ul className={`shrink-0 space-y-4 ${wideSolution ? 'w-1/3' : 'w-2/5'}`}>
           {view.answers.map((answer) => (
             <li key={answer.teamId} className="border-rail bg-bar rounded-xl border-2 p-4">
               <p className="text-brass text-2xl font-bold break-words">
@@ -342,18 +263,13 @@ function RevealScreen({ view }: { view: ReceivedView }) {
 function MediaList({ media, command, compact = false }: { media: Media[]; command: MediaCommand | null; compact?: boolean }) {
   const container = useRef<HTMLDivElement>(null)
   const [playing, setPlaying] = useState(false)
-  // A command from before this page was opened must not start any sound.
-  const handled = useRef(command?.nonce)
-
-  useEffect(() => {
-    if (!command || handled.current === command.nonce) return
-    handled.current = command.nonce
+  useCommand(command, ({ action }) => {
     container.current?.querySelectorAll<HTMLMediaElement>('audio, video').forEach((element) => {
-      if (command.action === 'pause') return element.pause()
-      if (command.action === 'restart') element.currentTime = 0
+      if (action === 'pause') return element.pause()
+      if (action === 'restart') element.currentTime = 0
       element.play().catch((e) => console.error('Playback failed', e))
     })
-  }, [command])
+  })
 
   if (media.length === 0) return null
   const size = `min-w-0 rounded-xl object-contain ${compact ? 'max-h-[50vh]' : 'max-h-full'}`

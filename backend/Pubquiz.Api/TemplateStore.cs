@@ -42,9 +42,7 @@ public sealed class TemplateStore
         try
         {
             var changed = change(templates);
-            // Write to a temporary file first, so a crash cannot leave a half-written file behind.
-            await File.WriteAllTextAsync(file + ".tmp", JsonSerializer.Serialize(changed.Values));
-            File.Move(file + ".tmp", file, overwrite: true);
+            await SafeFile.WriteAsync(file, JsonSerializer.Serialize(changed.Values));
             templates = changed;
         }
         finally { gate.Release(); }

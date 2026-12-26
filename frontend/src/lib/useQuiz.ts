@@ -1,5 +1,6 @@
 import { HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { Call, CallOrThrow } from './hub'
 import type { QuizView, Role } from './types'
 
 /** The view plus the local time it arrived, as the reference point for the countdown. */
@@ -87,27 +88,20 @@ export function useQuiz(code: string, role: Role, teamId: string | null = null, 
     }
   }, [code, role, teamId])
 
-  /** Calls the server. Shows errors to the user and returns undefined in that case. */
-  const call = useCallback(async <T = void>(method: string, ...args: unknown[]): Promise<T | undefined> => {
+  const callOrThrow: CallOrThrow = useCallback((method, ...args) => connectionRef.current!.invoke(method, ...args), [])
+
+  const call: Call = useCallback(async (method, ...args) => {
     try {
-      const result = await connectionRef.current!.invoke<T>(method, ...args)
+      const result = await callOrThrow(method, ...args)
       setError(null)
       return result
     } catch (e) {
       setError(readableError(e))
       return undefined
     }
-  }, [])
-
-  /** Like `call`, but leaves error handling to the caller. */
-  const callOrThrow = useCallback(
-    (method: string, ...args: unknown[]) => connectionRef.current!.invoke(method, ...args),
-    [],
-  )
+  }, [callOrThrow])
 
   const clearError = useCallback(() => setError(null), [])
 
   return { view, gone, connected, error, clearError, call, callOrThrow }
 }
-
-export type Call = ReturnType<typeof useQuiz>['call']
