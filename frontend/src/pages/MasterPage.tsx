@@ -6,15 +6,18 @@ import { ColoringImage, Swatch } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { QuestionPicker, questionCountLabel } from '../components/QuestionPicker'
+import { Rules } from '../components/Rules'
 import { JokerBadge } from '../components/Standings'
 import { ErrorMessage, Loading, Offline } from '../components/Status'
 import { Templates } from '../components/Templates'
 import { formatSlot } from '../lib/answers'
 import { formatPoints, roundLabel } from '../lib/format'
+import type { Call } from '../lib/hub'
 import { revealMedia } from '../lib/media'
 import type { Answer, Field, Matching, Question, Sound, Team } from '../lib/types'
+import { useAction } from '../lib/useAction'
 import { useQuizCode } from '../lib/useQuizCode'
-import { useQuiz, type Call, type ReceivedView } from '../lib/useQuiz'
+import { useQuiz, type ReceivedView } from '../lib/useQuiz'
 
 export function MasterPage() {
   const code = useQuizCode()
@@ -147,11 +150,7 @@ function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
       return (
         <>
           {heading('Regeln')}
-          <ul className="list-disc space-y-1 pl-5 text-lg">
-            {category!.rules.map((rule) => (
-              <li key={rule}>{rule}</li>
-            ))}
-          </ul>
+          <Rules rules={category!.rules} className="space-y-1 pl-5 text-lg" />
           {view.teams.some((t) => t.jokerAvailable) && (
             <p className="text-brass">Lass den Teams kurz Zeit für ihren Joker. Ab Frage 1 geht er für diese Kategorie nicht mehr.</p>
           )}
@@ -348,17 +347,12 @@ function TimerControls({ view, call }: { view: ReceivedView; call: Call }) {
 }
 
 function HintControls({ question, call }: { question: Question; call: Call }) {
-  const [busy, setBusy] = useState(false)
+  const { run, busy } = useAction()
   if (!question.hints) return null
   const { items, shown, total, auto } = question.hints
-  const showNext = async () => {
-    setBusy(true)
-    await call('ShowNextHint')
-    setBusy(false)
-  }
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <button className="btn" disabled={busy || shown >= total} onClick={showNext}>
+      <button className="btn" disabled={busy || shown >= total} onClick={() => run(() => call('ShowNextHint'))}>
         Nächsten Hinweis aufdecken
       </button>
       <span className="flex items-center gap-2">

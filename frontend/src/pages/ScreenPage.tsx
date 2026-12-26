@@ -1,10 +1,11 @@
 import { QRCodeSVG } from 'qrcode.react'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { GroupingBoard, HintsBoard, MatchingBoard, OrderingBoard } from '../components/Boards'
 import { Cloze } from '../components/Cloze'
 import { ColoringImage } from '../components/Coloring'
 import { Countdown } from '../components/Countdown'
 import { ErrorBoundary } from '../components/ErrorBoundary'
+import { Rules } from '../components/Rules'
 import { JokerBadge, Standings } from '../components/Standings'
 import { SoundPlayer } from '../components/SoundPlayer'
 import { Loading, Offline } from '../components/Status'
@@ -14,6 +15,7 @@ import { formatPoints, pickOptions, roundLabel } from '../lib/format'
 import { revealMedia } from '../lib/media'
 import { rankTeams } from '../lib/ranking'
 import type { Answer, Media, MediaCommand, Question } from '../lib/types'
+import { useCommand } from '../lib/useCommand'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type ReceivedView } from '../lib/useQuiz'
 import { useWakeLock } from '../lib/useWakeLock'
@@ -64,11 +66,7 @@ function ScreenContent({ view }: { view: ReceivedView }) {
           </p>
           <h1 className="font-display text-brass text-8xl">{view.category!.title}</h1>
           {view.category!.subtitle && <p className="text-5xl font-bold">{view.category!.subtitle}</p>}
-          <ul className="mt-4 list-disc space-y-4 pl-10 text-4xl">
-            {view.category!.rules.map((rule) => (
-              <li key={rule}>{rule}</li>
-            ))}
-          </ul>
+          <Rules rules={view.category!.rules} className="mt-4 space-y-4 pl-10 text-4xl" />
           <Jokers view={view} />
         </section>
       )
@@ -347,18 +345,13 @@ function RevealScreen({ view }: { view: ReceivedView }) {
 function MediaList({ media, command, compact = false }: { media: Media[]; command: MediaCommand | null; compact?: boolean }) {
   const container = useRef<HTMLDivElement>(null)
   const [playing, setPlaying] = useState(false)
-  // A command from before this page was opened must not start any sound.
-  const handled = useRef(command?.nonce)
-
-  useEffect(() => {
-    if (!command || handled.current === command.nonce) return
-    handled.current = command.nonce
+  useCommand(command, ({ action }) => {
     container.current?.querySelectorAll<HTMLMediaElement>('audio, video').forEach((element) => {
-      if (command.action === 'pause') return element.pause()
-      if (command.action === 'restart') element.currentTime = 0
+      if (action === 'pause') return element.pause()
+      if (action === 'restart') element.currentTime = 0
       element.play().catch((e) => console.error('Playback failed', e))
     })
-  }, [command])
+  })
 
   if (media.length === 0) return null
   const size = `min-w-0 rounded-xl object-contain ${compact ? 'max-h-[50vh]' : 'max-h-full'}`

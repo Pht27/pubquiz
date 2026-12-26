@@ -34,3 +34,8 @@ export function ErrorMessage({ error, onClose }: { error: string | null; onClose
     </button>
   )
 }
+
+/** For teams, right where they tapped. */
+export function ActionFailed() {
+  return <p className="text-wrong font-semibold">Das hat nicht geklappt. Versucht es noch einmal.</p>
+}
