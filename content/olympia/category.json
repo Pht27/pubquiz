@@ -1,0 +1,231 @@
+{
+  "title": "Olympia",
+  "subtitle": "Dabei sein ist alles!",
+  "rules": [
+    "Es geht um Sommer- und Winterspiele.",
+    "Mal ordnet ihr Sportarten zu, mal bringt ihr Austragungsorte in die richtige Reihenfolge.",
+    "Zuordnen: 1 Punkt pro richtiger Zuordnung. Zwei Sportarten bleiben übrig.",
+    "Reihenfolge: 4 Punkte, minus 1 für jeden Ort, den man herausnehmen müsste, damit der Rest stimmt."
+  ],
+  "seconds": 90,
+  "questions": [
+    {
+      "text": "Wer gehört zu welcher Sportart?",
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "text": "Magdalena Neuner (Deutschland)",
+              "name": "2× Gold"
+            },
+            "answers": [
+              "Biathlon"
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Georg Hackl (Deutschland)",
+              "name": "3× Gold"
+            },
+            "answers": [
+              "Rodeln"
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Nadia Comăneci (Rumänien)",
+              "name": "5× Gold"
+            },
+            "answers": [
+              "Turnen"
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Matti Nykänen (Finnland)",
+              "name": "4× Gold"
+            },
+            "answers": [
+              "Skispringen"
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Eliud Kipchoge (Kenia)",
+              "name": "2× Gold"
+            },
+            "answers": [
+              "Marathon"
+            ]
+          }
+        ],
+        "distractors": [
+          "Eiskunstlauf",
+          "Skilanglauf"
+        ]
+      }
+    },
+    {
+      "text": "In welcher Reihenfolge waren hier Olympische Spiele?",
+      "ordering": [
+        {
+          "text": "München",
+          "name": "1972"
+        },
+        {
+          "text": "Sarajevo",
+          "name": "1984"
+        },
+        {
+          "text": "Barcelona",
+          "name": "1992"
+        },
+        {
+          "text": "Sydney",
+          "name": "2000"
+        },
+        {
+          "text": "Vancouver",
+          "name": "2010"
+        }
+      ]
+    },
+    {
+      "text": "In welcher Sportart hat das Land die meisten Goldmedaillen aller Länder?",
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "text": "USA",
+              "name": "27× Gold"
+            },
+            "answers": [
+              "Basketball"
+            ]
+          },
+          {
+            "prompt": {
+              "text": "China",
+              "name": "37× Gold"
+            },
+            "answers": [
+              "Tischtennis"
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Kanada",
+              "name": "14× Gold"
+            },
+            "answers": [
+              "Eishockey"
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Österreich",
+              "name": "41× Gold"
+            },
+            "answers": [
+              "Ski alpin"
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Niederlande",
+              "name": "53× Gold"
+            },
+            "answers": [
+              "Eisschnelllauf"
+            ]
+          }
+        ],
+        "distractors": [
+          "Judo",
+          "Skilanglauf"
+        ]
+      }
+    },
+    {
+      "text": "Wer gehört zu welcher Sportart?",
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "text": "Matthias Steiner (Deutschland)",
+              "name": "1× Gold"
+            },
+            "answers": [
+              "Gewichtheben"
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Ulrike Meyfarth (Deutschland)",
+              "name": "2× Gold"
+            },
+            "answers": [
+              "Hochsprung"
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Alberto Tomba (Italien)",
+              "name": "3× Gold"
+            },
+            "answers": [
+              "Ski alpin"
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Michael Phelps (USA)",
+              "name": "23× Gold"
+            },
+            "answers": [
+              "Schwimmen"
+            ]
+          },
+          {
+            "prompt": {
+              "text": "Teddy Riner (Frankreich)",
+              "name": "5× Gold"
+            },
+            "answers": [
+              "Judo"
+            ]
+          }
+        ],
+        "distractors": [
+          "Ringen",
+          "Bobfahren"
+        ]
+      }
+    },
+    {
+      "text": "In welcher Reihenfolge waren hier Olympische Spiele?",
+      "ordering": [
+        {
+          "text": "Atlanta",
+          "name": "1996"
+        },
+        {
+          "text": "Salt Lake City",
+          "name": "2002"
+        },
+        {
+          "text": "Turin",
+          "name": "2006"
+        },
+        {
+          "text": "Rio de Janeiro",
+          "name": "2016"
+        },
+        {
+          "text": "Pyeongchang",
+          "name": "2018"
+        }
+      ]
+    }
+  ]
+}
