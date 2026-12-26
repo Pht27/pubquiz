@@ -1,6 +1,7 @@
 {
   "title": "Jeder kann kochen",
   "subtitle": "Welches Gericht ist das?",
+  "unfinished": true,
   "rules": [
     "Die Zutaten werden in vier Stufen aufgedeckt.",
     "Eine richtige Antwort bringt 4 Punkte, mit jeder weiteren Stufe einen weniger.",

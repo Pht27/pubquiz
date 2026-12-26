@@ -55,6 +55,7 @@ function ScreenContent({ view }: { view: ReceivedView }) {
         <section className="flex flex-1 flex-col justify-center gap-8">
           <p className="text-muted text-3xl font-semibold">
             {roundLabel(view)}
+            {view.teamsPick && view.categoryIndex === 0 && ' · Das Los hat entschieden'}
           </p>
           <h1 className="font-display text-brass text-8xl">{view.category!.title}</h1>
           {view.category!.subtitle && <p className="text-5xl font-bold">{view.category!.subtitle}</p>}

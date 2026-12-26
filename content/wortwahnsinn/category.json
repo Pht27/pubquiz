@@ -1,6 +1,7 @@
 {
   "title": "Wortwahnsinn",
   "subtitle": "Welches Wort gehört zu welcher Kurve?",
+  "unfinished": true,
   "rules": [
     "Die Kurven zeigen, wie häufig ein Wort in deutschen Büchern vorkommt.",
     "Jede Kurve hat ihre eigene Höhe. Es zählt nur der Verlauf.",

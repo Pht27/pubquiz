@@ -186,8 +186,9 @@ public class ItemConverter : JsonConverter<Item>
         JsonSerializer.Serialize(writer, new Data(value.Text, value.Images, value.Name), options);
 }
 
+/// <summary>An <paramref name="Unfinished"/> category cannot be added to a quiz, but quizzes that already have it keep working.</summary>
 public record Category(
-    string Title, Question[] Questions, string? Subtitle = null, string[]? Rules = null, int Seconds = 60)
+    string Title, Question[] Questions, string? Subtitle = null, string[]? Rules = null, int Seconds = 60, bool Unfinished = false)
 {
     /// <summary>Name of the content folder.</summary>
     public string Id { get; init; } = "";

@@ -44,6 +44,7 @@ public record QuizView(
     CategoryView[] Categories,
     bool TeamsPick,
     int PlannedCount,
+    int RoundCount,
     string? PickerId,
     string[] PickOptions,
     CategoryView? Category,
@@ -96,7 +97,7 @@ public static class ViewBuilder
         return new QuizView(
             state.Code, state.Version, quiz.Step, state.Phase, state.CategoryIndex, state.QuestionIndex,
             state.CategoryIds.Select(id => ToView(quiz.Played(id))).ToArray(),
-            state.TeamsPick, quiz.PlannedCount, state.PickerId, [.. state.PickOptions],
+            state.TeamsPick, quiz.PlannedCount, quiz.RoundCount, state.PickerId, [.. state.PickOptions],
             category is null ? null : ToView(category),
             quiz.Question is null ? null : ToView(category!, quiz.Question, quiz.HintsShown(category!.Id, state.QuestionIndex), showSolution, isMaster),
             quiz.InputOpen,
@@ -112,8 +113,8 @@ public static class ViewBuilder
             answers,
             role == Role.Team && state.Phase == Phase.Final && state.Teams.Find(t => t.Id == teamId) is { } own ? BuildReview(own) : null,
             !isMaster ? null : new MasterView(
-                quiz.Catalog.Keys.Select(id => ToView(quiz.Played(id))).ToArray(),
-                state.Phase is Phase.Lobby or Phase.Picking ? quiz.Catalog.Keys.Select(id => ToOptions(quiz, id)).ToArray() : [],
+                quiz.Catalog.Keys.Where(quiz.IsSelectable).Select(id => ToView(quiz.Played(id))).ToArray(),
+                state.Phase is Phase.Lobby or Phase.Picking ? quiz.Catalog.Keys.Where(quiz.IsSelectable).Select(id => ToOptions(quiz, id)).ToArray() : [],
                 category is null ? [] : category.Questions
                     .Select((q, i) => new GradingView(i, ToView(category, q, quiz.HintsShown(category.Id, i), true, true),
                         state.Teams.Select(t => BuildAnswer(category.Id, i, t, true)).ToArray()))

@@ -52,6 +52,8 @@ Nach Änderungen das Backend neu starten. Fehler, etwa eine fehlende Datei, meld
 }
 ```
 
+Mit `"unfinished": true` neben dem Titel lässt sich eine Kategorie nicht mehr auswählen. Quizze, in denen sie schon steckt, laufen weiter.
+
 Welche Fragen drankommen, wählt der Quizmaster vor dem Start pro Kategorie. Ohne Auswahl sind es alle.
 Den ganzen Aufbau kann er als Vorlage speichern; Vorlagen liegen in `templates.json` neben den Quizzen und überstehen ein Deployment.
 Die App erkennt Fragen an dem, was die Teams sehen: Lösungen korrigieren, Fragen ergänzen oder umsortieren ist kein Problem.

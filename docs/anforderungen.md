@@ -30,7 +30,7 @@ Rahmen: 2 bis 3 Teams, wenig Vorlaufzeit. Ein durchgängig spielbarer Ablauf geh
 ## Ablauf
 
 1. [fest] Der Quizmaster startet ein Quiz und wählt Kategorien samt Reihenfolge.
-   Wahlweise wählt stattdessen das jeweils letzte Team die nächste Kategorie, und zwar aus zwei zufällig ausgelosten, die noch nicht dran waren [fest]. Der Quizmaster legt fest, was zur Wahl steht, auch noch zwischendurch. [Vorschlag] Bei Gleichstand, also auch am Anfang, entscheidet das Los. Der Quizmaster kann jederzeit selbst wählen oder zur Siegerehrung gehen.
+   Wahlweise wählt stattdessen das jeweils letzte Team die nächste Kategorie, und zwar aus zwei zufällig ausgelosten, die noch nicht dran waren [fest]. Der Quizmaster legt fest, was zur Wahl steht und wie viele Kategorien aus diesem Pool gespielt werden, beides auch noch zwischendurch. [fest] Die erste Kategorie wird immer ausgelost, da wählt kein Team. [Vorschlag] Bei Gleichstand entscheidet das Los, wer wählt. Der Quizmaster kann jederzeit selbst wählen oder zur Siegerehrung gehen.
    [fest] Pro Kategorie legt der Quizmaster fest, welche Fragen drankommen. Kategorien, Reihenfolge und Fragen lassen sich als Vorlage speichern und in ein neues Quiz laden.
 2. [fest] Kapitäne treten bei und geben einen Teamnamen an. [Vorschlag] Die Leinwand zeigt dafür einen QR-Code.
 3. [Vorschlag] Je Kategorie: Regeln → alle Fragen → Bewertung → Auflösung → Zwischenstand. [fest] Aufgelöst wird gesammelt am Ende der Kategorie.

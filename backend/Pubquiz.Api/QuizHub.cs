@@ -28,6 +28,7 @@ public class QuizHub(QuizRegistry registry, TemplateStore templates) : Hub
     public Task DeleteQuiz() => registry.DeleteAsync(Code);
     public Task SetCategories(string[] ids) => Change(q => q.SetCategories(ids));
     public Task SetTeamsPick(bool enabled) => Change(q => q.SetTeamsPick(enabled));
+    public Task SetRounds(int? rounds) => Change(q => q.SetRounds(rounds));
     public Task SelectQuestions(string categoryId, string[]? keys) => Change(q => q.SelectQuestions(categoryId, keys));
     public Task ToggleQuestion(string categoryId, string key, bool selected) => Change(q => q.ToggleQuestion(categoryId, key, selected));
     // These return the names of all templates.

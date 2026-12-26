@@ -154,6 +154,8 @@ export interface QuizView {
   /** The last team picks the next category; those after plannedCount are still up for choice. */
   teamsPick: boolean
   plannedCount: number
+  /** How many categories will be played; the pool may be larger. */
+  roundCount: number
   pickerId: string | null
   /** Ids of the categories drawn for the team to pick from. */
   pickOptions: string[]

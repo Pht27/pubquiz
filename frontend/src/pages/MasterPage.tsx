@@ -83,9 +83,8 @@ function nextLabel(view: ReceivedView) {
     case 'reveal':
       return isLastQuestion ? 'Weiter: Zwischenstand' : `Weiter: Auflösung ${view.questionIndex + 2}`
     case 'standings':
-      if (view.teamsPick && view.categoryIndex + 1 === view.plannedCount && view.plannedCount < view.categories.length)
-        return 'Weiter: Kategorie wählen'
-      return view.categories[view.categoryIndex + 1]
+      if (view.categoryIndex + 1 === view.plannedCount && view.plannedCount < view.roundCount) return 'Weiter: Kategorie wählen'
+      return view.categoryIndex + 1 < view.plannedCount
         ? `Weiter: ${view.categories[view.categoryIndex + 1].title}`
         : 'Weiter: Siegerehrung'
     case 'picking':
@@ -119,8 +118,9 @@ function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
               checked={view.teamsPick}
               onChange={(e) => call('SetTeamsPick', e.target.checked)}
             />
-            Das letzte Team wählt die nächste Kategorie
+            Das letzte Team wählt die nächste Kategorie, die erste wird ausgelost
           </label>
+          <Rounds view={view} call={call} />
           <CategoryPicker view={view} call={call} />
         </>
       )
@@ -129,6 +129,7 @@ function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
       return (
         <>
           {heading(picker ? `${picker.name} wählt` : 'Wähle die nächste Kategorie')}
+          <Rounds view={view} call={call} />
           <CategoryPicker view={view} call={call} />
           {view.plannedCount > 0 && (
             <button className="btn" onClick={() => confirm('Keine weitere Kategorie spielen?') && call('Finish')}>
@@ -177,10 +178,41 @@ function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
         </>
       )
     case 'standings':
-      return heading('Zwischenstand')
+      return (
+        <>
+          {heading('Zwischenstand')}
+          <Rounds view={view} call={call} />
+        </>
+      )
     case 'final':
       return heading('Siegerehrung')
   }
+}
+
+/** If teams pick, how many categories of the pool are played. */
+function Rounds({ view, call }: { view: ReceivedView; call: Call }) {
+  const { roundCount, plannedCount, phase } = view
+  const pool = view.categories.length
+  if (!view.teamsPick || pool === 0) return null
+  // Rounds that are over or being picked cannot be taken back.
+  const min = Math.max(1, plannedCount + (phase === 'picking' ? 1 : 0))
+  return (
+    <label className="border-rail flex flex-wrap items-center gap-3 rounded-xl border-2 p-4 text-lg font-semibold">
+      Gespielt werden
+      <select
+        className="border-rail bg-bar rounded-lg border-2 px-3 py-2"
+        value={roundCount}
+        onChange={(e) => call('SetRounds', Number(e.target.value) === pool ? null : Number(e.target.value))}
+      >
+        {Array.from({ length: Math.max(0, pool - min + 1) }, (_, i) => min + i).map((n) => (
+          <option key={n} value={n}>
+            {n === pool ? `alle (${n})` : n}
+          </option>
+        ))}
+      </select>
+      von {pool} {pool === 1 ? 'Kategorie' : 'Kategorien'} im Pool
+    </label>
+  )
 }
 
 /** Chooses the categories: in playing order, or those that teams may pick from. */
@@ -200,13 +232,13 @@ function CategoryPicker({ view, call }: { view: ReceivedView; call: Call }) {
   return (
     <>
       <section className="space-y-3">
-        <h2 className={isPicking ? 'text-xl font-bold' : 'font-display text-3xl'}>{teamsPick ? 'Zur Auswahl' : 'Ablauf'}</h2>
+        <h2 className={isPicking ? 'text-xl font-bold' : 'font-display text-3xl'}>{teamsPick ? 'Pool' : 'Ablauf'}</h2>
         {selected.length === 0 && <p className="text-muted text-lg">Keine Kategorie ausgewählt.</p>}
         {teamsPick && (
           <p className="text-muted">
             {isPicking
               ? 'Das Team sieht nur die ausgelosten Kategorien. Entfernst du eine davon, wird eine andere ausgelost.'
-              : 'Vor jeder Runde werden zwei davon ausgelost, das letzte Team wählt eine.'}
+              : 'Die erste Kategorie wird ausgelost. Danach werden vor jeder Runde zwei ausgelost, und das letzte Team wählt eine davon.'}
           </p>
         )}
         <ol className="space-y-2">

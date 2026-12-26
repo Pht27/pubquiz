@@ -33,9 +33,11 @@ public class QuizState
     public Phase Phase { get; set; }
     /// <summary>In playing order. If teams pick, those after <see cref="PickedCount"/> are still up for choice.</summary>
     public List<string> CategoryIds { get; set; } = [];
-    /// <summary>The last team picks the next category, instead of a fixed order.</summary>
+    /// <summary>The last team picks the next category, instead of a fixed order. The first one is drawn by lot.</summary>
     public bool TeamsPick { get; set; }
     public int PickedCount { get; set; }
+    /// <summary>If teams pick: how many categories to play from the pool; null means all.</summary>
+    public int? Rounds { get; set; }
     /// <summary>The team that picks now or picked last; null if there are no teams.</summary>
     public string? PickerId { get; set; }
     /// <summary>The categories drawn for the team to pick from.</summary>
@@ -159,15 +161,29 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
             throw new QuizException("Gespielte Kategorien lassen sich nicht mehr ändern.");
         if (ids.Distinct().Count() != ids.Length || ids.Any(id => !catalog.ContainsKey(id)))
             throw new QuizException("Ungültige Auswahl an Kategorien.");
+        if (ids.FirstOrDefault(id => !IsSelectable(id)) is { } unfinished)
+            throw new QuizException($"„{catalog[unfinished].Title}“ ist noch nicht fertig.");
         state.CategoryIds = [.. ids];
         if (state.Phase == Phase.Lobby) state.PickedCount = 0;
         else DrawPickOptions();
     }
 
+    public bool IsSelectable(string categoryId) => !catalog[categoryId].Unfinished || state.CategoryIds.Contains(categoryId);
+
     public void SetTeamsPick(bool enabled)
     {
         if (state.Phase != Phase.Lobby) throw new QuizException("Das Quiz läuft schon.");
         (state.TeamsPick, state.PickedCount) = (enabled, 0);
+    }
+
+    /// <summary>Null plays the whole pool. May change during the quiz, for example to add another round.</summary>
+    public void SetRounds(int? rounds)
+    {
+        if (!state.TeamsPick) throw new QuizException("Bei fester Reihenfolge werden alle Kategorien gespielt.");
+        // While a team is picking, that round is going to be played.
+        if (rounds < Math.Max(1, state.PickedCount + (state.Phase == Phase.Picking ? 1 : 0)))
+            throw new QuizException("So viele Runden sind schon gespielt.");
+        state.Rounds = rounds;
     }
 
     /// <summary>Null selects all questions.</summary>
@@ -200,15 +216,16 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
 
     // ---- Templates ----
 
-    public Template ToTemplate(string name) => new(name, [.. state.CategoryIds], state.TeamsPick, new(state.Selections));
+    public Template ToTemplate(string name) => new(name, [.. state.CategoryIds], state.TeamsPick, new(state.Selections), state.Rounds);
 
-    /// <summary>Skips whatever no longer exists in the content.</summary>
+    /// <summary>Skips whatever no longer exists in the content or is unfinished.</summary>
     public void Apply(Template template)
     {
         if (state.Phase != Phase.Lobby) throw new QuizException("Das Quiz läuft schon.");
         if (state.Answers.Count > 0) throw new QuizException("In diesem Quiz gibt es schon Antworten. Lege für die Vorlage ein neues an.");
         SetTeamsPick(template.TeamsPick);
-        SetCategories(template.CategoryIds.Where(catalog.ContainsKey).ToArray());
+        state.Rounds = template.Rounds;
+        SetCategories(template.CategoryIds.Where(id => catalog.ContainsKey(id) && IsSelectable(id)).ToArray());
         state.Selections = template.Selections
             .Where(s => catalog.ContainsKey(s.Key))
             .Select(s => (s.Key, Existing: s.Value.Intersect(catalog[s.Key].Questions.Select(q => q.Key)).ToArray()))
@@ -233,6 +250,17 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         if (state.Phase != Phase.Picking || state.PickedCount == 0) throw new QuizException("Das Quiz kann gerade nicht beendet werden.");
         Go(Phase.Final, state.PickedCount - 1);
         PlaySound(Sound.Winner);
+    }
+
+    /// <summary>There is no last team yet, so nobody picks. A category that already has answers is kept.</summary>
+    private void DrawFirstCategory()
+    {
+        var index = state.CategoryIds.FindIndex(HasAnswers);
+        if (index < 0) index = Random.Shared.Next(state.CategoryIds.Count);
+        var id = state.CategoryIds[index];
+        state.CategoryIds.RemoveAt(index);
+        state.CategoryIds.Insert(0, id);
+        state.PickedCount = 1;
     }
 
     private void StartPicking()
@@ -268,8 +296,8 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         {
             case Phase.Lobby:
                 if (state.CategoryIds.Count == 0) throw new QuizException("Wähle zuerst mindestens eine Kategorie.");
-                if (state.TeamsPick && state.PickedCount == 0) StartPicking();
-                else Go(Phase.Rules, 0);
+                if (state.TeamsPick && state.PickedCount == 0) DrawFirstCategory();
+                Go(Phase.Rules, 0);
                 break;
             case Phase.Rules: Go(Phase.Question, state.CategoryIndex); break;
             case Phase.Question when state.QuestionIndex < lastQuestion: Go(Phase.Question, state.CategoryIndex, state.QuestionIndex + 1); break;
@@ -277,10 +305,10 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
             case Phase.Grading: Go(Phase.Reveal, state.CategoryIndex); break;
             case Phase.Reveal when state.QuestionIndex < lastQuestion: Go(Phase.Reveal, state.CategoryIndex, state.QuestionIndex + 1); break;
             case Phase.Reveal: Go(Phase.Standings, state.CategoryIndex); break;
-            case Phase.Standings when state.TeamsPick && state.CategoryIndex == state.PickedCount - 1 && state.PickedCount < state.CategoryIds.Count:
+            case Phase.Standings when state.TeamsPick && state.CategoryIndex == state.PickedCount - 1 && state.PickedCount < RoundCount:
                 StartPicking();
                 break;
-            case Phase.Standings when state.CategoryIndex < state.CategoryIds.Count - 1: Go(Phase.Rules, state.CategoryIndex + 1); break;
+            case Phase.Standings when state.CategoryIndex < PlannedCount - 1: Go(Phase.Rules, state.CategoryIndex + 1); break;
             case Phase.Standings: Go(Phase.Final, state.CategoryIndex); break;
         }
 
@@ -297,6 +325,11 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
         var lastQuestion = Category?.Questions.Length - 1 ?? 0;
         switch (state.Phase)
         {
+            // The first category was drawn, so starting again draws anew.
+            case Phase.Rules when state.TeamsPick && state.PickedCount == 1 && state.CategoryIndex == 0:
+                state.PickedCount = 0;
+                Go(Phase.Lobby, 0);
+                break;
             // Take back the choice; the same team picks again.
             case Phase.Rules when state.TeamsPick && state.CategoryIndex == state.PickedCount - 1: Go(Phase.Picking, --state.PickedCount); break;
             case Phase.Picking when state.PickedCount > 0: Go(Phase.Standings, state.PickedCount - 1); break;
@@ -321,6 +354,11 @@ public class Quiz(QuizState state, IReadOnlyDictionary<string, Category> catalog
 
     /// <summary>Number of categories whose position is settled.</summary>
     public int PlannedCount => state.TeamsPick ? state.PickedCount : state.CategoryIds.Count;
+
+    /// <summary>Number of categories to be played in total. The pool may be larger, or have become smaller than planned.</summary>
+    public int RoundCount => state.TeamsPick
+        ? Math.Max(state.PickedCount, Math.Min(state.Rounds ?? int.MaxValue, state.CategoryIds.Count))
+        : state.CategoryIds.Count;
 
     private void Go(Phase phase, int categoryIndex, int questionIndex = 0)
     {
