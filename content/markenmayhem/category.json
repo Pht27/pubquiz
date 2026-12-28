@@ -17,10 +17,6 @@
           {
             "title": "Unilever",
             "image": "unilever.webp"
-          },
-          {
-            "title": "Henkel",
-            "image": "henkel.webp"
           }
         ],
         "groups": [
@@ -108,10 +104,6 @@
           {
             "title": "Aldi",
             "image": "aldi.webp"
-          },
-          {
-            "title": "Metro",
-            "image": "metro.webp"
           }
         ],
         "groups": [
@@ -199,10 +191,6 @@
           {
             "title": "BMW",
             "image": "bmw.webp"
-          },
-          {
-            "title": "Renault",
-            "image": "renault.webp"
           }
         ],
         "groups": [

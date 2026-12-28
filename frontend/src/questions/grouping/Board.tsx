@@ -27,26 +27,36 @@ export function GroupingBoard({ grouping }: { grouping: Grouping }) {
     )
   const board = (
     <ul className="grid min-h-0 flex-1 auto-rows-fr gap-5" style={{ gridTemplateColumns: `repeat(${groupSize}, minmax(0, 1fr))` }}>
-      {items.map((item) => (
-        <li key={item.label} className={`border-rail bg-bar flex min-h-0 items-center gap-4 rounded-xl border-2 text-[min(3rem,2.7vw)] font-bold ${item.alt ? 'justify-center p-2' : 'p-5'}`}>
-          {!item.alt && <Label>{item.label}</Label>}
-          <ItemContent item={item} imageClass={item.alt ? 'h-[14vh]' : 'h-[19vh]'} />
-        </li>
-      ))}
+      {items.map((item) =>
+        item.alt ? (
+          <li key={item.label} className="flex min-h-0 rounded-2xl bg-white">
+            {item.images.map((url) => (
+              <img key={url} src={url} alt={item.alt ?? ''} className="h-full min-w-0 flex-1 object-contain" />
+            ))}
+          </li>
+        ) : (
+          <li key={item.label} className="border-rail bg-bar flex min-h-0 items-center gap-4 rounded-xl border-2 p-5 text-[min(3rem,2.7vw)] font-bold">
+            <Label>{item.label}</Label>
+            <ItemContent item={item} imageClass="h-[19vh]" />
+          </li>
+        ),
+      )}
     </ul>
   )
   if (!titleOptions) return board
   return (
-    <>
+    <div className="flex min-h-0 flex-1 gap-10">
       {board}
-      <ul className="flex justify-center gap-4 text-2xl font-bold" aria-label={titleLabel ?? undefined}>
-        {titleOptions.map(({ title, image }) => (
-          <li key={title} className="border-brass flex items-center rounded-xl border-2 p-2">
-            {image && <img src={image} alt={title} className="h-[7vh] rounded-sm" />}
-            {!image && title}
-          </li>
-        ))}
-      </ul>
-    </>
+      <div className="flex flex-col justify-center gap-4">
+        {titleLabel && <p className="text-brass text-3xl font-bold">{titleLabel}</p>}
+        <ul className="space-y-4 text-2xl font-bold">
+          {titleOptions.map(({ title, image }) => (
+            <li key={title} className="border-brass overflow-hidden rounded-2xl border-4">
+              {image ? <img src={image} alt={title} className="h-[12vh] bg-white" /> : <p className="px-5 py-4">{title}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   )
 }
