@@ -21,8 +21,8 @@ export const grouping: QuestionType<QuestionWith<'grouping'>> = {
   // Teams enter the groups in any order, so no solution belongs to a single slot.
   OwnResult: (props) => <OwnResultCards {...props} solution={() => null} given={(value, i) => formatSlot(props.question.grouping, i, value)} />,
   Review,
-  instruction: ({ grouping: { groupCount, titleLabel } }) =>
-    `Bildet ${groupCount} Gruppen und ${titleLabel ? `nennt jeweils: ${titleLabel}` : 'sagt, was sie verbindet'}!`,
+  instruction: ({ grouping: { groupCount, titleLabel, titleOptions } }) =>
+    titleOptions ? `Bildet ${groupCount} Gruppen! Wählt zu jeder aus: ${titleLabel ?? 'Gemeinsamkeit'}` : `Bildet ${groupCount} Gruppen und ${titleLabel ? `nennt jeweils: ${titleLabel}` : 'sagt, was sie verbindet'}!`,
   Board,
   Solution: Board,
   TeamAnswer: (props) => <TeamAnswerLines {...props} className="text-xl" format={(value, i) => formatSlot(props.question.grouping, i, value)} />,

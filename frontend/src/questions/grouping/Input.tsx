@@ -7,7 +7,7 @@ const GROUP_COLORS = ['bg-brass', 'bg-correct', 'bg-wrong', 'bg-cream', 'bg-mute
 
 /** Pick a group, then tap its items. Slots: items and title of each group in turn. */
 export function Input({ question, values, disabled, onChange }: InputProps<QuestionWith<'grouping'>>) {
-  const { items, groupCount, groupSize, titleLabel } = question.grouping
+  const { items, groupCount, groupSize, titleLabel, titleOptions } = question.grouping
   const [active, setActive] = useState(0)
   const groups = Array.from({ length: groupCount }, (_, g) => g)
   const members = groups.map((g) => parseIndexes(values[g * 2]))
@@ -24,6 +24,16 @@ export function Input({ question, values, disabled, onChange }: InputProps<Quest
     if (!wasActive) next[active * 2] = joinIndexes([...members[active], item])
     onChange(next)
   }
+
+  /** A title belongs to one group at most, too. Choosing it again takes it back. */
+  const chooseTitle = (title: string) =>
+    onChange(
+      values.map((value, slot) => {
+        if (slot % 2 === 0) return value
+        if (slot === active * 2 + 1) return value === title ? '' : title
+        return value === title ? '' : value
+      }),
+    )
 
   return (
     <div className="space-y-5">
@@ -54,10 +64,10 @@ export function Input({ question, values, disabled, onChange }: InputProps<Quest
                 type="button"
                 disabled={disabled || isBlocked}
                 aria-label={`${itemName(item)}${group >= 0 ? `, Gruppe ${group + 1}` : ''}`}
-                className={`grid h-full min-h-20 w-full place-content-center rounded-lg border-2 p-1 text-center font-bold ${group >= 0 ? `${color(group)} text-bottle border-transparent` : 'border-rail bg-bar'}`}
+                className={`grid h-full min-h-20 w-full place-content-center rounded-lg border-2 p-1 text-center font-bold [&>span]:justify-center ${group >= 0 ? `${color(group)} text-bottle border-transparent` : 'border-rail bg-bar'}`}
                 onClick={() => toggle(i)}
               >
-                {!item.text && <span className="text-sm">{item.label}</span>}
+                {!item.text && !item.alt && <span className="text-sm">{item.label}</span>}
                 <ItemContent item={item} imageClass="h-16" />
                 {group >= 0 && <span className="text-sm font-semibold">Gruppe {group + 1}</span>}
               </button>
@@ -65,7 +75,33 @@ export function Input({ question, values, disabled, onChange }: InputProps<Quest
           )
         })}
       </ul>
-      {groups.map((g) => (
+      {titleOptions && (
+        <div className="space-y-2">
+          <p className="font-semibold">
+            {titleLabel ?? 'Gemeinsamkeit'} von Gruppe {active + 1}
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {titleOptions.map(({ title, image }) => {
+              const group = groups.findIndex((g) => values[g * 2 + 1] === title)
+              return (
+                <button
+                  key={title}
+                  type="button"
+                  disabled={disabled}
+                  aria-pressed={group === active}
+                  className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border-2 p-2 text-center font-bold ${group >= 0 ? `${color(group)} text-bottle border-transparent` : 'border-rail bg-bar'}`}
+                  onClick={() => chooseTitle(title)}
+                >
+                  {image && <img src={image} alt={title} className="h-14 rounded-sm" />}
+                  {!image && title}
+                  {group >= 0 && <span className="text-sm font-semibold">Gruppe {group + 1}</span>}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+      {!titleOptions && groups.map((g) => (
         <label key={g} className="block space-y-2">
           <span className="font-semibold">{titleLabel ? `${titleLabel} von Gruppe ${g + 1}` : `Was verbindet Gruppe ${g + 1}?`}</span>
           <input

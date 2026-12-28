@@ -1,0 +1,210 @@
+{
+  "title": "Börsenkurven",
+  "subtitle": "Welcher Aktienkurs gehört zu welcher Firma?",
+  "rules": [
+    "Ordnet drei Aktienkurse den Firmen zu. Zwei Firmen bleiben übrig.",
+    "Jede Kurve hat ihre eigene Höhe. Es zählt nur der Verlauf.",
+    "1 Punkt pro richtiger Zuordnung."
+  ],
+  "seconds": 90,
+  "questions": [
+    {
+      "note": "Quelle: Yahoo Finance, Monatsschlusskurse bis Dezember 2026",
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "images": [
+                "kurve-1.svg"
+              ]
+            },
+            "answers": [
+              {
+                "alt": "Deutsche Telekom",
+                "images": [
+                  "telekom.webp"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "kurve-2.svg"
+              ]
+            },
+            "answers": [
+              {
+                "alt": "GameStop",
+                "images": [
+                  "gamestop.webp"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "kurve-3.svg"
+              ]
+            },
+            "answers": [
+              {
+                "alt": "Zoom",
+                "images": [
+                  "zoom.webp"
+                ]
+              }
+            ]
+          }
+        ],
+        "distractors": [
+          {
+            "alt": "Apple",
+            "images": [
+              "apple.webp"
+            ]
+          },
+          {
+            "alt": "Lufthansa",
+            "images": [
+              "lufthansa.webp"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "note": "Quelle: Yahoo Finance, Monatsschlusskurse bis Dezember 2026. Bei Yahoo beginnt Nokia erst 1997.",
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "images": [
+                "kurve-4.svg"
+              ]
+            },
+            "answers": [
+              {
+                "alt": "Wirecard",
+                "images": [
+                  "wirecard.webp"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "kurve-5.svg"
+              ]
+            },
+            "answers": [
+              {
+                "alt": "Nokia",
+                "images": [
+                  "nokia.webp"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "kurve-6.svg"
+              ]
+            },
+            "answers": [
+              {
+                "alt": "Rheinmetall",
+                "images": [
+                  "rheinmetall.webp"
+                ]
+              }
+            ]
+          }
+        ],
+        "distractors": [
+          {
+            "alt": "Volkswagen",
+            "images": [
+              "volkswagen.webp"
+            ]
+          },
+          {
+            "alt": "Netflix",
+            "images": [
+              "netflix.webp"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "note": "Quelle: Yahoo Finance, Monatsschlusskurse bis Dezember 2026",
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "images": [
+                "kurve-7.svg"
+              ]
+            },
+            "answers": [
+              {
+                "alt": "Nvidia",
+                "images": [
+                  "nvidia.webp"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "kurve-8.svg"
+              ]
+            },
+            "answers": [
+              {
+                "alt": "BioNTech",
+                "images": [
+                  "biontech.webp"
+                ]
+              }
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "kurve-9.svg"
+              ]
+            },
+            "answers": [
+              {
+                "alt": "HelloFresh",
+                "images": [
+                  "hellofresh.webp"
+                ]
+              }
+            ]
+          }
+        ],
+        "distractors": [
+          {
+            "alt": "adidas",
+            "images": [
+              "adidas.webp"
+            ]
+          },
+          {
+            "alt": "Coca-Cola",
+            "images": [
+              "coca-cola.webp"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

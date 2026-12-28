@@ -67,6 +67,7 @@ Löschst du dagegen eine beantwortete Frage oder änderst Elemente zum Zuordnen,
 
 Statt `fields` kann eine Frage auch `matching`, `grouping`, `ordering` oder `parliament` haben. Optionen und Felder mischt die App selbst.
 Ein Element ist entweder nur ein Text oder ein Objekt mit `text`, `images` und `name`. Den Namen zeigt erst die Auflösung.
+Bei Bildern ohne Text, etwa Logos, sagt `alt`, was darauf ist. Das erscheint nur dort, wo kein Platz für Bilder ist, etwa bei den Antworten der Teams.
 
 ```jsonc
 // Zuordnen: 1 Punkt pro richtiger Antwort, mehrere Antworten pro Paar sind möglich
@@ -122,9 +123,11 @@ erscheint der nächste. Mit `"tolerance": 2` an einem Feld mit Zahl zählen auch
 mit einem halben Punkt weniger (anpassbar über `toleranceDeduction`). Beispiel: `content/weltgeschehen`.
 
 Beim Gruppieren kann `"titleLabel": "Land"` festlegen, was statt der Gemeinsamkeit gefragt ist, und jede Gruppe ein `image` für die Auflösung haben.
+Mit `"titleDecoys": [{ "title": "Henkel", "image": "henkel.webp" }]` tippen die Teams das nicht ein, sondern wählen aus einer Liste mit diesen Ködern. Die Bilder stehen dann schon in der Auswahl. Beispiel: `content/markenmayhem`.
 Die Länderteile für `content/gespaltene-staaten` erzeugt `tools/gespaltene-staaten.py`.
+Die Aktienkurse für `content/boersenkurven` holt und zeichnet `tools/boersenkurven.py`.
 
-Quellen: Umrisse aus [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei), Flaggen aus [flag-icons](https://github.com/lipis/flag-icons) (MIT), Wortkurven aus dem Google Books Ngram Viewer.
+Quellen: Umrisse aus [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei), Flaggen aus [flag-icons](https://github.com/lipis/flag-icons) (MIT), Wortkurven aus dem Google Books Ngram Viewer, Aktienkurse von Yahoo Finance, Firmenlogos aus Wikipedia und Wikimedia Commons (Marken ihrer Inhaber).
 
 ## Deployment
 

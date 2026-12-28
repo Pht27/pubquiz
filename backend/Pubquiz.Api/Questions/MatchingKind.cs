@@ -34,7 +34,7 @@ public class MatchingKind(Matching matching) : QuestionKind
             ParseIndexes(values[i]).Take(solution.Length).Intersect(solution).Count() * matching.Points).ToArray();
 
     public override string Summary =>
-        string.Join(", ", matching.Pairs.Select(p => p.Prompt.Name ?? p.Answers[0].Text ?? p.Prompt.Text ?? "?"));
+        string.Join(", ", matching.Pairs.Select(p => p.Prompt.Name ?? p.Answers[0].Text ?? p.Answers[0].Alt ?? p.Prompt.Text ?? "?"));
 
     public override bool SummaryAddsToText => false;
 

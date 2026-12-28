@@ -5,11 +5,12 @@ public enum Role { Screen, Team, Master }
 public record CategoryView(string Id, string Title, string? Subtitle, string[] Rules, int QuestionCount);
 // Solutions and item names are only set for the quizmaster and during the reveal.
 public record FieldView(string Label, double Points, string? Solution, bool IsNumber = false);
-public record ItemView(string Label, string? Text, string[] Images, string? Name);
+public record ItemView(string Label, string? Text, string[] Images, string? Name, string? Alt);
 /// <summary><paramref name="Counts"/>: how many options belong to each prompt.</summary>
 public record MatchingView(ItemView[] Prompts, ItemView[] Options, int[] Counts, int[][]? Solutions);
 public record GroupSolutionView(string Title, int[] Items, string? Image);
-public record GroupingView(ItemView[] Items, int GroupCount, int GroupSize, string? TitleLabel, GroupSolutionView[]? Solutions);
+/// <summary><paramref name="TitleOptions"/>: the titles to choose from, or null if teams have to come up with them.</summary>
+public record GroupingView(ItemView[] Items, int GroupCount, int GroupSize, string? TitleLabel, TitleOption[]? TitleOptions, GroupSolutionView[]? Solutions);
 /// <summary><paramref name="Solution"/> lists the indexes of the items in the right order.</summary>
 public record OrderingView(ItemView[] Items, int[]? Solution);
 public record PartyView(string Name, string Color);

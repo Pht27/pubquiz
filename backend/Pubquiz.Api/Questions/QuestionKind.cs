@@ -47,5 +47,5 @@ public record ViewContext(string CategoryId, bool ShowSolution)
     /// <summary>Labels the items with numbers or letters.</summary>
     public ItemView[] ToViews(Item[] items, bool letters = false) => items.Select((item, i) => new ItemView(
         letters ? ((char)('A' + i)).ToString() : (i + 1).ToString(),
-        item.Text, (item.Images ?? []).Select(Url).ToArray(), ShowSolution ? item.Name : null)).ToArray();
+        item.Text, (item.Images ?? []).Select(Url).ToArray(), ShowSolution ? item.Name : null, item.Alt)).ToArray();
 }

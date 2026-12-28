@@ -1,0 +1,285 @@
+{
+  "title": "Markenmayhem",
+  "subtitle": "Wem gehört’s?",
+  "rules": [
+    "Teilt neun Marken in drei Dreiergruppen, die jeweils demselben Konzern gehören.",
+    "Wählt zu jeder Gruppe den Konzern aus. Zwei Konzerne bleiben übrig.",
+    "Je 1 Punkt pro richtiger Gruppe und pro richtigem Konzern."
+  ],
+  "seconds": 150,
+  "questions": [
+    {
+      "text": "Im Supermarktregal",
+      "note": "Stand Dezember 2026, laut Wikipedia. KitKat gehört in den USA zu Hershey.",
+      "grouping": {
+        "titleLabel": "Konzern",
+        "titleDecoys": [
+          {
+            "title": "Unilever",
+            "image": "unilever.webp"
+          },
+          {
+            "title": "Henkel",
+            "image": "henkel.webp"
+          }
+        ],
+        "groups": [
+          {
+            "title": "Nestlé",
+            "image": "nestle.webp",
+            "items": [
+              {
+                "alt": "KitKat",
+                "images": [
+                  "kitkat.webp"
+                ]
+              },
+              {
+                "alt": "Nespresso",
+                "images": [
+                  "nespresso.webp"
+                ]
+              },
+              {
+                "alt": "Maggi",
+                "images": [
+                  "maggi.webp"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Mars",
+            "image": "mars.webp",
+            "items": [
+              {
+                "alt": "Snickers",
+                "images": [
+                  "snickers.webp"
+                ]
+              },
+              {
+                "alt": "Whiskas",
+                "images": [
+                  "whiskas.webp"
+                ]
+              },
+              {
+                "alt": "Airwaves",
+                "images": [
+                  "airwaves.webp"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Procter & Gamble",
+            "image": "procter-gamble.webp",
+            "items": [
+              {
+                "alt": "Pampers",
+                "images": [
+                  "pampers.webp"
+                ]
+              },
+              {
+                "alt": "Gillette",
+                "images": [
+                  "gillette.webp"
+                ]
+              },
+              {
+                "alt": "Ariel",
+                "images": [
+                  "ariel.webp"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "Beim Einkaufen",
+      "note": "Stand Dezember 2026, laut Wikipedia. Bei Netto ist der rot-gelbe Marken-Discount gemeint, nicht der mit dem Hund.",
+      "grouping": {
+        "titleLabel": "Konzern",
+        "titleDecoys": [
+          {
+            "title": "Aldi",
+            "image": "aldi.webp"
+          },
+          {
+            "title": "Metro",
+            "image": "metro.webp"
+          }
+        ],
+        "groups": [
+          {
+            "title": "Schwarz-Gruppe",
+            "image": "schwarz.webp",
+            "items": [
+              {
+                "alt": "Lidl",
+                "images": [
+                  "lidl.webp"
+                ]
+              },
+              {
+                "alt": "Kaufland",
+                "images": [
+                  "kaufland.webp"
+                ]
+              },
+              {
+                "alt": "PreZero",
+                "images": [
+                  "prezero.webp"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Rewe",
+            "image": "rewe.webp",
+            "items": [
+              {
+                "alt": "Penny",
+                "images": [
+                  "penny.webp"
+                ]
+              },
+              {
+                "alt": "DERTOUR",
+                "images": [
+                  "dertour.webp"
+                ]
+              },
+              {
+                "alt": "ja!",
+                "images": [
+                  "ja.webp"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Edeka",
+            "image": "edeka.webp",
+            "items": [
+              {
+                "alt": "Netto",
+                "images": [
+                  "netto.webp"
+                ]
+              },
+              {
+                "alt": "Marktkauf",
+                "images": [
+                  "marktkauf.webp"
+                ]
+              },
+              {
+                "alt": "Gut & Günstig",
+                "images": [
+                  "gut-und-guenstig.webp"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "Auf der Straße",
+      "note": "Stand Dezember 2026, laut Wikipedia. Volvo meint die Autos, die Lkw gehören zu einer anderen Firma.",
+      "grouping": {
+        "titleLabel": "Konzern",
+        "titleDecoys": [
+          {
+            "title": "BMW",
+            "image": "bmw.webp"
+          },
+          {
+            "title": "Renault",
+            "image": "renault.webp"
+          }
+        ],
+        "groups": [
+          {
+            "title": "Volkswagen",
+            "image": "volkswagen.webp",
+            "items": [
+              {
+                "alt": "Škoda",
+                "images": [
+                  "skoda.webp"
+                ]
+              },
+              {
+                "alt": "Lamborghini",
+                "images": [
+                  "lamborghini.webp"
+                ]
+              },
+              {
+                "alt": "Ducati",
+                "images": [
+                  "ducati.webp"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Stellantis",
+            "image": "stellantis.webp",
+            "items": [
+              {
+                "alt": "Opel",
+                "images": [
+                  "opel.webp"
+                ]
+              },
+              {
+                "alt": "Jeep",
+                "images": [
+                  "jeep.webp"
+                ]
+              },
+              {
+                "alt": "Maserati",
+                "images": [
+                  "maserati.webp"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Geely",
+            "image": "geely.webp",
+            "items": [
+              {
+                "alt": "Volvo",
+                "images": [
+                  "volvo.webp"
+                ]
+              },
+              {
+                "alt": "Polestar",
+                "images": [
+                  "polestar.webp"
+                ]
+              },
+              {
+                "alt": "Lotus",
+                "images": [
+                  "lotus.webp"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

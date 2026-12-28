@@ -40,6 +40,8 @@ public class ContentTests
     [InlineData("""{ "parliament": { "parties": { "A": "#000000" }, "seats": {} } }""", "needs parties with seats")]
     [InlineData("""{ "parliament": { "parties": { "A": "#000000" }, "seats": { "B": 1 } } }""", "B is missing in parties")]
     [InlineData("""{ "parliament": { "parties": { "A": "rot" }, "seats": { "A": 1 } } }""", "need colors")]
+    [InlineData("""{ "grouping": { "groups": [{ "title": "X", "items": ["A"] }], "titleDecoys": [{ "title": "X" }] } }""", "titles that are all different")]
+    [InlineData("""{ "grouping": { "groups": [{ "title": "X", "items": ["A"] }], "titleDecoys": [{ "title": "Y", "image": "fehlt.png" }] } }""", "fehlt.png is missing")]
     [InlineData("""{ "ordering": ["A"] }""", "at least two items")]
     [InlineData("""{ "ordering": ["A", "A"] }""", "at least two items")]
     public void Explains_problems_with_the_content(string question, string problem)

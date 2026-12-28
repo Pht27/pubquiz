@@ -15,7 +15,7 @@ export const optionLabels = ({ options }: Matching, value: string) =>
 
 /** The phone does not show the options during the reveal, so letters alone would say little. */
 const optionNames = ({ options }: Matching, indexes: number[]) =>
-  indexes.map((i) => options[i].text ?? options[i].label).join(' + ')
+  indexes.map((i) => options[i].text ?? options[i].alt ?? options[i].label).join(' + ')
 
 export function OwnResult(props: Props) {
   const { matching } = props.question

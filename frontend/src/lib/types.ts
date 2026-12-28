@@ -38,6 +38,8 @@ export interface Item {
   text: string | null
   images: string[]
   name: string | null
+  /** What the picture shows, if everybody may know. */
+  alt: string | null
 }
 
 export interface Matching {
@@ -61,6 +63,8 @@ export interface Grouping {
   groupSize: number
   /** What to name for each group; null means what its items have in common. */
   titleLabel: string | null
+  /** The titles to choose from; null means that teams have to come up with them. */
+  titleOptions: { title: string; image: string | null }[] | null
   solutions: { title: string; items: number[]; image: string | null }[] | null
 }
 

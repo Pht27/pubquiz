@@ -101,6 +101,20 @@ public class QuestionTests
         Assert.Equal([0, 1, 0, 0], question.Kind.Suggest([$"{colors[0]},{colors[1]},{animals[0]}", "Farben", "", ""], 1));
     }
 
+    [Fact]
+    public void Titles_to_choose_include_decoys_and_have_to_match_exactly()
+    {
+        var question = new Question(Grouping: new Grouping(
+            [new("Mars", [new("a"), new("b")], Image: "m.svg"), new("Henkel", [new("c"), new("d")])], TitleDecoys: [new("Edeka")]));
+        var solutions = GroupBoard.From(question.Grouping!).Solutions;
+        Assert.Equal([1, 1, 1, 0], question.Kind.Suggest([Indexes(solutions[0]), "Mars", Indexes(solutions[1]), "Edeka"], 1));
+        Assert.Equal([1, 0, 0, 0], question.Kind.Suggest([Indexes(solutions[1]), "Henkl", "", ""], 1));
+
+        var view = question.Kind.AddTo(new QuestionView(null, null, [], false), new ViewContext("x", ShowSolution: false)).Grouping!;
+        Assert.Equal([new("Edeka"), new("Henkel"), new("Mars", "/media/x/m.svg")], view.TitleOptions!);
+        Assert.Null(view.Solutions);
+    }
+
     [Theory]
     [InlineData("ABCDE", 4)]
     [InlineData("BCDEA", 3)] // only A is out of place

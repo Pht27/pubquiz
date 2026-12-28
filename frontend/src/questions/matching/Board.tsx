@@ -23,7 +23,7 @@ export function MatchingBoard({ matching }: { matching: Matching }) {
             {solutions[i].map((option) => (
               <span key={option} className="flex min-w-0 items-center">
                 <Label>{options[option].label}</Label>
-                <ItemContent item={options[option]} imageClass={options[option].images.length > 3 ? 'h-[4vh]' : 'h-[7vh]'} />
+                <ItemContent item={options[option]} imageClass={options[option].images.length > 3 ? 'h-[4vh]' : options[option].alt ? 'h-[11vh]' : 'h-[7vh]'} />
               </span>
             ))}
           </li>
@@ -38,7 +38,7 @@ export function MatchingBoard({ matching }: { matching: Matching }) {
           {items.map((item) => (
             <li key={item.label} className={cell}>
               <Label>{item.label}</Label>
-              <ItemContent item={item} imageClass={!item.text ? imageClass(item.images.length) : large && items === prompts ? 'h-[16vh]' : 'h-[8vh]'} />
+              <ItemContent item={item} imageClass={item.alt ? 'h-[13vh]' : !item.text ? imageClass(item.images.length) : large && items === prompts ? 'h-[16vh]' : 'h-[8vh]'} />
             </li>
           ))}
         </ul>

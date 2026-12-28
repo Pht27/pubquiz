@@ -19,7 +19,7 @@ export function Review({ question: { fields, grouping }, answer: { values, point
         {grouping.solutions?.map((group) => (
           <li key={group.title} className="space-y-1">
             <p className="flex items-center gap-3 font-bold">
-              {group.image && <img src={group.image} alt="" className="h-16" />}
+              {group.image && <img src={group.image} alt="" className={grouping.titleOptions ? 'h-12 rounded-sm' : 'h-16'} />}
               {group.title}
             </p>
             <Items items={pick(grouping.items, group.items)} />
