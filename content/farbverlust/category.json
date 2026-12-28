@@ -75,6 +75,28 @@
       ]
     },
     {
+      "text": "Patrick Star",
+      "coloring": "patrick.svg",
+      "fields": [
+        {
+          "label": "Haut",
+          "solution": "#e77c82"
+        },
+        {
+          "label": "Hose",
+          "solution": "#b2c84a"
+        },
+        {
+          "label": "Flecken auf der Hose",
+          "solution": "#855386"
+        },
+        {
+          "label": "Augenlider",
+          "solution": "#a494c5"
+        }
+      ]
+    },
+    {
       "text": "Microsoft",
       "coloring": "microsoft.svg",
       "fields": [
