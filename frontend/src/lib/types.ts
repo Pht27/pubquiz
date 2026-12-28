@@ -85,6 +85,9 @@ export interface Parliament {
 export interface Question {
   text: string | null
   cloze: string | null
+  /** A text to recognize, and what it is based on; the latter only once solutions may be seen. */
+  passage: string | null
+  original: string | null
   media: Media[]
   solutionMedia: Media[]
   solutionVideo: YouTubeVideo | null

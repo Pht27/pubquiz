@@ -24,6 +24,8 @@ public record Field(
 /// In <paramref name="Cloze"/>, each ___ is a gap for the next field, and ___1 one for the first field, which allows repetition.
 /// <paramref name="Coloring"/> is an SVG whose areas have to be colored. The solutions of the fields are colors like #e1020c;
 /// field n belongs to the elements with data-area="n", which are painted with var(--cN, some gray).
+/// <paramref name="Passage"/> is a text to recognize. <paramref name="Original"/> is a text file with what it is based on,
+/// which the reveal shows next to it unless the file is empty.
 /// With <paramref name="AnyOrder"/>, each answer may go into any of the fields.
 /// With <paramref name="AutoHints"/>, the timer runs per hint and shows the next one when it ends.
 /// </summary>
@@ -44,8 +46,14 @@ public partial record Question(
     string? Note = null,
     int? Seconds = null,
     string? Coloring = null,
-    Parliament? Parliament = null)
+    Parliament? Parliament = null,
+    string? Passage = null,
+    string? Original = null)
 {
+    /// <summary>The content of the file <see cref="Original"/>.</summary>
+    [JsonIgnore]
+    public string? OriginalText { get; init; }
+
     /// <summary>The field index of each gap in <see cref="Cloze"/>.</summary>
     [JsonIgnore]
     public int[] Gaps
@@ -73,6 +81,7 @@ public partial record Question(
         .. (Fields ?? []).Select(f => f.Label),
         .. Items.Select(Shuffling.Key),
         .. Coloring is null ? [] : new[] { Coloring },
+        .. Passage is null ? [] : new[] { Passage },
     ]))))[..12];
 
     /// <summary>All hints and everything to choose from.</summary>

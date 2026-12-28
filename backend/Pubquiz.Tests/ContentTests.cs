@@ -34,6 +34,9 @@ public class ContentTests
     [InlineData("""{ "grouping": { "groups": [] } }""", "grouping needs groups")]
     [InlineData("""{ "grouping": { "groups": [{ "title": "X", "items": ["A"] }, { "title": "Y", "items": ["A"] }] } }""", "all different")]
     [InlineData("""{ "grouping": { "groups": [{ "title": "X", "items": ["A"], "image": "fehlt.png" }] } }""", "fehlt.png is missing")]
+    [InlineData("""{ "ordering": ["A", "B"], "passage": "C" }""", "passage needs fields")]
+    [InlineData("""{ "fields": [{ "label": "A", "solution": "B" }], "original": "bild.svg" }""", "original needs a passage")]
+    [InlineData("""{ "fields": [{ "label": "A", "solution": "B" }], "passage": "C", "original": "fehlt.txt" }""", "fehlt.txt is missing")]
     [InlineData("""{ "parliament": { "parties": { "A": "#000000" }, "seats": {} } }""", "needs parties with seats")]
     [InlineData("""{ "parliament": { "parties": { "A": "#000000" }, "seats": { "B": 1 } } }""", "B is missing in parties")]
     [InlineData("""{ "parliament": { "parties": { "A": "rot" }, "seats": { "A": 1 } } }""", "need colors")]
@@ -50,6 +53,23 @@ public class ContentTests
             var message = Assert.Throws<InvalidDataException>(() => ContentLoader.Load(root.FullName)).Message;
             Assert.Contains("content/a/category.json: question 1:", message);
             Assert.Contains(problem, message);
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
+    [Theory]
+    [InlineData("Zeile 1\nZeile 2\n", "Zeile 1\nZeile 2")]
+    [InlineData("\n", null)]
+    public void Reads_the_original_of_a_passage_unless_it_is_empty(string file, string? expected)
+    {
+        var root = Directory.CreateTempSubdirectory("pubquiz-test-");
+        try
+        {
+            var folder = root.CreateSubdirectory("a").FullName;
+            File.WriteAllText(Path.Combine(folder, "a.txt"), file);
+            File.WriteAllText(Path.Combine(folder, "category.json"),
+                """{ "title": "A", "questions": [{ "passage": "P", "original": "a.txt", "fields": [{ "label": "A", "solution": "B" }] }] }""");
+            Assert.Equal(expected, ContentLoader.Load(root.FullName)[0].Questions[0].OriginalText);
         }
         finally { root.Delete(recursive: true); }
     }

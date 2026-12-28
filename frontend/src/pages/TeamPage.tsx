@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Cloze } from '../components/Cloze'
+import { QuestionPages } from '../components/Cloze'
 import { Countdown } from '../components/Countdown'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { HintList } from '../components/Hints'
@@ -279,9 +279,9 @@ function AnswerForm({ view, teamId, connected, callOrThrow }: TeamProps) {
             : 'Zeit abgelaufen, eure Antwort ist abgegeben.'
           : { idle: 'Eure Antwort wird automatisch gespeichert.', saving: 'Speichert …', saved: 'Gespeichert ✓', failed: 'Noch nicht gespeichert.' }[status]}
       </p>
-      {question.cloze && (
+      {(question.cloze ?? question.passage) && (
         <div className="text-lg">
-          <Cloze text={question.cloze} fields={question.fields} />
+          <QuestionPages question={question} />
         </div>
       )}
     </section>

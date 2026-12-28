@@ -60,6 +60,7 @@ Dabei zu sein ist [fest] (Exportnationen: vielleicht), Spielmodus und Punkte sin
 | Exportnationen | [fest] Länder ihren wichtigsten Exportgütern zuordnen | Zuordnen | 1 je Paar | fehlen |
 | Gespaltene Staaten | [fest] Drei Länderumrisse in je drei Teilen: Teile zusammenfinden und das Land nennen | Gruppieren, dazu je Gruppe ein Feld „Land“ | 1 je Gruppe, 1 je Land | 3 Runden, die dritte ist schwer |
 | Farbverlust | [fest] Logos und Figuren ohne Farben ausmalen | Farbwähler je Fläche | [Vorschlag] 1 je Fläche, 0,5 bei falschem Farbton | 6 Bilder |
+| Lost in Translation | [fest] Lied an einem mehrfach übersetzten Text erkennen, die Auflösung zeigt das Original daneben | 2 Freitextfelder | 1 je Titel und Interpret | 9 Lieder aus 2023-07 und 2024-07, Originaltexte fügt der Quizmaster ein |
 | Tortenschlacht | [fest] Sitzanteile eines Parlaments ohne Parteinamen: Parteien zuordnen, auch solche, die nicht drinsitzen | Parteien antippen, das Diagramm färbt sich mit | [Vorschlag] 1 je Partei | Bundestag und 4 Landesparlamente, Stand Dezember 2026 |
 | Zeitstrahl | [fest] Fünf Ereignisse in die richtige Reihenfolge bringen | Sortieren | [fest] 4, minus 1 je Ereignis, das man herausnehmen müsste, damit der Rest stimmt | 3 Runden |
 | Olympia | [fest] Sportler und Rekordländer ihrer Sportart zuordnen, Austragungsorte sortieren; Sommer und Winter gemischt | Zuordnen und Sortieren | 1 je Paar; Sortieren wie beim Zeitstrahl | 5 Runden, Medaillen laut Wikipedia, Stand nach den Spielen 2026 |

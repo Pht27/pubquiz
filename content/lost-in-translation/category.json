@@ -1,0 +1,162 @@
+{
+  "title": "Lost in Translation",
+  "subtitle": "Welches Lied war das mal?",
+  "rules": [
+    "Diese Liedtexte wurden zu oft durch den Übersetzer gejagt. Manche waren ursprünglich deutsch, andere nicht.",
+    "Je 1 Punkt für den Titel und die Band oder den Interpreten."
+  ],
+  "seconds": 90,
+  "questions": [
+    {
+      "passage": "Ich habe mir vorgestellt, dass das nicht der Himmel ist\nEs ist einfach, bedingt, dass Sie es versucht haben\nLass uns nicht zu kurz kommen\nüber uns nur Himmel\nstellte sich das vor, jeder Mensch\nLebe das Leben im Heute",
+      "original": "imagine.txt",
+      "fields": [
+        {
+          "label": "Titel",
+          "solution": "Imagine"
+        },
+        {
+          "label": "Interpret",
+          "solution": "John Lennon",
+          "accepted": [
+            "Lennon"
+          ]
+        }
+      ]
+    },
+    {
+      "passage": "Ich selbst habe heute Abend das Echo der Trommeln gehört\nVerhindern Sie, dass sie während eines ruhigen Gesprächs nur Flüstern hört\nSie selbst kommt um 12:30 Uhr\nMondbeschienene Flügel, die reflektierenden Sterne, führen mich zur Erlösung\nIch selbst halte einen alten Mann auf dem Weg an\nIch hoffe, ein paar alte Vergessenswörter oder alte Melodien zu finden\nEr selbst drehte sich zu mir um, um bedingt zu sagen: „Beeil dich, Junge, das wartet auf dich.“",
+      "original": "africa.txt",
+      "fields": [
+        {
+          "label": "Titel",
+          "solution": "Africa"
+        },
+        {
+          "label": "Interpret",
+          "solution": "Toto"
+        }
+      ]
+    },
+    {
+      "passage": "jemand kocht Kaffee\ndie Kaserne der Flugsicherung\nTank schwimmt auf Pfützen\nschillernde Wertschätzung dieses Regenbogens\nWolken spiegeln sich darin\nIch werde es gerne nehmen, wenn du geflogen bist",
+      "original": "ueber-den-wolken.txt",
+      "fields": [
+        {
+          "label": "Titel",
+          "solution": "Über den Wolken"
+        },
+        {
+          "label": "Interpret",
+          "solution": "Reinhard Mey",
+          "accepted": [
+            "Mey"
+          ]
+        }
+      ]
+    },
+    {
+      "passage": "Unser nicht benötigtes, nicht lehrreiches\nUnsere nicht benötigte Kontrolle ist nicht erforderlich\nMachen Sie im Klassenzimmer keinen dunklen Sarkasmus",
+      "original": "another-brick-in-the-wall.txt",
+      "fields": [
+        {
+          "label": "Titel",
+          "solution": "Another Brick in the Wall",
+          "accepted": [
+            "Another Brick in the Wall, Part 2",
+            "Another Brick in the Wall Pt. 2"
+          ]
+        },
+        {
+          "label": "Interpret",
+          "solution": "Pink Floyd"
+        }
+      ]
+    },
+    {
+      "passage": "Jeder Zug, den du nehmen musst\nund jede Bewegung, die du erschaffst\nMit jeder Bindung bist du pleite\nJeder Schritt, den du machen musst, ist ein Schritt\nIch werde dich beobachten",
+      "original": "every-breath-you-take.txt",
+      "fields": [
+        {
+          "label": "Titel",
+          "solution": "Every Breath You Take"
+        },
+        {
+          "label": "Interpret",
+          "solution": "The Police",
+          "accepted": [
+            "Police"
+          ]
+        }
+      ]
+    },
+    {
+      "passage": "Als der Bus anhielt, blieb er stehen und er tat es\nEs tut weh zu sehen, dass du das schon wieder zu schätzen weißt\nUnd es tut weh, wenn wir links sind\nund es tut schon weh, einander anzusehen\nWegen mir selbst nimm dann sehr viel Zeug, das von dir stammt\nIch liege selbst herum und kann es nicht länger ertragen\nIch selbst halte dich nicht für einen\nund kein Loslassen mit\nDu bist ein Volltreffer für mich\nTasche ist mehr als",
+      "original": "pocahontas.txt",
+      "fields": [
+        {
+          "label": "Titel",
+          "solution": "Pocahontas"
+        },
+        {
+          "label": "Interpret",
+          "solution": "AnnenMayKantereit"
+        }
+      ]
+    },
+    {
+      "passage": "Oh ja, ich selbst werde vermitteln, dass du etwas Besonderes bist.\nIch bin intelligent, du wirst verstanden\nWann habe ich das gesagt?\nIch selbst musste deine Hand halten\nOhh, Vergnügen, sagte ich\nDu wirst mich dein Mann sein lassen\nund Vergnügen, sagte zu mir\nDu lässt mich deine Hand halten",
+      "original": "i-want-to-hold-your-hand.txt",
+      "fields": [
+        {
+          "label": "Titel",
+          "solution": "I Want to Hold Your Hand",
+          "accepted": [
+            "I Wanna Hold Your Hand"
+          ]
+        },
+        {
+          "label": "Interpret",
+          "solution": "The Beatles",
+          "accepted": [
+            "Beatles"
+          ]
+        }
+      ]
+    },
+    {
+      "passage": "Ich selbst bin diesen einsamen Weg gegangen\nDas ist nur eine Einzelperson, die das selbst jemals erfahren hat\nIch verstehe nicht, wohin es geht\nVerhindere, dass es zu mir nach Hause kommt, und ich selbst bin alleine gegangen\nIch selbst ging diese leere Straße entlang\nDer In-Boulevard für Pausenträume\nder Ort, an dem die Stadt schläft\nund ich selbst bin nur ein Individuum und ich selbst ging allein",
+      "original": "boulevard-of-broken-dreams.txt",
+      "fields": [
+        {
+          "label": "Titel",
+          "solution": "Boulevard of Broken Dreams"
+        },
+        {
+          "label": "Interpret",
+          "solution": "Green Day"
+        }
+      ]
+    },
+    {
+      "passage": "Falls benötigt\nReisen Sie weit?\nultimative Perfektion\nruhig im Schweigen\nWelle der Aufregung\nMein Wachstum, meine Energie und meine Motivation.\nIch möchte Ihnen sagen\ndu bist das Beste für mich",
+      "original": "ein-kompliment.txt",
+      "fields": [
+        {
+          "label": "Titel",
+          "solution": "Ein Kompliment",
+          "accepted": [
+            "Kompliment"
+          ]
+        },
+        {
+          "label": "Interpret",
+          "solution": "Sportfreunde Stiller",
+          "accepted": [
+            "Sportfreunde"
+          ]
+        }
+      ]
+    }
+  ]
+}

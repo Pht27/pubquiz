@@ -29,6 +29,8 @@ public record QuestionView(string? Text, string? Cloze, MediaView[] Media, bool 
     public MediaView[] SolutionMedia { get; init; } = [];
     public YouTubeVideo? SolutionVideo { get; init; }
     public string? SolutionText { get; init; }
+    public string? Passage { get; init; }
+    public string? Original { get; init; }
     public HintsView? Hints { get; init; }
     public string? Note { get; init; }
 

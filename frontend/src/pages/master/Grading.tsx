@@ -1,4 +1,4 @@
-import { Cloze } from '../../components/Cloze'
+import { QuestionPages } from '../../components/Cloze'
 import { formatPoints } from '../../lib/format'
 import type { Call } from '../../lib/hub'
 import type { Answer, Field, Question } from '../../lib/types'
@@ -33,7 +33,7 @@ export function Grading({ view, questionIndex, question, answers, call }: Gradin
             Frage {questionIndex + 1}
             {question.text && `: ${question.text}`}
           </h3>
-          {question.cloze && <Cloze text={question.cloze} fields={question.fields} />}
+          <QuestionPages question={question} />
           {Overview && <Overview question={question} />}
           {question.note && <p className="text-brass">{question.note}</p>}
         </div>

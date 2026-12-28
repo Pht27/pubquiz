@@ -46,6 +46,8 @@ Nach Änderungen das Backend neu starten. Fehler, etwa eine fehlende Datei, meld
         { "label": "Stadt", "solution": "Kairo", "accepted": ["Cairo"], "points": 1 }
       ]
     },
+    // Text zum Erkennen. original: Textdatei, deren Inhalt die Auflösung daneben zeigt; solange sie leer ist, fehlt er einfach
+    { "passage": "Zeile 1\nZeile 2", "original": "lied.txt", "fields": [{ "label": "Titel", "solution": "Imagine" }] },
     // Lückentext: ___ steht für das jeweils nächste Feld, ___1 für das erste (falls eine Lücke mehrmals vorkommt).
     // Felder ohne Lücke, etwa Titel und Autor/in, erscheinen unter dem Text.
     { "cloze": "Wer reitet so spät durch ___ und Wind?", "fields": [{ "label": "Lücke", "solution": "Nacht" }, { "label": "Titel", "solution": "Erlkönig" }] }

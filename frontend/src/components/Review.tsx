@@ -3,7 +3,7 @@ import { formatPoints, signed, sum } from '../lib/format'
 import type { Answer, CategoryReview, Question } from '../lib/types'
 import { typeOf } from '../questions'
 import { pointsColor } from '../questions/shared/points'
-import { Cloze } from './Cloze'
+import { QuestionPages } from './Cloze'
 import { HintList } from './Hints'
 import { JokerBadge } from './Standings'
 
@@ -100,7 +100,7 @@ function QuestionContent({ question }: { question: Question }) {
           <video key={m.url} src={m.url} controls playsInline preload="none" className="w-full rounded-lg" />
         ) : null,
       )}
-      {question.cloze && <Cloze text={question.cloze} fields={question.fields} />}
+      <QuestionPages question={question} />
     </>
   )
 }

@@ -58,13 +58,17 @@ public static class ContentLoader
                     throw new InvalidDataException($"question {i + 1}: {problem}");
             if (category.Questions.DistinctBy(q => q.Key).Count() != category.Questions.Length)
                 throw new InvalidDataException("two questions look the same to the players");
-            return category with { Id = id };
+            return category with { Id = id, Questions = category.Questions.Select(q => ReadOriginal(q, dir)).ToArray() };
         }
         catch (Exception e)
         {
             throw new InvalidDataException($"content/{id}/category.json: {e.Message}", e);
         }
     }
+
+    private static Question ReadOriginal(Question question, string dir) =>
+        question.Original is { } file && File.ReadAllText(Path.Combine(dir, file)).Trim() is { Length: > 0 } text
+            ? question with { OriginalText = text } : question;
 
     private static string? FindProblem(Question question, string dir)
     {
@@ -79,11 +83,15 @@ public static class ContentLoader
             && (question.Gaps.Length == 0 || question.Gaps.Any(gap => gap < 0 || gap >= (question.Fields?.Length ?? 0))))
             return "cloze needs gaps with a field for each";
 
+        if (question.Passage is not null && (question.Fields is null || question.Cloze is not null)) return "passage needs fields and no cloze";
+        if (question.Original is not null && question.Passage is null) return "original needs a passage";
+
         var items = question.Items;
         if (items.Any(i => i.Text is null && i.Images is not { Length: > 0 })) return "an item has neither text nor images";
         var missing = (question.Media ?? []).Concat(question.SolutionMedia ?? []).Select(m => m.File)
             .Concat(items.SelectMany(i => i.Images ?? []))
             .Concat(question.Kind.Files)
+            .Concat(question.Original is { } original ? [original] : [])
             .FirstOrDefault(file => !File.Exists(Path.Combine(dir, file)));
         return missing is null ? question.Kind.FindProblem(dir) : $"file {missing} is missing";
     }

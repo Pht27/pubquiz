@@ -2,9 +2,9 @@ import type { Question } from '../../lib/types'
 import { Line, ReviewSlot } from '../shared/ReviewSlot'
 import type { AnswerProps } from '../types'
 
-/** A cloze already shows the solutions in its gaps. */
+/** A cloze or passage already shows the solutions in its gaps or below. */
 export function Solution({ question }: { question: Question }) {
-  if (question.cloze) return null
+  if (question.cloze ?? question.passage) return null
   return (
     <dl className="space-y-3">
       {question.fields.map((field, i) => (

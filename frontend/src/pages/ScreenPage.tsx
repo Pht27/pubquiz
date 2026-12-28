@@ -1,6 +1,6 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useRef, useState } from 'react'
-import { Cloze } from '../components/Cloze'
+import { QuestionPages } from '../components/Cloze'
 import { Countdown } from '../components/Countdown'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { HintsBoard } from '../components/Hints'
@@ -209,9 +209,9 @@ function QuestionScreen({ view }: { view: ReceivedView }) {
       <Heading view={view} prefix="Frage" />
       <div className="flex min-h-0 flex-1 flex-col justify-center gap-8">
         {question.text && <p className="text-4xl font-bold">{question.text}</p>}
-        {question.cloze && (
+        {(question.cloze ?? question.passage) && (
           <div className="mx-auto max-w-[140vh] text-[3.5vh]">
-            <Cloze text={question.cloze} fields={question.fields} />
+            <QuestionPages question={question} />
           </div>
         )}
         {question.hints && <HintsBoard hints={question.hints} />}
@@ -241,9 +241,9 @@ function RevealScreen({ view }: { view: ReceivedView }) {
       <div className="flex min-h-0 flex-1 items-center gap-12">
         <div className="flex h-full min-w-0 flex-1 flex-col justify-center gap-8">
           {question.text && <p className="text-3xl font-bold">{question.text}</p>}
-          {question.cloze && (
-            <div className="text-[2.9vh]">
-              <Cloze text={question.cloze} fields={question.fields} />
+          {(question.cloze ?? question.passage) && (
+            <div className={question.passage ? 'text-[2.1vh]' : 'text-[2.9vh]'}>
+              <QuestionPages question={question} />
             </div>
           )}
           {question.hints && media.length === 0 && <HintsBoard hints={question.hints} compact />}

@@ -101,6 +101,8 @@ public class ViewBuilder(Quiz quiz, IReadOnlySet<string> connectedTeams, DateTim
             SolutionMedia = showSolution ? ToMedia(q.SolutionMedia) : [],
             SolutionVideo = showSolution ? q.YouTubeVideo : null,
             SolutionText = showSolution ? q.SolutionText : null,
+            Passage = q.Passage,
+            Original = showSolution ? q.OriginalText : null,
             Hints = q.Hints is null ? null : new HintsView(
                 context.ToViews(showSolution ? q.Hints : q.Hints.Take(hintsShown).ToArray()), hintsShown, q.Hints.Length,
                 Math.Max(0, q.Kind.MaxPoints.Max() - (hintsShown - 1)), q.AutoHints),
