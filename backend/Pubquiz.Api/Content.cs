@@ -68,8 +68,8 @@ public static class ContentLoader
 
     private static string? FindProblem(Question question, string dir)
     {
-        if (new object?[] { question.Fields, question.Matching, question.Grouping, question.Ordering }.Count(x => x is not null) != 1)
-            return "needs exactly one of fields, matching, grouping and ordering";
+        if (new object?[] { question.Fields, question.Matching, question.Grouping, question.Ordering, question.Parliament }.Count(x => x is not null) != 1)
+            return "needs exactly one of fields, matching, grouping, ordering and parliament";
         if (question.Fields?.Length == 0) return "has no fields";
         if (question.Coloring is not null && question.Fields is null) return "coloring needs fields";
         if (question.Hints is not null && (question.Hints.Length == 0 || question.Fields is null)) return "hints need content and fields";

@@ -63,7 +63,7 @@ Die App erkennt Fragen an dem, was die Teams sehen: Lösungen korrigieren, Frage
 Gespielte Quizze behalten ihre Punkte, auch wenn du Fragen ergänzt, umsortierst oder bei Textfragen umformulierst. Korrigierte Lösungen gelten rückwirkend.
 Löschst du dagegen eine beantwortete Frage oder änderst Elemente zum Zuordnen, Gruppieren oder Sortieren, passt das Quiz nicht mehr zum Inhalt: Es verschwindet aus der App, die Datei bleibt mit der Endung `.bak` noch 30 Tage liegen.
 
-Statt `fields` kann eine Frage auch `matching`, `grouping` oder `ordering` haben. Optionen und Felder mischt die App selbst.
+Statt `fields` kann eine Frage auch `matching`, `grouping`, `ordering` oder `parliament` haben. Optionen und Felder mischt die App selbst.
 Ein Element ist entweder nur ein Text oder ein Objekt mit `text`, `images` und `name`. Den Namen zeigt erst die Auflösung.
 
 ```jsonc
@@ -92,6 +92,23 @@ Ein Element ist entweder nur ein Text oder ein Objekt mit `text`, `images` und `
 // Ausmalen: Lösungen sind Farben. Feld n gehört zu den Flächen mit data-area="n" im SVG, gefüllt mit var(--cN, einem Grau)
 { "text": "BMW", "coloring": "bmw.svg", "fields": [{ "label": "Ring", "solution": "#000000" }] }
 ```
+
+Bei einem Parlament (`"parliament"`, Beispiel: `content/parlamente`) ordnen die Teams Parteien ihrem Anteil an den Sitzen zu, 1 Punkt pro Partei:
+
+```jsonc
+{
+  "text": "Landtag",
+  "parliament": {
+    // Alle Parteien zur Auswahl mit ihrer Farbe. Wer unten keine Sitze hat, ist ein Köder
+    "parties": { "CDU": "#000000", "SPD": "#e3000f", "FDP": "#ffed00" },
+    // Von links nach rechts im Diagramm. Parteien mit gleich vielen Sitzen dürfen vertauscht werden
+    "seats": { "CDU": 76, "SPD": 56 },
+    "others": 1 // Fraktionslose und Kleinstparteien: stehen als „Andere“ dabei und nicht zur Auswahl
+  }
+}
+```
+
+Sitzzahlen zu korrigieren ist kein Problem. Stellst du bei einem schon gespielten Quiz die Reihenfolge der Sitze um, passen die alten Antworten nicht mehr dazu.
 
 Beim Ausmalen vergleicht die App die Farben so, wie Menschen sie wahrnehmen (CIEDE2000). Die Grenzen für ganze und halbe Punkte stehen in `ColorMatcher.cs`.
 

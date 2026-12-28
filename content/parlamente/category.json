@@ -1,0 +1,56 @@
+{
+  "title": "Tortenschlacht",
+  "subtitle": "Wer sitzt im Parlament?",
+  "rules": [
+    "Ihr seht, wie sich die Sitze in einem Parlament aktuell verteilen, aber nicht, auf wen.",
+    "Ordnet jedem Tortenstück eine Partei zu. Manche Parteien sitzen gar nicht drin.",
+    "1 Punkt pro richtiger Partei. „Andere“ (Kleinstparteien und Fraktionslose) müsst ihr nicht zuordnen."
+  ],
+  "seconds": 120,
+  "questions": [
+    {
+      "text": "Bundestag",
+      "note": "Stand Dezember 2026. Andere: Seidler (SSW), Knodel und Schmidt (beide als AfD gewählt), alle fraktionslos.",
+      "parliament": {
+        "parties": { "Union": "#000000", "SPD": "#e3000f", "Grüne": "#1aa037", "AfD": "#009ee0", "BSW": "#7d254f", "Linke": "#be3075", "FDP": "#ffed00" },
+        "seats": { "Union": 208, "AfD": 150, "SPD": 120, "Grüne": 85, "Linke": 64 },
+        "others": 3
+      }
+    },
+    {
+      "text": "Landtag Nordrhein-Westfalen",
+      "note": "Stand Dezember 2026. FDP und AfD haben gleich viele Sitze und dürfen vertauscht sein. Nächste Wahl: 25. April 2027.",
+      "parliament": {
+        "parties": { "CDU": "#000000", "SPD": "#e3000f", "Grüne": "#1aa037", "AfD": "#009ee0", "BSW": "#7d254f", "Linke": "#be3075", "FDP": "#ffed00" },
+        "seats": { "CDU": 76, "SPD": 56, "Grüne": 39, "FDP": 12, "AfD": 12 }
+      }
+    },
+    {
+      "text": "Landtag Sachsen",
+      "note": "Stand Dezember 2026. Ronald Pohle verlässt die CDU-Fraktion zum 31.12.2026: Ab Januar 2027 CDU 40 und 3 Andere.",
+      "parliament": {
+        "parties": { "CDU": "#000000", "SPD": "#e3000f", "Grüne": "#1aa037", "AfD": "#009ee0", "BSW": "#7d254f", "Linke": "#be3075", "FDP": "#ffed00" },
+        "seats": { "CDU": 41, "AfD": 40, "BSW": 14, "SPD": 10, "Grüne": 7, "Linke": 6 },
+        "others": 2
+      }
+    },
+    {
+      "text": "Landtag Rheinland-Pfalz",
+      "note": "Stand Dezember 2026. Andere: Haupt (als AfD gewählt), fraktionslos.",
+      "parliament": {
+        "parties": { "CDU": "#000000", "SPD": "#e3000f", "Grüne": "#1aa037", "AfD": "#009ee0", "BSW": "#7d254f", "Linke": "#be3075", "FDP": "#ffed00" },
+        "seats": { "CDU": 39, "SPD": 32, "AfD": 23, "Grüne": 10 },
+        "others": 1
+      }
+    },
+    {
+      "text": "Hamburgische Bürgerschaft",
+      "note": "Stand Dezember 2026. Andere: Risch (AfD, aus der Fraktion ausgeschlossen), fraktionslos.",
+      "parliament": {
+        "parties": { "CDU": "#000000", "SPD": "#e3000f", "Grüne": "#1aa037", "AfD": "#009ee0", "BSW": "#7d254f", "Linke": "#be3075", "FDP": "#ffed00" },
+        "seats": { "SPD": 45, "CDU": 26, "Grüne": 25, "Linke": 15, "AfD": 9 },
+        "others": 1
+      }
+    }
+  ]
+}

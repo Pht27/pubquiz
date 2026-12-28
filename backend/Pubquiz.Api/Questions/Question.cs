@@ -18,7 +18,8 @@ public record Field(
     int? Tolerance = null, double ToleranceDeduction = 0.5);
 
 /// <summary>
-/// Exactly one of <paramref name="Fields"/>, <paramref name="Matching"/>, <paramref name="Grouping"/> and <paramref name="Ordering"/> is set.
+/// Exactly one of <paramref name="Fields"/>, <paramref name="Matching"/>, <paramref name="Grouping"/>, <paramref name="Ordering"/>
+/// and <paramref name="Parliament"/> is set.
 /// <paramref name="Ordering"/> lists items in the right order; their names, like dates, stay hidden until the reveal.
 /// In <paramref name="Cloze"/>, each ___ is a gap for the next field, and ___1 one for the first field, which allows repetition.
 /// <paramref name="Coloring"/> is an SVG whose areas have to be colored. The solutions of the fields are colors like #e1020c;
@@ -42,7 +43,8 @@ public partial record Question(
     string? SolutionText = null,
     string? Note = null,
     int? Seconds = null,
-    string? Coloring = null)
+    string? Coloring = null,
+    Parliament? Parliament = null)
 {
     /// <summary>The field index of each gap in <see cref="Cloze"/>.</summary>
     [JsonIgnore]
@@ -87,6 +89,7 @@ public partial record Question(
         { Matching: { } matching } => new MatchingKind(matching),
         { Grouping: { } grouping } => new GroupingKind(grouping),
         { Ordering: { } ordering } => new OrderingKind(ordering),
+        { Parliament: { } parliament } => new ParliamentKind(parliament),
         { Coloring: { } picture, Fields: { } fields } => new ColoringKind(picture, fields),
         { Fields: { } fields } => new TextKind(fields, AnyOrder),
         _ => throw new InvalidOperationException("The question asks for nothing."),

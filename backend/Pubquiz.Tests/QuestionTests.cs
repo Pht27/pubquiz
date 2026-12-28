@@ -66,6 +66,27 @@ public class QuestionTests
         Assert.Equal([0, 0], question.Kind.Suggest(["", "x"], 1));
     }
 
+    [Theory]
+    [InlineData("0 1 2", "1 1 1")]
+    [InlineData("0 2 1", "1 1 1")] // B and C have equally many seats
+    [InlineData("0 1 1", "1 1 0")]
+    [InlineData("1 0 3", "0 0 0")] // D is not in the parliament
+    [InlineData("  9", "0 0 0")]
+    public void Parties_with_equally_many_seats_may_be_swapped(string answer, string expected)
+    {
+        var question = new Question(Parliament: new Parliament(
+            new() { ["A"] = "#000000", ["B"] = "#111111", ["C"] = "#222222", ["D"] = "#333333" }, new() { ["A"] = 5, ["B"] = 2, ["C"] = 2 }, 1));
+        Assert.Equal(expected.Split(' ').Select(double.Parse), question.Kind.Suggest(answer.Split(' '), 1));
+
+        var hidden = question.Kind.AddTo(new QuestionView(null, null, [], false), new ViewContext("x", ShowSolution: false));
+        Assert.Equal(["50,0 %", "20,0 %", "20,0 %"], hidden.Fields.Select(f => f.Label));
+        Assert.All(hidden.Fields, f => Assert.Null(f.Solution));
+        Assert.Null(hidden.Parliament!.Solution);
+        var shown = question.Kind.AddTo(hidden, new ViewContext("x", ShowSolution: true));
+        Assert.Equal(["A", "B oder C", "B oder C"], shown.Fields.Select(f => f.Solution));
+        Assert.Equal("A 50,0 % · B 20,0 % · C 20,0 %", question.Kind.Summary);
+    }
+
     [Fact]
     public void Groups_count_in_any_order_and_only_once()
     {

@@ -3,10 +3,11 @@ import { coloring } from './coloring'
 import { grouping } from './grouping'
 import { matching } from './matching'
 import { ordering } from './ordering'
+import { parliament } from './parliament'
 import { text } from './text'
 import type { QuestionType, QuestionWith, SpecialKind } from './types'
 
-const special: { [K in SpecialKind]: QuestionType<QuestionWith<K>> } = { matching, grouping, ordering, coloring }
+const special: { [K in SpecialKind]: QuestionType<QuestionWith<K>> } = { matching, grouping, ordering, coloring, parliament }
 
 /** The only place that finds out what kind a question is. */
 export function typeOf(question: Question) {

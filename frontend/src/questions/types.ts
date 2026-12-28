@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import type { Answer, Question } from '../lib/types'
 
-export type SpecialKind = 'matching' | 'grouping' | 'ordering' | 'coloring'
+export type SpecialKind = 'matching' | 'grouping' | 'ordering' | 'coloring' | 'parliament'
 
 /** A question for which the part of the given kind is known to exist. */
 export type QuestionWith<K extends SpecialKind> = Question & { [P in K]: NonNullable<Question[P]> }

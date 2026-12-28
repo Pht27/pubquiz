@@ -70,6 +70,18 @@ export interface Ordering {
   solution: number[] | null
 }
 
+export interface Parliament {
+  /** Everything to choose from, including parties without seats. */
+  parties: { name: string; color: string }[]
+  /** One entry per slot, from left to right. */
+  seats: number[]
+  /** Members of tiny parties or without a parliamentary group; nobody has to guess them. */
+  others: number
+  othersShare: string
+  /** The index of the party for each slot. */
+  solution: number[] | null
+}
+
 export interface Question {
   text: string | null
   cloze: string | null
@@ -86,6 +98,7 @@ export interface Question {
   hints: Hints | null
   /** An SVG to color; answers and solutions are colors, one per area. */
   coloring: string | null
+  parliament: Parliament | null
   solutionText: string | null
   note: string | null
 }

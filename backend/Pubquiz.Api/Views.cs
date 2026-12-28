@@ -12,6 +12,12 @@ public record GroupSolutionView(string Title, int[] Items, string? Image);
 public record GroupingView(ItemView[] Items, int GroupCount, int GroupSize, string? TitleLabel, GroupSolutionView[]? Solutions);
 /// <summary><paramref name="Solution"/> lists the indexes of the items in the right order.</summary>
 public record OrderingView(ItemView[] Items, int[]? Solution);
+public record PartyView(string Name, string Color);
+/// <summary>
+/// <paramref name="Seats"/> has one entry per slot; <paramref name="Solution"/> the index of the party for each.
+/// <paramref name="OthersShare"/> is the percentage of the <paramref name="Others"/>, which are no slot.
+/// </summary>
+public record ParliamentView(PartyView[] Parties, int[] Seats, int Others, string OthersShare, int[]? Solution);
 /// <summary>
 /// <paramref name="Items"/> has only the visible hints unless solutions may be seen;
 /// <paramref name="Worth"/> is what an answer given now is worth.
@@ -32,6 +38,7 @@ public record QuestionView(string? Text, string? Cloze, MediaView[] Media, bool 
     public GroupingView? Grouping { get; init; }
     public OrderingView? Ordering { get; init; }
     public string? Coloring { get; init; }
+    public ParliamentView? Parliament { get; init; }
 }
 public record TimerView(double RemainingMs, double TotalMs);
 /// <summary><paramref name="InOrder"/>: for ordering, the chosen items that are in the right order among themselves.</summary>
