@@ -264,6 +264,10 @@ function AnswerForm({ view, teamId, connected, callOrThrow }: TeamProps) {
         <h1 className="font-display text-brass text-3xl">Frage {questionIndex + 1}</h1>
         {question.text && <p className="text-lg">{question.text}</p>}
       </div>
+      {/* Sound only plays on the screen, or the phones in the room would talk over each other. */}
+      {question.media.filter((m) => m.type === 'image').map(({ url }) => (
+        <img key={url} src={url} alt="" className="mx-auto max-h-[45dvh] max-w-full rounded-lg object-contain" />
+      ))}
       {question.hints && (
         <div className="border-rail space-y-2 border-l-4 pl-4">
           <HintList hints={question.hints} imageClass="h-24" textClass="space-y-1 text-lg" />
