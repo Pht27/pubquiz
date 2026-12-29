@@ -15,7 +15,7 @@ from pathlib import Path
 
 STOCKS = {
     "kurve-1": "DTE.DE",  # Deutsche Telekom
-    "kurve-2": "GME",  # GameStop
+    "kurve-2": "DBK.DE",  # Deutsche Bank
     "kurve-3": "ZM",  # Zoom
     "kurve-4": "WDI.HM",  # Wirecard, nur noch über die Börse Hamburg abrufbar
     "kurve-5": "NOK",  # Nokia

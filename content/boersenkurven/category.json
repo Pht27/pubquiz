@@ -9,7 +9,7 @@
   "seconds": 90,
   "questions": [
     {
-      "note": "Quelle: Yahoo Finance, Monatsschlusskurse bis Dezember 2026",
+      "note": "Quelle: Yahoo Finance, Monatsschlusskurse bis Dezember 2026. Telekom: Internetblase 2000, Deutsche Bank: Finanzkrise ab 2007, Zoom: Corona.",
       "matching": {
         "pairs": [
           {
@@ -35,9 +35,9 @@
             },
             "answers": [
               {
-                "alt": "GameStop",
+                "alt": "Deutsche Bank",
                 "images": [
-                  "gamestop.webp"
+                  "deutsche-bank.webp"
                 ]
               }
             ]
