@@ -119,7 +119,7 @@ public class PickingTests : GameTests
     }
 
     [Fact]
-    public void Two_random_unplayed_categories_are_offered()
+    public void Three_random_unplayed_categories_are_offered()
     {
         foreach (var id in new[] { "c", "d", "e" }) catalog[id] = catalog["b"] with { Id = id };
         quiz.SetCategories(["a", "b", "c", "d", "e"]);
@@ -127,16 +127,16 @@ public class PickingTests : GameTests
         while (quiz.State.Phase != Phase.Picking) quiz.Next(quiz.Step);
         var first = quiz.State.CategoryIds[0];
         var options = quiz.State.PickOptions;
-        Assert.Equal(2, options.Distinct().Count());
+        Assert.Equal(3, options.Distinct().Count());
 
         // Taking back a choice does not draw again.
         quiz.PickCategory(quiz.Step, options[0]);
         quiz.Previous(quiz.Step);
         Assert.Equal(options, quiz.State.PickOptions);
 
-        // A removed option is replaced, the other one stays.
+        // A removed option is replaced, the others stay.
         quiz.SetCategories(quiz.State.CategoryIds.Where(id => id != options[0]).ToArray());
-        Assert.Equal(2, quiz.State.PickOptions.Count);
+        Assert.Equal(3, quiz.State.PickOptions.Count);
         Assert.Contains(options[1], quiz.State.PickOptions);
         Assert.DoesNotContain(options[0], quiz.State.PickOptions);
 

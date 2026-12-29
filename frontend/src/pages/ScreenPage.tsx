@@ -177,10 +177,10 @@ function Picking({ view }: { view: ReceivedView }) {
           {picker ? `${picker.name} wählt die nächste Kategorie` : 'Welche Kategorie kommt als Nächstes?'}
         </h1>
       </div>
-      <ul className="grid grid-cols-2 gap-8">
+      <ul className="grid grid-cols-3 gap-6">
         {options.map((category) => (
-          <li key={category.id} className="border-rail bg-bar space-y-3 rounded-2xl border-2 px-10 py-14">
-            <p className="text-5xl font-bold">{category.title}</p>
+          <li key={category.id} className="border-rail bg-bar min-w-0 space-y-3 rounded-2xl border-2 px-8 py-14">
+            <p className="text-[min(3rem,2.5vw)] leading-tight font-bold break-words">{category.title}</p>
             {category.subtitle && <p className="text-muted text-3xl">{category.subtitle}</p>}
           </li>
         ))}

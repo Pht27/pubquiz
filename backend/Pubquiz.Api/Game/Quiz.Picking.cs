@@ -3,7 +3,7 @@ namespace Pubquiz.Api;
 // If teams pick: drawing and choosing the next category.
 public partial class Quiz
 {
-    private const int PickOptionCount = 2;
+    private const int PickOptionCount = 3;
 
     /// <summary>The quizmaster may also choose a category that was not drawn.</summary>
     public void PickCategory(string expectedStep, string categoryId)
