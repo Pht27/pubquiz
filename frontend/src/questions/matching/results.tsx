@@ -9,13 +9,11 @@ import type { AnswerProps, QuestionWith, SlotProps } from '../types'
 
 type Props = AnswerProps<QuestionWith<'matching'>>
 
-/** The letters of the chosen options. */
-export const optionLabels = ({ options }: Matching, value: string) =>
-  parseIndexes(value).map((i) => options[i].label).join(' + ')
-
-/** The phone does not show the options during the reveal, so letters alone would say little. */
+/** What the options say. Pictures that nobody described, like flags, only have their letter. */
 const optionNames = ({ options }: Matching, indexes: number[]) =>
   indexes.map((i) => options[i].text ?? options[i].alt ?? options[i].label).join(' + ')
+
+export const givenNames = (matching: Matching, value: string) => optionNames(matching, parseIndexes(value))
 
 export function OwnResult(props: Props) {
   const { matching } = props.question
@@ -23,7 +21,7 @@ export function OwnResult(props: Props) {
     <OwnResultCards
       {...props}
       solution={(i) => matching.solutions && [matching.prompts[i].name, optionNames(matching, matching.solutions[i])].filter(Boolean).join(': ')}
-      given={(value) => optionNames(matching, parseIndexes(value))}
+      given={(value) => givenNames(matching, value)}
     />
   )
 }
@@ -43,17 +41,18 @@ export function Review({ question: { fields, matching }, answer: { values, point
   ))
 }
 
-/** Short enough for one line. */
 export function TeamAnswer({ question: { matching }, answer: { values, points } }: Props) {
   return (
-    <p className="flex flex-wrap items-baseline gap-x-6 text-2xl font-bold">
-      {values.map((value, i) => (
-        <span key={i} className={hitColor(points[i])}>
-          {i + 1}: {optionLabels(matching, value) || '–'}
-        </span>
-      ))}
-      <span className="ml-auto">+{formatPoints(sum(points))}</span>
-    </p>
+    <div className="flex items-end gap-4 text-2xl font-bold">
+      <ul className="grid min-w-0 flex-1 grid-cols-2 gap-x-4">
+        {values.map((value, i) => (
+          <li key={i} className={`min-w-0 break-words ${hitColor(points[i])}`}>
+            {i + 1}: {givenNames(matching, value) || '–'}
+          </li>
+        ))}
+      </ul>
+      <span>+{formatPoints(sum(points))}</span>
+    </div>
   )
 }
 

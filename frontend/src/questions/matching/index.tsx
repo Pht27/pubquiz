@@ -1,7 +1,7 @@
 import type { QuestionType, QuestionWith } from '../types'
 import { MatchingBoard } from './Board'
 import { Input } from './Input'
-import { OwnResult, Review, SlotSolution, TeamAnswer, optionLabels } from './results'
+import { OwnResult, Review, SlotSolution, TeamAnswer, givenNames } from './results'
 
 const Board = ({ question }: { question: QuestionWith<'matching'> }) => <MatchingBoard matching={question.matching} />
 
@@ -16,5 +16,5 @@ export const matching: QuestionType<QuestionWith<'matching'>> = {
   TeamAnswer,
   wideSolution: true,
   SlotSolution,
-  SlotAnswer: ({ question, value }) => optionLabels(question.matching, value),
+  SlotAnswer: ({ question, value }) => givenNames(question.matching, value),
 }
