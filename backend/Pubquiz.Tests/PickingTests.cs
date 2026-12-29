@@ -84,6 +84,37 @@ public class PickingTests : GameTests
     }
 
     [Fact]
+    public void Quizmaster_may_choose_the_first_category()
+    {
+        foreach (var id in new[] { "c", "d", "e" }) catalog[id] = catalog["b"] with { Id = id };
+        quiz.SetCategories(["b", "c", "d", "e"]);
+        Assert.Throws<QuizException>(() => quiz.SetFirstCategory("c")); // fixed order
+        quiz.SetTeamsPick(true);
+        Assert.Throws<QuizException>(() => quiz.SetFirstCategory("a")); // not in the pool
+        quiz.SetFirstCategory("d");
+        for (var i = 0; i < 20; i++)
+        {
+            quiz.Next(quiz.Step);
+            Assert.Equal("d", quiz.Category!.Id);
+            Assert.Throws<QuizException>(() => quiz.SetFirstCategory("b")); // already running
+            quiz.Previous(quiz.Step);
+        }
+
+        // Teams and screen must not know it in advance.
+        QuizView View(Role role) => new ViewBuilder(quiz, new HashSet<string>(), time.GetUtcNow()).Build(role);
+        Assert.Equal("d", View(Role.Master).FirstCategoryId);
+        Assert.Null(View(Role.Screen).FirstCategoryId);
+
+        var template = quiz.ToTemplate("x");
+        quiz.SetCategories(["b", "c", "e"]);
+        Assert.Null(quiz.State.FirstCategoryId);
+        quiz.Apply(template);
+        Assert.Equal("d", quiz.State.FirstCategoryId);
+        quiz.Apply(template with { CategoryIds = ["b", "c"] });
+        Assert.Null(quiz.State.FirstCategoryId);
+    }
+
+    [Fact]
     public void Plays_only_some_of_the_pool()
     {
         void ToStandings() { while (quiz.State.Phase != Phase.Standings) quiz.Next(quiz.Step); }

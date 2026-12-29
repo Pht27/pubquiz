@@ -26,7 +26,7 @@ export function CategoryPicker({ view, call }: { view: ReceivedView; call: Call 
           <p className="text-muted">
             {isPicking
               ? 'Das Team sieht nur die ausgelosten Kategorien. Entfernst du eine davon, wird eine andere ausgelost.'
-              : 'Die erste Kategorie wird ausgelost. Danach werden vor jeder Runde drei ausgelost, und das letzte Team wählt eine davon.'}
+              : 'Nach der ersten Kategorie werden vor jeder Runde drei ausgelost, und das letzte Team wählt eine davon.'}
           </p>
         )}
         <ol className="space-y-2">

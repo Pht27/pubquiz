@@ -33,8 +33,10 @@ public class QuizState
     public Phase Phase { get; set; }
     /// <summary>In playing order. If teams pick, those after <see cref="PickedCount"/> are still up for choice.</summary>
     public List<string> CategoryIds { get; set; } = [];
-    /// <summary>The last team picks the next category, instead of a fixed order. The first one is drawn by lot.</summary>
+    /// <summary>The last team picks the next category, instead of a fixed order.</summary>
     public bool TeamsPick { get; set; }
+    /// <summary>If teams pick: the category to start with; null draws it by lot.</summary>
+    public string? FirstCategoryId { get; set; }
     public int PickedCount { get; set; }
     /// <summary>If teams pick: how many categories to play from the pool; null means all.</summary>
     public int? Rounds { get; set; }

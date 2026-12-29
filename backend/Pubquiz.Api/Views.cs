@@ -60,6 +60,7 @@ public record QuestionOptionsView(string CategoryId, QuestionOptionView[] Questi
 /// <summary><paramref name="Options"/> is only filled while categories can be chosen.</summary>
 public record MasterView(CategoryView[] Catalog, QuestionOptionsView[] Options, GradingView[] Grading);
 
+/// <summary><paramref name="FirstCategoryId"/> is null if the lot decides; teams and screen only get it once the quiz has started.</summary>
 public record QuizView(
     string Code,
     long Version,
@@ -69,6 +70,7 @@ public record QuizView(
     int QuestionIndex,
     CategoryView[] Categories,
     bool TeamsPick,
+    string? FirstCategoryId,
     int PlannedCount,
     int RoundCount,
     string? PickerId,

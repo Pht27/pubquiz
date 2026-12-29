@@ -35,7 +35,7 @@ public partial class Quiz(QuizState state, IReadOnlyDictionary<string, Category>
         {
             case Phase.Lobby:
                 if (state.CategoryIds.Count == 0) throw new QuizException("Wähle zuerst mindestens eine Kategorie.");
-                if (state.TeamsPick && state.PickedCount == 0) DrawFirstCategory();
+                if (state.TeamsPick && state.PickedCount == 0) StartFirstCategory();
                 Go(Phase.Rules, 0);
                 break;
             case Phase.Rules: Go(Phase.Question, state.CategoryIndex); break;
@@ -64,7 +64,7 @@ public partial class Quiz(QuizState state, IReadOnlyDictionary<string, Category>
         var lastQuestion = Category?.Questions.Length - 1 ?? 0;
         switch (state.Phase)
         {
-            // The first category was drawn, so starting again draws anew.
+            // Nobody picked the first category, so starting again determines it anew.
             case Phase.Rules when state.TeamsPick && state.PickedCount == 1 && state.CategoryIndex == 0:
                 state.PickedCount = 0;
                 Go(Phase.Lobby, 0);

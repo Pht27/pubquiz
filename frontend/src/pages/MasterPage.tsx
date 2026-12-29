@@ -7,6 +7,7 @@ import type { Call } from '../lib/hub'
 import { useQuizCode } from '../lib/useQuizCode'
 import { useQuiz, type ReceivedView } from '../lib/useQuiz'
 import { CategoryPicker } from './master/CategoryPicker'
+import { FirstCategory } from './master/FirstCategory'
 import { Grading } from './master/Grading'
 import { Jump } from './master/Jump'
 import { HintControls, MediaControls, TimerControls } from './master/QuestionControls'
@@ -123,8 +124,9 @@ function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
               checked={view.teamsPick}
               onChange={(e) => call('SetTeamsPick', e.target.checked)}
             />
-            Das letzte Team wählt die nächste Kategorie, die erste wird ausgelost
+            Das letzte Team wählt die nächste Kategorie
           </label>
+          <FirstCategory view={view} call={call} />
           <Rounds view={view} call={call} />
           <CategoryPicker view={view} call={call} />
         </>

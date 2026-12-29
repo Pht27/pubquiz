@@ -23,10 +23,13 @@ public partial class Quiz
         PlaySound(Sound.Winner);
     }
 
-    /// <summary>There is no last team yet, so nobody picks. A category that already has answers is kept.</summary>
-    private void DrawFirstCategory()
+    /// <summary>
+    /// There is no last team yet, so the quizmaster or the lot decides. The lot keeps a category that already has answers.
+    /// </summary>
+    private void StartFirstCategory()
     {
-        var index = state.CategoryIds.FindIndex(HasAnswers);
+        var index = state.CategoryIds.FindIndex(id => id == state.FirstCategoryId);
+        if (index < 0) index = state.CategoryIds.FindIndex(HasAnswers);
         if (index < 0) index = Random.Shared.Next(state.CategoryIds.Count);
         var id = state.CategoryIds[index];
         state.CategoryIds.RemoveAt(index);

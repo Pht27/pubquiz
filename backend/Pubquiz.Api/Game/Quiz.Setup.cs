@@ -13,6 +13,7 @@ public partial class Quiz
         if (ids.FirstOrDefault(id => !IsSelectable(id)) is { } unfinished)
             throw new QuizException($"„{catalog[unfinished].Title}“ ist noch nicht fertig.");
         state.CategoryIds = [.. ids];
+        if (state.FirstCategoryId is { } first && !ids.Contains(first)) state.FirstCategoryId = null;
         if (state.Phase == Phase.Lobby) state.PickedCount = 0;
         else DrawPickOptions();
     }
@@ -23,6 +24,15 @@ public partial class Quiz
     {
         if (state.Phase != Phase.Lobby) throw new QuizException("Das Quiz läuft schon.");
         (state.TeamsPick, state.PickedCount) = (enabled, 0);
+    }
+
+    /// <summary>Null draws the first category by lot.</summary>
+    public void SetFirstCategory(string? categoryId)
+    {
+        if (state.Phase != Phase.Lobby) throw new QuizException("Das Quiz läuft schon.");
+        if (!state.TeamsPick) throw new QuizException("Bei fester Reihenfolge beginnt die oberste Kategorie.");
+        if (categoryId is not null && !state.CategoryIds.Contains(categoryId)) throw new QuizException("Diese Kategorie steht nicht zur Wahl.");
+        state.FirstCategoryId = categoryId;
     }
 
     /// <summary>Null plays the whole pool. May change during the quiz, for example to add another round.</summary>
@@ -64,7 +74,7 @@ public partial class Quiz
         SelectQuestions(categoryId, [.. others, .. selected ? new[] { key } : []]);
     }
 
-    public Template ToTemplate(string name) => new(name, [.. state.CategoryIds], state.TeamsPick, new(state.Selections), state.Rounds);
+    public Template ToTemplate(string name) => new(name, [.. state.CategoryIds], state.TeamsPick, new(state.Selections), state.Rounds, state.FirstCategoryId);
 
     /// <summary>Skips whatever no longer exists in the content or is unfinished.</summary>
     public void Apply(Template template)
@@ -74,6 +84,7 @@ public partial class Quiz
         SetTeamsPick(template.TeamsPick);
         state.Rounds = template.Rounds;
         SetCategories(template.CategoryIds.Where(id => catalog.ContainsKey(id) && IsSelectable(id)).ToArray());
+        state.FirstCategoryId = state.CategoryIds.Find(id => id == template.FirstCategoryId);
         state.Selections = template.Selections
             .Where(s => catalog.ContainsKey(s.Key))
             .Select(s => (s.Key, Existing: s.Value.Intersect(catalog[s.Key].Questions.Select(q => q.Key)).ToArray()))

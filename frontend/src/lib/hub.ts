@@ -12,6 +12,8 @@ export interface HubMethods {
   DeleteQuiz: () => void
   SetCategories: (ids: string[]) => void
   SetTeamsPick: (enabled: boolean) => void
+  /** Null draws it by lot. */
+  SetFirstCategory: (categoryId: string | null) => void
   /** Null plays the whole pool. */
   SetRounds: (rounds: number | null) => void
   /** Null selects all questions. */

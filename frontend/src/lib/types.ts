@@ -187,6 +187,8 @@ export interface QuizView {
   categories: Category[]
   /** The last team picks the next category; those after plannedCount are still up for choice. */
   teamsPick: boolean
+  /** If teams pick: what the quizmaster chose to start with; null means by lot. */
+  firstCategoryId: string | null
   plannedCount: number
   /** How many categories will be played; the pool may be larger. */
   roundCount: number

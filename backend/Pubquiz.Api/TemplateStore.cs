@@ -4,7 +4,8 @@ using System.Text.Json;
 namespace Pubquiz.Api;
 
 /// <summary>A prepared setup for new quizzes. See <see cref="QuizState"/> for the meaning of the properties.</summary>
-public record Template(string Name, string[] CategoryIds, bool TeamsPick, Dictionary<string, string[]> Selections, int? Rounds = null);
+public record Template(string Name, string[] CategoryIds, bool TeamsPick, Dictionary<string, string[]> Selections, int? Rounds = null,
+    string? FirstCategoryId = null);
 
 /// <summary>Saved templates, shared by all quizzes, in one file next to the quizzes.</summary>
 public sealed class TemplateStore

@@ -51,7 +51,7 @@ public class ViewBuilder(Quiz quiz, IReadOnlySet<string> connectedTeams, DateTim
         return new QuizView(
             state.Code, state.Version, quiz.Step, state.Phase, state.CategoryIndex, state.QuestionIndex,
             categories,
-            state.TeamsPick, quiz.PlannedCount, quiz.RoundCount, state.PickerId, [.. state.PickOptions],
+            state.TeamsPick, isMaster || state.Phase != Phase.Lobby ? state.FirstCategoryId : null, quiz.PlannedCount, quiz.RoundCount, state.PickerId, [.. state.PickOptions],
             category is null ? null : ToView(category),
             quiz.Question is null ? null : ToView(category!, quiz.Question, quiz.HintsShown(category!.Id, state.QuestionIndex), showSolution, isMaster),
             quiz.InputOpen,
