@@ -1,0 +1,132 @@
+{
+  "title": "Urzeitpokédex",
+  "subtitle": "Welcher Dino ist das?",
+  "rules": [
+    "Ihr seht drei Urzeittiere und fünf Namen.",
+    "Ordnet jedem Bild den richtigen Namen zu. Zwei Namen bleiben übrig.",
+    "1 Punkt pro richtigem Tier."
+  ],
+  "seconds": 60,
+  "questions": [
+    {
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "images": [
+                "triceratops.webp"
+              ]
+            },
+            "answers": [
+              "Triceratops"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "tyrannosaurus-rex.webp"
+              ]
+            },
+            "answers": [
+              "Tyrannosaurus rex"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "stegosaurus.webp"
+              ]
+            },
+            "answers": [
+              "Stegosaurus"
+            ]
+          }
+        ],
+        "distractors": [
+          "Brachiosaurus",
+          "Velociraptor"
+        ]
+      }
+    },
+    {
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "images": [
+                "parasaurolophus.webp"
+              ]
+            },
+            "answers": [
+              "Parasaurolophus"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "ankylosaurus.webp"
+              ]
+            },
+            "answers": [
+              "Ankylosaurus"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "brachiosaurus.webp"
+              ]
+            },
+            "answers": [
+              "Brachiosaurus"
+            ]
+          }
+        ],
+        "distractors": [
+          "Iguanodon",
+          "Kentrosaurus"
+        ]
+      }
+    },
+    {
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "images": [
+                "spinosaurus.webp"
+              ]
+            },
+            "answers": [
+              "Spinosaurus"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "velociraptor.webp"
+              ]
+            },
+            "answers": [
+              "Velociraptor"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "pteranodon.webp"
+              ]
+            },
+            "answers": [
+              "Pteranodon"
+            ]
+          }
+        ],
+        "distractors": [
+          "Allosaurus",
+          "Dilophosaurus"
+        ]
+      }
+    }
+  ]
+}
