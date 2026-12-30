@@ -1,0 +1,59 @@
+{
+  "title": "Pistengaudi",
+  "subtitle": "Wie gut kennt ihr die SkiWelt Wilder Kaiser?",
+  "rules": [
+    "Es geht um das Skigebiet SkiWelt Wilder Kaiser – Brixental.",
+    "Schätzen: 1 Punkt für die genaue Zahl, ein halber Punkt, wenn ihr nah dran seid.",
+    "Gruppieren: 1 Punkt pro richtiger Gruppe, 1 Punkt pro richtig benanntem Ort.",
+    "Reihenfolge: 4 Punkte, minus 1 für jeden Lift, den man herausnehmen müsste, damit der Rest stimmt."
+  ],
+  "seconds": 90,
+  "questions": [
+    {
+      "text": "Schätzt die Zahlen zur SkiWelt! Bitte ohne Tausenderpunkt.",
+      "seconds": 120,
+      "note": "Stand 2026. Halber Punkt bei höchstens: Pisten ±25, Lifte ±10, Hütten ±10, höchster Punkt ±100, Schneekanonen ±300, Eibergbahn ±500.",
+      "solutionText": "Die Eibergbahn in Scheffau war bei ihrer Eröffnung 2024 die Sesselbahn mit der höchsten Förderleistung der Welt.",
+      "fields": [
+        { "label": "Pistenkilometer", "solution": "275", "tolerance": 25 },
+        { "label": "Lifte", "solution": "81", "accepted": ["82"], "tolerance": 10 },
+        { "label": "Hütten", "solution": "80", "tolerance": 10 },
+        { "label": "Höchster Punkt in Metern", "solution": "1864", "tolerance": 100 },
+        { "label": "Schneekanonen", "solution": "1880", "tolerance": 300 },
+        { "label": "Personen pro Stunde mit der Eibergbahn (8er-Sessellift)", "solution": "4570", "tolerance": 500 }
+      ]
+    },
+    {
+      "text": "Welche Lifte gehören zum selben Ort, und wie heißt er?",
+      "seconds": 120,
+      "grouping": {
+        "titleLabel": "Ort",
+        "groups": [
+          { "title": "Scheffau", "accepted": ["Scheffau am Wilden Kaiser"], "items": ["Südhang", "Muldenbahn", "Aualm"] },
+          { "title": "Ellmau-Going", "accepted": ["Ellmau", "Ellmau am Wilden Kaiser"], "items": ["Tanzbodenbahn", "Almbahn", "Kaiserexpress"] },
+          { "title": "Brixen im Thale", "accepted": ["Brixen"], "items": ["Jochbahn", "Filzbodenbahn", "Würstlexpress"] }
+        ]
+      }
+    },
+    {
+      "text": "Welcher Lift endet am höchsten? Sortiert nach der Höhe der Bergstation, die niedrigste zuerst.",
+      "ordering": [
+        { "text": "8er-Gondelbahn Brandstadl bis zur Mittelstation", "name": "1.230 m" },
+        { "text": "Ellmi’s 6er", "name": "1.529 m" },
+        { "text": "Osthang", "name": "1.646 m" },
+        { "text": "Zinsbergbahn", "name": "1.667 m" },
+        { "text": "Gondelbahn Hohe Salve", "name": "1.825 m" }
+      ]
+    },
+    {
+      "text": "Welcher Lift ist am längsten? Sortiert nach der Länge, der kürzeste zuerst.",
+      "ordering": [
+        { "text": "Würstlexpress", "name": "160 m" },
+        { "text": "Hans im Glück", "name": "402 m" },
+        { "text": "Almbahn", "name": "1.100 m" },
+        { "text": "Jochbahn", "name": "2.002 m" },
+        { "text": "4er-Gondelbahn Brandstadl", "name": "3.256 m" }
+      ]
+    }
+  ]
+}
