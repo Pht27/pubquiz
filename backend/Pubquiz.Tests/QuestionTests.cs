@@ -67,6 +67,17 @@ public class QuestionTests
     }
 
     [Theory]
+    [InlineData("275", 1)]
+    [InlineData("288", 1)]
+    [InlineData("262", 1)]
+    [InlineData("289", 0.5)]
+    [InlineData("248", 0.5)]
+    [InlineData("303", 0)]
+    [InlineData("247", 0)]
+    public void Full_tolerance_gives_all_points(string answer, double expected) =>
+        Assert.Equal([expected], new Question([new Field("Pisten", "275", Tolerance: 27, FullTolerance: 13)]).Kind.Suggest([answer], 1));
+
+    [Theory]
     [InlineData("0 1 2", "1 1 1")]
     [InlineData("0 2 1", "1 1 1")] // B and C have equally many seats
     [InlineData("0 1 1", "1 1 0")]

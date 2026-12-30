@@ -17,10 +17,10 @@ public static class AnswerMatcher
     public static double? Deduction(Field field, string answer)
     {
         if (Matches(field, answer)) return 0;
-        return field.Tolerance is { } tolerance
-            && int.TryParse(answer.Trim(), out var given)
-            && Math.Abs((long)given - int.Parse(field.Solution)) <= tolerance
-            ? field.ToleranceDeduction : null;
+        if (field.Tolerance is not { } tolerance || !int.TryParse(answer.Trim(), out var given)) return null;
+        var difference = Math.Abs((long)given - int.Parse(field.Solution));
+        if (difference <= field.FullTolerance) return 0;
+        return difference <= tolerance ? field.ToleranceDeduction : null;
     }
 
     private static bool IsClose(string expected, string given)

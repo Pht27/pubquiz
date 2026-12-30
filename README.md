@@ -121,6 +121,7 @@ Alles richtig ergibt immer 10 Punkte, egal wie viele Fragen gespielt werden.
 Hinweise können wie andere Elemente auch Bilder haben. Mit `"autoHints": true` gilt der Timer pro Hinweis: Läuft er ab,
 erscheint der nächste. Mit `"tolerance": 2` an einem Feld mit Zahl zählen auch Antworten, die um höchstens 2 abweichen,
 mit einem halben Punkt weniger (anpassbar über `toleranceDeduction`). Beispiel: `content/weltgeschehen`.
+Mit `"fullTolerance": 1` zusätzlich zu `tolerance` gibt es bis zu dieser Abweichung noch die volle Punktzahl. Beispiel: `content/pistengaudi`.
 
 Beim Gruppieren kann `"titleLabel": "Land"` festlegen, was statt der Gemeinsamkeit gefragt ist, und jede Gruppe ein `image` für die Auflösung haben.
 Mit `"titleDecoys": [{ "title": "Unilever", "image": "unilever.webp" }]` tippen die Teams das nicht ein, sondern wählen aus einer Liste mit diesen Ködern. Die Bilder stehen dann schon in der Auswahl. Beispiel: `content/markenmayhem`.

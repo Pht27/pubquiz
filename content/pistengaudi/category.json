@@ -3,24 +3,24 @@
   "subtitle": "Wie gut kennt ihr die SkiWelt Wilder Kaiser?",
   "rules": [
     "Es geht um das Skigebiet SkiWelt Wilder Kaiser – Brixental.",
-    "Schätzen: 1 Punkt für die genaue Zahl, ein halber Punkt, wenn ihr nah dran seid.",
+    "Schätzen: 1 Punkt, wenn ihr höchstens 5 % daneben liegt, ein halber Punkt bis 10 %.",
     "Gruppieren: 1 Punkt pro richtiger Gruppe, 1 Punkt pro richtig benanntem Ort.",
     "Reihenfolge: 4 Punkte, minus 1 für jeden Lift, den man herausnehmen müsste, damit der Rest stimmt."
   ],
   "seconds": 90,
   "questions": [
     {
-      "text": "Schätzt die Zahlen zur SkiWelt! Bitte ohne Tausenderpunkt.",
+      "text": "Schätzt die Zahlen zur SkiWelt!",
       "seconds": 120,
-      "note": "Stand 2026. Halber Punkt bei höchstens: Pisten ±25, Lifte ±10, Hütten ±10, höchster Punkt ±100, Schneekanonen ±300, Eibergbahn ±500.",
+      "note": "Stand 2026. Bis 5 % Abweichung gibt es 1 Punkt, bis 10 % einen halben.",
       "solutionText": "Die Eibergbahn in Scheffau war bei ihrer Eröffnung 2024 die Sesselbahn mit der höchsten Förderleistung der Welt.",
       "fields": [
-        { "label": "Pistenkilometer", "solution": "275", "tolerance": 25 },
-        { "label": "Lifte", "solution": "81", "accepted": ["82"], "tolerance": 10 },
-        { "label": "Hütten", "solution": "80", "tolerance": 10 },
-        { "label": "Höchster Punkt in Metern", "solution": "1864", "tolerance": 100 },
-        { "label": "Schneekanonen", "solution": "1880", "tolerance": 300 },
-        { "label": "Personen pro Stunde mit der Eibergbahn (8er-Sessellift)", "solution": "4570", "tolerance": 500 }
+        { "label": "Pistenkilometer", "solution": "275", "fullTolerance": 13, "tolerance": 27 },
+        { "label": "Lifte", "solution": "81", "fullTolerance": 4, "tolerance": 8 },
+        { "label": "Hütten", "solution": "80", "fullTolerance": 4, "tolerance": 8 },
+        { "label": "Höchster Punkt in Metern", "solution": "1864", "fullTolerance": 93, "tolerance": 186 },
+        { "label": "Schneekanonen", "solution": "1880", "fullTolerance": 94, "tolerance": 188 },
+        { "label": "Personen pro Stunde mit der Eibergbahn (8er-Sessellift)", "solution": "4570", "fullTolerance": 228, "tolerance": 457 }
       ]
     },
     {

@@ -12,10 +12,11 @@ public record Media(MediaType Type, string File);
 /// <summary>
 /// With <paramref name="Tolerance"/>, the solution is a number, and answers that are off by at most that much
 /// get <paramref name="ToleranceDeduction"/> points less.
+/// Those that are off by at most <paramref name="FullTolerance"/> get all points.
 /// </summary>
 public record Field(
     string Label, string Solution, string[]? Accepted = null, double Points = 1,
-    int? Tolerance = null, double ToleranceDeduction = 0.5);
+    int? Tolerance = null, double ToleranceDeduction = 0.5, int FullTolerance = 0);
 
 /// <summary>
 /// Exactly one of <paramref name="Fields"/>, <paramref name="Matching"/>, <paramref name="Grouping"/>, <paramref name="Ordering"/>
