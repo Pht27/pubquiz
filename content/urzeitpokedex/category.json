@@ -127,6 +127,46 @@
           "Dilophosaurus"
         ]
       }
+    },
+    {
+      "matching": {
+        "pairs": [
+          {
+            "prompt": {
+              "images": [
+                "pachycephalosaurus.webp"
+              ]
+            },
+            "answers": [
+              "Pachycephalosaurus"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "mosasaurus.webp"
+              ]
+            },
+            "answers": [
+              "Mosasaurus"
+            ]
+          },
+          {
+            "prompt": {
+              "images": [
+                "archaeopteryx.webp"
+              ]
+            },
+            "answers": [
+              "Archaeopteryx"
+            ]
+          }
+        ],
+        "distractors": [
+          "Plesiosaurus",
+          "Compsognathus"
+        ]
+      }
     }
   ]
 }
