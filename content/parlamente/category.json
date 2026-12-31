@@ -2,7 +2,7 @@
   "title": "Tortenschlacht",
   "subtitle": "Wer sitzt im Parlament?",
   "rules": [
-    "Ihr seht, wie sich die Sitze in einem Parlament aktuell verteilen, aber nicht, auf wen.",
+    "Ihr seht, wie sich die Sitze in einem Parlament verteilen, aber nicht, auf wen. Ohne Jahreszahl gilt die aktuelle Verteilung.",
     "Ordnet jedem Tortenstück eine Partei zu. Manche Parteien sitzen gar nicht drin.",
     "1 Punkt pro richtiger Partei. „Andere“ (Kleinstparteien und Fraktionslose) müsst ihr nicht zuordnen."
   ],
@@ -15,6 +15,15 @@
         "parties": { "Union": "#000000", "SPD": "#e3000f", "Grüne": "#1aa037", "AfD": "#009ee0", "BSW": "#7d254f", "Linke": "#be3075", "FDP": "#ffed00" },
         "seats": { "Union": 208, "AfD": 150, "SPD": 120, "Grüne": 85, "Linke": 64 },
         "others": 3
+      }
+    },
+    {
+      "text": "Bundestag 1983, Helmut Kohls erste Amtszeit",
+      "note": "Ergebnis der Wahl vom 6. März 1983, 498 Sitze ohne die 22 Berliner Abgeordneten, die nicht voll stimmberechtigt waren. Kohl war schon seit Oktober 1982 Kanzler.",
+      "solutionText": "Die Grünen zogen 1983 zum ersten Mal in den Bundestag ein.",
+      "parliament": {
+        "parties": { "Union": "#000000", "SPD": "#e3000f", "Grüne": "#1aa037", "FDP": "#ffed00", "PDS": "#be3075", "NPD": "#8b4a1c", "DKP": "#7a0c14" },
+        "seats": { "Union": 244, "SPD": 193, "FDP": 34, "Grüne": 27 }
       }
     },
     {
