@@ -6,10 +6,12 @@ namespace Pubquiz.Api;
 /// <summary>Suggests how much a picked color ("#rrggbb") is worth, by how different the two colors look to people.</summary>
 public static partial class ColorMatcher
 {
-    /// <summary>Up to here, a color counts fully. Phones differ in how they show colors, so this is lenient.</summary>
-    private const double Close = 12;
-    /// <summary>Up to here, it is the right color in a wrong shade, which gives half the points.</summary>
-    private const double Similar = 25;
+    /// <summary>Up to here, a color counts fully. Phones differ in how they show colors, so this is lenient:
+    /// yellow passes for a yellowish orange, but dark gray not for black.</summary>
+    private const double Close = 17;
+    /// <summary>Up to here, it is the right color in a wrong shade, which gives half the points.
+    /// Much higher, and gray would get them for almost any color.</summary>
+    private const double Similar = 28;
 
     public static bool IsColor(string text) => ColorPattern().IsMatch(text);
 

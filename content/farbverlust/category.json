@@ -3,7 +3,7 @@
   "subtitle": "Gebt den Bildern ihre Farben zurück!",
   "rules": [
     "Auf der Leinwand fehlen die Farben. Malt das Bild auf dem Handy aus.",
-    "1 Punkt pro Fläche, wenn die Farbe sehr nah dran ist. Einen halben, wenn nur der Farbton nicht ganz passt.",
+    "1 Punkt pro Fläche, wenn die Farbe nah dran ist. Einen halben, wenn nur der Farbton nicht ganz passt.",
     "Auch Schwarz und Weiß sind Farben."
   ],
   "seconds": 120,
