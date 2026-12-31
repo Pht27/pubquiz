@@ -145,6 +145,29 @@
       ]
     },
     {
+      "text": "D-Mark-Scheine",
+      "note": "Die letzte Serie, ab 1990. Lösung ist die Farbe des Streifens rechts mit der Zahl.",
+      "coloring": "d-mark.svg",
+      "fields": [
+        {
+          "label": "10 Mark",
+          "solution": "#8d5c85"
+        },
+        {
+          "label": "50 Mark",
+          "solution": "#948219"
+        },
+        {
+          "label": "100 Mark",
+          "solution": "#647caa"
+        },
+        {
+          "label": "200 Mark",
+          "solution": "#ec4725"
+        }
+      ]
+    },
+    {
       "text": "Microsoft",
       "coloring": "microsoft.svg",
       "fields": [
