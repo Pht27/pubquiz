@@ -12,7 +12,7 @@ public record GroupSolutionView(string Title, int[] Items, string? Image);
 /// <summary><paramref name="TitleOptions"/>: the titles to choose from, or null if teams have to come up with them.</summary>
 public record GroupingView(ItemView[] Items, int GroupCount, int GroupSize, string? TitleLabel, TitleOption[]? TitleOptions, GroupSolutionView[]? Solutions);
 /// <summary><paramref name="Solution"/> lists the indexes of the items in the right order.</summary>
-public record OrderingView(ItemView[] Items, int[]? Solution);
+public record OrderingView(ItemView[] Items, int[]? Solution, bool NameItems);
 public record PartyView(string Name, string Color);
 /// <summary>
 /// <paramref name="Seats"/> has one entry per slot; <paramref name="Solution"/> the index of the party for each.

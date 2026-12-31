@@ -8,21 +8,21 @@ import { Overview, Review, TeamAnswer } from './results'
 
 const Board = ({ question }: { question: QuestionWith<'ordering'> }) => <OrderingBoard ordering={question.ordering} />
 
-/** Items to put in order. The only slot has their indexes in the chosen order. */
+/** Items to put in order. The first slot has their indexes in the chosen order, further ones their names if asked for. */
 export const ordering: QuestionType<QuestionWith<'ordering'>> = {
   Input,
   OwnResult: (props) => (
     <>
-      <p className="text-xl font-bold">+{pointsLabel(props.answer.points[0])}</p>
+      <p className="text-xl font-bold">+{pointsLabel(props.answer.points.reduce((a, b) => a + b, 0))}</p>
       <Review {...props} />
     </>
   ),
   Review,
-  instruction: () => 'Bringt alles in die richtige Reihenfolge!',
+  instruction: ({ ordering }) => ordering.nameItems ? 'Benennt alles und bringt es in die richtige Reihenfolge!' : 'Bringt alles in die richtige Reihenfolge!',
   Board,
   Solution: Board,
   TeamAnswer,
   Overview,
   SlotSolution: ({ question, slot }) => <FieldSolution field={question.fields[slot]} />,
-  SlotAnswer: ({ question, value }) => parseIndexes(value).map((i) => question.ordering.items[i].label).join(' – '),
+  SlotAnswer: ({ question, slot, value }) => slot > 0 ? value.trim() : parseIndexes(value).map((i) => question.ordering.items[i].label).join(' – '),
 }

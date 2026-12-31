@@ -22,6 +22,7 @@ public record Field(
 /// Exactly one of <paramref name="Fields"/>, <paramref name="Matching"/>, <paramref name="Grouping"/>, <paramref name="Ordering"/>
 /// and <paramref name="Parliament"/> is set.
 /// <paramref name="Ordering"/> lists items in the right order; their names, like dates, stay hidden until the reveal.
+/// With <paramref name="NameItems"/>, teams have to come up with those names as well.
 /// In <paramref name="Cloze"/>, each ___ is a gap for the next field, and ___1 one for the first field, which allows repetition.
 /// <paramref name="Coloring"/> is an SVG whose areas have to be colored. The solutions of the fields are colors like #e1020c;
 /// field n belongs to the elements with data-area="n", which are painted with var(--cN, some gray).
@@ -49,7 +50,8 @@ public partial record Question(
     string? Coloring = null,
     Parliament? Parliament = null,
     string? Passage = null,
-    string? Original = null)
+    string? Original = null,
+    bool NameItems = false)
 {
     /// <summary>The content of the file <see cref="Original"/>.</summary>
     [JsonIgnore]
@@ -98,7 +100,7 @@ public partial record Question(
     {
         { Matching: { } matching } => new MatchingKind(matching),
         { Grouping: { } grouping } => new GroupingKind(grouping),
-        { Ordering: { } ordering } => new OrderingKind(ordering),
+        { Ordering: { } ordering } => new OrderingKind(ordering, NameItems),
         { Parliament: { } parliament } => new ParliamentKind(parliament),
         { Coloring: { } picture, Fields: { } fields } => new ColoringKind(picture, fields),
         { Fields: { } fields } => new TextKind(fields, AnyOrder),

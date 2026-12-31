@@ -3,17 +3,33 @@ import { parseIndexes } from '../../lib/answers'
 import type { InputProps, QuestionWith } from '../types'
 import { position, useDragSort } from './useDragSort'
 
-/** Tap the items one after the other; those already in line can still be moved. The only slot lists them in order. */
+/** Tap the items one after the other; those already in line can still be moved. The first slot lists them in order. */
 export function Input({ question, values, disabled, onChange }: InputProps<QuestionWith<'ordering'>>) {
-  const { items } = question.ordering
+  const { items, nameItems } = question.ordering
   const chosen = parseIndexes(values[0])
   const open = items.map((_, i) => i).filter((i) => !chosen.includes(i))
-  const set = (next: number[]) => onChange([next.join(',')])
+  const set = (next: number[]) => onChange(values.with(0, next.join(',')))
   const move = (from: number, to: number) => {
     // The time may have run out while dragging.
     if (!disabled) set(chosen.toSpliced(from, 1).toSpliced(to, 0, chosen[from]))
   }
   const { list, drag, handle, shift } = useDragSort(disabled, move)
+
+  // Fingers drag instead, and names need the room.
+  const arrow = `btn size-11 shrink-0 p-0 ${nameItems ? 'sr-only' : 'pointer-coarse:sr-only'}`
+  const nameField = (item: number) => (
+    <input
+      className="field min-w-0 flex-1"
+      placeholder="Name"
+      aria-label={`Name von ${itemName(items[item])}`}
+      value={values[item + 1]}
+      maxLength={300}
+      disabled={disabled}
+      autoComplete="off"
+      autoCorrect="off"
+      onChange={(e) => onChange(values.with(item + 1, e.target.value))}
+    />
+  )
 
   return (
     <div className="space-y-5">
@@ -28,13 +44,14 @@ export function Input({ question, values, disabled, onChange }: InputProps<Quest
                 style={drag ? { transform: `translateY(${shift(i)}px)` } : undefined}
               >
                 <span className="font-display text-brass w-7 shrink-0 text-center">{i + 1 + (drag ? position(i, drag) : 0)}</span>
-                <span className="min-w-0 flex-1 font-semibold">
+                <span className={nameItems ? 'shrink-0' : 'min-w-0 flex-1 font-semibold'}>
                   <ItemContent item={items[item]} imageClass="h-14" />
                 </span>
-                <button type="button" className="btn size-11 shrink-0 p-0 pointer-coarse:sr-only" aria-label={`${name} früher`} disabled={disabled || i === 0} onClick={() => move(i, i - 1)}>
+                {nameItems && nameField(item)}
+                <button type="button" className={arrow} aria-label={`${name} früher`} disabled={disabled || i === 0} onClick={() => move(i, i - 1)}>
                   ↑
                 </button>
-                <button type="button" className="btn size-11 shrink-0 p-0 pointer-coarse:sr-only" aria-label={`${name} später`} disabled={disabled || i === chosen.length - 1} onClick={() => move(i, i + 1)}>
+                <button type="button" className={arrow} aria-label={`${name} später`} disabled={disabled || i === chosen.length - 1} onClick={() => move(i, i + 1)}>
                   ↓
                 </button>
                 <button type="button" className="btn size-11 shrink-0 p-0" aria-label={`${name} entfernen`} disabled={disabled} onClick={() => set(chosen.filter((c) => c !== item))}>
@@ -58,12 +75,21 @@ export function Input({ question, values, disabled, onChange }: InputProps<Quest
       )}
       {open.length > 0 && (
         <div className="space-y-2">
-          <p className="font-semibold">{chosen.length === 0 ? 'Tippt an, was zuerst kam' : 'Was kam als Nächstes?'}</p>
+          <p className="font-semibold">{nameItems ? 'Tippt die Bilder in der richtigen Reihenfolge an' : chosen.length === 0 ? 'Tippt an, was zuerst kommt' : 'Was kommt als Nächstes?'}</p>
           {open.map((item) => (
-            <button key={item} type="button" className="btn flex min-h-12 w-full items-center gap-2 px-2 text-left" disabled={disabled} onClick={() => set([...chosen, item])}>
-              <Label>{items[item].label}</Label>
-              <ItemContent item={items[item]} imageClass="h-14" />
-            </button>
+            <div key={item} className="flex items-center gap-2">
+              <button
+                type="button"
+                className={`btn flex min-h-12 items-center gap-2 px-2 text-left ${nameItems ? 'shrink-0' : 'w-full'}`}
+                aria-label={nameItems ? `${itemName(items[item])} einordnen` : undefined}
+                disabled={disabled}
+                onClick={() => set([...chosen, item])}
+              >
+                <Label>{items[item].label}</Label>
+                <ItemContent item={items[item]} imageClass="h-14" />
+              </button>
+              {nameItems && nameField(item)}
+            </div>
           ))}
         </div>
       )}

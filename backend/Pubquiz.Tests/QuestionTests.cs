@@ -157,4 +157,34 @@ public class QuestionTests
         var value = string.Join(',', answer.Select(c => c == '?' ? 9 : items.IndexOf(c)));
         Assert.Equal(expected, string.Concat(question.Kind.ItemsInOrder([value])!.Select(i => items[i])));
     }
+
+    [Theory]
+    [InlineData("123", "Mars,Jupiter,Saturn", 2, 3)]
+    [InlineData("123", ",,", 2, 0)]
+    [InlineData("123", "Mars,Pluto,Saturn", 2, 2)] // an unknown name leaves the picture where it belongs
+    [InlineData("132", "Mars,Saturn,Jupiter", 2, 1)] // mixed up, but in order by the given names
+    [InlineData("123", "Mars,Saturn,Jupiter", 1, 1)]
+    [InlineData("123", "Mars,Mars,Mars", 0, 1)]
+    [InlineData("", "Mars,Jupiter,Saturn", 0, 3)]
+    public void Order_counts_by_the_names_that_were_given(string order, string names, double orderPoints, double namePoints)
+    {
+        string[] planets = ["Mars", "Jupiter", "Saturn"];
+        var question = new Question(Ordering: planets.Select((p, i) => new Item(Images: [$"{i + 1}.webp"], Name: p)).ToArray(), NameItems: true);
+        var items = OrderBoard.From(question.Ordering!).Items.Select(i => i.Images![0][0]).ToList();
+        var given = names.Split(',');
+        var points = question.Kind.Suggest([string.Join(',', order.Select(c => items.IndexOf(c))), .. items.Select(c => given[c - '1'])], 1);
+
+        Assert.Equal([2, 1, 1, 1], question.Kind.MaxPoints);
+        Assert.Equal(orderPoints, points[0]);
+        Assert.Equal(namePoints, points[1..].Sum());
+    }
+
+    [Fact]
+    public void Names_to_guess_are_hidden_until_the_solution_is_shown()
+    {
+        var question = new Question(Ordering: [new Item("A", Name: "Eins"), new Item("B", Name: "Zwei")], NameItems: true);
+        FieldView[] Fields(bool showSolution) => question.Kind.AddTo(new QuestionView(null, null, [], false), new ViewContext("x", showSolution)).Fields;
+        Assert.All(Fields(false), f => Assert.Null(f.Solution));
+        Assert.Equal(["Eins", "Zwei"], Fields(true)[1..].Select(f => f.Solution).Order());
+    }
 }

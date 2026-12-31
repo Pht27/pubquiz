@@ -89,6 +89,10 @@ Bei Bildern ohne Text, etwa Logos, sagt `alt`, was darauf ist. Das erscheint nur
 // Punkte: Anzahl der Elemente minus 1, abzüglich derer, die man herausnehmen müsste, damit der Rest stimmt
 { "ordering": [{ "text": "Mondlandung", "name": "1969" }, { "text": "Mauerfall", "name": "1989" }] }
 
+// Mit nameItems müssen die Teams auch die Namen eintippen, 1 Punkt pro Name. Verwechseln sie zwei Elemente, zählt für die
+// Reihenfolge der eingetippte Name. So kostet die Verwechslung nicht doppelt
+{ "nameItems": true, "ordering": [{ "images": ["1.webp"], "name": "Merkur" }, { "images": ["2.webp"], "name": "Venus" }] }
+
 // Stufenweise Hinweise: jede Stufe nach der ersten kostet einen Punkt
 { "hints": ["Eier, Zucker", "Mehl"], "fields": [{ "label": "Gericht", "solution": "Frankfurter Kranz", "points": 4 }] }
 
@@ -128,7 +132,7 @@ Mit `"titleDecoys": [{ "title": "Unilever", "image": "unilever.webp" }]` tippen 
 Die Länderteile für `content/gespaltene-staaten` erzeugt `tools/gespaltene-staaten.py`.
 Die Aktienkurse für `content/boersenkurven` holt und zeichnet `tools/boersenkurven.py`.
 
-Quellen: Umrisse aus [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei), Flaggen aus [flag-icons](https://github.com/lipis/flag-icons) (MIT), Wortkurven aus dem Google Books Ngram Viewer, Aktienkurse von Yahoo Finance, Firmenlogos aus Wikipedia und Wikimedia Commons (Marken ihrer Inhaber), Urzeittiere aus Wikimedia Commons (Urheber und Lizenzen in [QUELLEN.md](content/urzeitpokedex/QUELLEN.md)).
+Quellen: Umrisse aus [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei), Flaggen aus [flag-icons](https://github.com/lipis/flag-icons) (MIT), Wortkurven aus dem Google Books Ngram Viewer, Aktienkurse von Yahoo Finance, Firmenlogos aus Wikipedia und Wikimedia Commons (Marken ihrer Inhaber), Planeten von der NASA (gemeinfrei), Urzeittiere aus Wikimedia Commons (Urheber und Lizenzen in [QUELLEN.md](content/urzeitpokedex/QUELLEN.md)).
 
 ## Deployment
 

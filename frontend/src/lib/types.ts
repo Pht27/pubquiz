@@ -72,6 +72,8 @@ export interface Ordering {
   items: Item[]
   /** Indexes of the items in the right order. */
   solution: number[] | null
+  /** Whether teams have to name the items as well; slot i + 1 is the name of item i. */
+  nameItems: boolean
 }
 
 export interface Parliament {

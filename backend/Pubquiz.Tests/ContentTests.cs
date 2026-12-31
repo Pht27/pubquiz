@@ -44,6 +44,8 @@ public class ContentTests
     [InlineData("""{ "grouping": { "groups": [{ "title": "X", "items": ["A"] }], "titleDecoys": [{ "title": "Y", "image": "fehlt.png" }] } }""", "fehlt.png is missing")]
     [InlineData("""{ "ordering": ["A"] }""", "at least two items")]
     [InlineData("""{ "ordering": ["A", "A"] }""", "at least two items")]
+    [InlineData("""{ "ordering": ["A", "B"], "nameItems": true }""", "a name for every item")]
+    [InlineData("""{ "fields": [{ "label": "A", "solution": "B" }], "nameItems": true }""", "nameItems needs ordering")]
     public void Explains_problems_with_the_content(string question, string problem)
     {
         var root = Directory.CreateTempSubdirectory("pubquiz-test-");

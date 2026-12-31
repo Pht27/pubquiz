@@ -1,0 +1,41 @@
+{
+  "title": "Mein Vater erklärt mir …",
+  "subtitle": "Wie gut kennt ihr unser Sonnensystem?",
+  "rules": [
+    "Planeten: 1 Punkt pro richtigem Namen, dazu bis zu 7 Punkte für die Reihenfolge.",
+    "Verwechselt ihr zwei Planeten, zählt für die Reihenfolge der Name, den ihr eingetippt habt.",
+    "Reihenfolge: Jeder Planet, den man herausnehmen müsste, damit der Rest stimmt, kostet einen Punkt."
+  ],
+  "seconds": 90,
+  "questions": [
+    {
+      "text": "Benennt die Planeten und sortiert sie nach ihrem Abstand zur Sonne, der nächste zuerst.",
+      "seconds": 180,
+      "solutionText": "Mein Vater erklärt mir jeden Sonntag unseren Nachthimmel.",
+      "nameItems": true,
+      "ordering": [
+        { "images": ["planet-5.webp"], "name": "Merkur" },
+        { "images": ["planet-2.webp"], "name": "Venus" },
+        { "images": ["planet-7.webp"], "name": "Erde" },
+        { "images": ["planet-1.webp"], "name": "Mars" },
+        { "images": ["planet-8.webp"], "name": "Jupiter" },
+        { "images": ["planet-4.webp"], "name": "Saturn" },
+        { "images": ["planet-3.webp"], "name": "Uranus" },
+        { "images": ["planet-6.webp"], "name": "Neptun" }
+      ]
+    },
+    {
+      "text": "Welcher Planet hat die meisten Monde? Sortiert nach der Anzahl, die wenigsten zuerst.",
+      "note": "Stand Herbst 2026. Bei Jupiter und Saturn werden ständig neue Monde entdeckt, die Reihenfolge ist aber eindeutig.",
+      "ordering": [
+        { "text": "Merkur und Venus", "name": "kein Mond" },
+        { "text": "Erde", "name": "1" },
+        { "text": "Mars", "name": "2" },
+        { "text": "Neptun", "name": "16" },
+        { "text": "Uranus", "name": "29" },
+        { "text": "Jupiter", "name": "über 100" },
+        { "text": "Saturn", "name": "über 280" }
+      ]
+    }
+  ]
+}
