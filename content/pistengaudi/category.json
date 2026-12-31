@@ -3,7 +3,8 @@
   "subtitle": "Wie gut kennt ihr die SkiWelt Wilder Kaiser?",
   "rules": [
     "Es geht um das Skigebiet SkiWelt Wilder Kaiser – Brixental.",
-    "Schätzen: 1 Punkt, wenn ihr höchstens 5 % daneben liegt, ein halber Punkt bis 10 %.",
+    "Schätzen: 1 Punkt, wenn ihr höchstens 5 % daneben liegt, ein halber Punkt bis 10 %. Jahreszahlen müssen genau stimmen.",
+    "Almen: 1 Punkt pro richtigem Namen.",
     "Gruppieren: 1 Punkt pro richtiger Gruppe, 1 Punkt pro richtig benanntem Ort.",
     "Reihenfolge: 4 Punkte, minus 1 für jeden Lift, den man herausnehmen müsste, damit der Rest stimmt."
   ],
@@ -12,7 +13,7 @@
     {
       "text": "Schätzt die Zahlen zur SkiWelt!",
       "seconds": 120,
-      "note": "Stand 2026. Bis 5 % Abweichung gibt es 1 Punkt, bis 10 % einen halben.",
+      "note": "Stand 2026. Bis 5 % Abweichung gibt es 1 Punkt, bis 10 % einen halben. Das Baujahr muss genau stimmen.",
       "solutionText": "Die Eibergbahn in Scheffau war bei ihrer Eröffnung 2024 die Sesselbahn mit der höchsten Förderleistung der Welt.",
       "fields": [
         { "label": "Pistenkilometer", "solution": "275", "fullTolerance": 13, "tolerance": 27 },
@@ -20,7 +21,8 @@
         { "label": "Hütten", "solution": "80", "fullTolerance": 4, "tolerance": 8 },
         { "label": "Höchster Punkt in Metern", "solution": "1864", "fullTolerance": 93, "tolerance": 186 },
         { "label": "Schneekanonen", "solution": "1880", "fullTolerance": 94, "tolerance": 188 },
-        { "label": "Personen pro Stunde mit der Eibergbahn (8er-Sessellift)", "solution": "4570", "fullTolerance": 228, "tolerance": 457 }
+        { "label": "Personen pro Stunde mit der Eibergbahn (8er-Sessellift)", "solution": "4570", "fullTolerance": 228, "tolerance": 457 },
+        { "label": "Baujahr des neuen Osthanglifts (8er-Sessellift)", "solution": "2010", "tolerance": 0 }
       ]
     },
     {
@@ -38,8 +40,8 @@
     {
       "text": "Welcher Lift endet am höchsten? Sortiert nach der Höhe der Bergstation, die niedrigste zuerst.",
       "ordering": [
-        { "text": "8er-Gondelbahn Brandstadl bis zur Mittelstation", "name": "1.230 m" },
         { "text": "Ellmi’s 6er", "name": "1.529 m" },
+        { "text": "Tanzbodenbahn", "name": "1.591 m" },
         { "text": "Osthang", "name": "1.646 m" },
         { "text": "Zinsbergbahn", "name": "1.667 m" },
         { "text": "Gondelbahn Hohe Salve", "name": "1.825 m" }
@@ -53,6 +55,19 @@
         { "text": "Almbahn", "name": "1.100 m" },
         { "text": "Jochbahn", "name": "2.002 m" },
         { "text": "4er-Gondelbahn Brandstadl", "name": "3.256 m" }
+      ]
+    },
+    {
+      "text": "So sehen die Almen im Sommer aus. Wie heißen sie?",
+      "media": [
+        { "type": "image", "file": "jochstubn.webp" },
+        { "type": "image", "file": "ruebezahlalm.webp" },
+        { "type": "image", "file": "brantlalm.webp" }
+      ],
+      "fields": [
+        { "label": "Bild 1", "solution": "Jochstub’n", "accepted": ["Jochstubn", "Jochstube", "Jochstuben", "Jochalm"] },
+        { "label": "Bild 2", "solution": "Rübezahlalm", "accepted": ["Rübezahl"] },
+        { "label": "Bild 3", "solution": "Brantlalm", "accepted": ["Brantl"] }
       ]
     }
   ]
