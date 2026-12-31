@@ -9,6 +9,93 @@
   "seconds": 150,
   "questions": [
     {
+      "text": "Im Süßigkeitenregal",
+      "note": "Stand Dezember 2026.",
+      "grouping": {
+        "titleLabel": "Konzern",
+        "titleDecoys": [
+          {
+            "title": "Haribo",
+            "image": "haribo.webp"
+          }
+        ],
+        "groups": [
+          {
+            "title": "Ferrero",
+            "image": "ferrero.webp",
+            "items": [
+              {
+                "alt": "Nutella",
+                "images": [
+                  "nutella.webp"
+                ]
+              },
+              {
+                "alt": "Kinder Schokolade",
+                "images": [
+                  "kinder-schokolade.webp"
+                ]
+              },
+              {
+                "alt": "Tic Tac",
+                "images": [
+                  "tic-tac.webp"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Mondelez",
+            "image": "mondelez.webp",
+            "items": [
+              {
+                "alt": "Milka",
+                "images": [
+                  "milka.webp"
+                ]
+              },
+              {
+                "alt": "Oreo",
+                "images": [
+                  "oreo.webp"
+                ]
+              },
+              {
+                "alt": "Toblerone",
+                "images": [
+                  "toblerone.webp"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Storck",
+            "image": "storck.webp",
+            "items": [
+              {
+                "alt": "Toffifee",
+                "images": [
+                  "toffifee.webp"
+                ]
+              },
+              {
+                "alt": "merci",
+                "images": [
+                  "merci.webp"
+                ]
+              },
+              {
+                "alt": "Werther’s Original",
+                "images": [
+                  "werthers-original.webp"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "text": "Im Supermarktregal",
       "note": "Stand Dezember 2026, laut Wikipedia. KitKat gehört in den USA zu Hershey.",
       "grouping": {
@@ -184,13 +271,13 @@
     },
     {
       "text": "Auf der Straße",
-      "note": "Stand Dezember 2026, laut Wikipedia. Volvo meint die Autos, die Lkw gehören zu einer anderen Firma.",
+      "note": "Stand Dezember 2026. Alpina gehört seit 2026 ganz zu BMW, Rolls-Royce meint die Autos, nicht die Triebwerke.",
       "grouping": {
         "titleLabel": "Konzern",
         "titleDecoys": [
           {
-            "title": "BMW",
-            "image": "bmw.webp"
+            "title": "Mercedes-Benz",
+            "image": "mercedes-benz.webp"
           }
         ],
         "groups": [
@@ -198,6 +285,12 @@
             "title": "Volkswagen",
             "image": "volkswagen.webp",
             "items": [
+              {
+                "alt": "Audi",
+                "images": [
+                  "audi.webp"
+                ]
+              },
               {
                 "alt": "Škoda",
                 "images": [
@@ -208,12 +301,6 @@
                 "alt": "Lamborghini",
                 "images": [
                   "lamborghini.webp"
-                ]
-              },
-              {
-                "alt": "Ducati",
-                "images": [
-                  "ducati.webp"
                 ]
               }
             ]
@@ -229,39 +316,39 @@
                 ]
               },
               {
-                "alt": "Jeep",
+                "alt": "Fiat",
                 "images": [
-                  "jeep.webp"
+                  "fiat.webp"
                 ]
               },
               {
-                "alt": "Maserati",
+                "alt": "Jeep",
                 "images": [
-                  "maserati.webp"
+                  "jeep.webp"
                 ]
               }
             ]
           },
           {
-            "title": "Geely",
-            "image": "geely.webp",
+            "title": "BMW",
+            "image": "bmw.webp",
             "items": [
               {
-                "alt": "Volvo",
+                "alt": "Mini",
                 "images": [
-                  "volvo.webp"
+                  "mini.webp"
                 ]
               },
               {
-                "alt": "Polestar",
+                "alt": "Rolls-Royce",
                 "images": [
-                  "polestar.webp"
+                  "rolls-royce.webp"
                 ]
               },
               {
-                "alt": "Lotus",
+                "alt": "Alpina",
                 "images": [
-                  "lotus.webp"
+                  "alpina.webp"
                 ]
               }
             ]
