@@ -63,8 +63,9 @@ public class ViewBuilder(Quiz quiz, IReadOnlySet<string> connectedTeams, DateTim
             answers,
             role == Role.Team && state.Phase == Phase.Final && state.Teams.Find(t => t.Id == teamId) is { } own ? BuildReview(own) : null,
             !isMaster ? null : new MasterView(
+                quiz.SettledCount,
                 quiz.Catalog.Keys.Where(quiz.IsSelectable).Select(id => ToView(quiz.Played(id))).ToArray(),
-                state.Phase is Phase.Lobby or Phase.Picking ? quiz.Catalog.Keys.Where(quiz.IsSelectable).Select(id => ToOptions(quiz, id)).ToArray() : [],
+                quiz.CanChoose ? quiz.Catalog.Keys.Where(quiz.IsSelectable).Select(id => ToOptions(quiz, id)).ToArray() : [],
                 category is null ? [] : category.Questions
                     .Select((q, i) => new GradingView(i, ToView(category, q, quiz.HintsShown(category.Id, i), true, true),
                         state.Teams.Select(t => BuildAnswer(category.Id, i, t, true)).ToArray()))

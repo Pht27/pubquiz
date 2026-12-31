@@ -69,6 +69,10 @@ public partial class Quiz(QuizState state, IReadOnlyDictionary<string, Category>
                 state.PickedCount = 0;
                 Go(Phase.Lobby, 0);
                 break;
+            // The quizmaster chose without drawing, so there is nothing to pick from.
+            case Phase.Rules when state.TeamsPick && state.CategoryIndex == state.PickedCount - 1 && state.PickOptions.Count == 0:
+                Go(Phase.Standings, --state.PickedCount - 1);
+                break;
             // Take back the choice; the same team picks again.
             case Phase.Rules when state.TeamsPick && state.CategoryIndex == state.PickedCount - 1: Go(Phase.Picking, --state.PickedCount); break;
             case Phase.Picking when state.PickedCount > 0: Go(Phase.Standings, state.PickedCount - 1); break;
@@ -93,6 +97,12 @@ public partial class Quiz(QuizState state, IReadOnlyDictionary<string, Category>
 
     /// <summary>Number of categories whose position is settled.</summary>
     public int PlannedCount => state.TeamsPick ? state.PickedCount : state.CategoryIds.Count;
+
+    /// <summary>Number of categories that are played or running, so they can no longer be changed.</summary>
+    public int SettledCount => state.Phase == Phase.Lobby ? 0
+        : state.TeamsPick ? state.PickedCount
+        // After jumping back, the later ones with answers are settled as well.
+        : Math.Max(state.CategoryIndex, state.CategoryIds.FindLastIndex(HasAnswers)) + 1;
 
     /// <summary>Number of categories to be played in total. The pool may be larger, or have become smaller than planned.</summary>
     public int RoundCount => state.TeamsPick

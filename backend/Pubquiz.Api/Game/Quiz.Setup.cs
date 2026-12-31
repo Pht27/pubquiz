@@ -3,10 +3,13 @@ namespace Pubquiz.Api;
 // What is going to be played, chosen before a category begins.
 public partial class Quiz
 {
+    /// <summary>Whether no category is running, so that the upcoming ones may be changed.</summary>
+    public bool CanChoose => state.Phase is Phase.Lobby or Phase.Picking or Phase.Standings;
+
     public void SetCategories(string[] ids)
     {
-        if (state.Phase is not (Phase.Lobby or Phase.Picking)) throw new QuizException("Das geht nur, bevor eine Kategorie beginnt.");
-        if (state.Phase == Phase.Picking && !ids.Take(state.PickedCount).SequenceEqual(state.CategoryIds.Take(state.PickedCount)))
+        if (!CanChoose) throw new QuizException("Das geht nur, bevor eine Kategorie beginnt.");
+        if (!ids.Take(SettledCount).SequenceEqual(state.CategoryIds.Take(SettledCount)))
             throw new QuizException("Gespielte Kategorien lassen sich nicht mehr ändern.");
         if (ids.Distinct().Count() != ids.Length || ids.Any(id => !catalog.ContainsKey(id)))
             throw new QuizException("Ungültige Auswahl an Kategorien.");
@@ -15,7 +18,7 @@ public partial class Quiz
         state.CategoryIds = [.. ids];
         if (state.FirstCategoryId is { } first && !ids.Contains(first)) state.FirstCategoryId = null;
         if (state.Phase == Phase.Lobby) state.PickedCount = 0;
-        else DrawPickOptions();
+        else if (state.Phase == Phase.Picking) DrawPickOptions();
     }
 
     public bool IsSelectable(string categoryId) => !catalog[categoryId].Unfinished || state.CategoryIds.Contains(categoryId);
@@ -48,9 +51,9 @@ public partial class Quiz
     /// <summary>Null selects all questions.</summary>
     public void SelectQuestions(string categoryId, string[]? keys)
     {
-        if (state.Phase is not (Phase.Lobby or Phase.Picking)) throw new QuizException("Das geht nur, bevor eine Kategorie beginnt.");
+        if (!CanChoose) throw new QuizException("Das geht nur, bevor eine Kategorie beginnt.");
         if (!catalog.TryGetValue(categoryId, out var category)) throw new QuizException("Diese Kategorie gibt es nicht.");
-        if (state.Phase == Phase.Picking && state.CategoryIds.Take(state.PickedCount).Contains(categoryId))
+        if (state.CategoryIds.Take(SettledCount).Contains(categoryId))
             throw new QuizException("Gespielte Kategorien lassen sich nicht mehr ändern.");
         if (keys?.Length == 0) throw new QuizException("Mindestens eine Frage muss dabei sein.");
         if (keys?.All(key => category.Questions.Any(q => q.Key == key)) == false) throw new QuizException("Diese Frage gibt es nicht.");

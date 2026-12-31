@@ -210,6 +210,8 @@ export interface QuizView {
   /** The team's own answers to everything that was played; only for teams at the very end. */
   review: { categories: CategoryReview[]; adjustment: number } | null
   master: {
+    /** How many categories are played or running and can no longer be changed. */
+    settledCount: number
     catalog: Category[]
     /** Only filled while categories can be chosen. */
     options: QuestionOptions[]

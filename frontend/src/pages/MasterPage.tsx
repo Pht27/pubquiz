@@ -89,7 +89,7 @@ function nextLabel(view: ReceivedView) {
     case 'reveal':
       return isLastQuestion ? 'Weiter: Zwischenstand' : `Weiter: Auflösung ${view.questionIndex + 2}`
     case 'standings':
-      if (view.categoryIndex + 1 === view.plannedCount && view.plannedCount < view.roundCount) return 'Weiter: Kategorie wählen'
+      if (view.categoryIndex + 1 === view.plannedCount && view.plannedCount < view.roundCount) return 'Weiter: Kategorien auslosen'
       return view.categoryIndex + 1 < view.plannedCount
         ? `Weiter: ${view.categories[view.categoryIndex + 1].title}`
         : 'Weiter: Siegerehrung'
@@ -98,6 +98,14 @@ function nextLabel(view: ReceivedView) {
     case 'final':
       return 'Quiz beendet'
   }
+}
+
+function FinishButton({ call }: { call: Call }) {
+  return (
+    <button className="btn" onClick={() => confirm('Keine weitere Kategorie spielen?') && call('Finish')}>
+      Zur Siegerehrung
+    </button>
+  )
 }
 
 function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
@@ -138,11 +146,7 @@ function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
           {heading(picker ? `${picker.name} wählt` : 'Wähle die nächste Kategorie')}
           <Rounds view={view} call={call} />
           <CategoryPicker view={view} call={call} />
-          {view.plannedCount > 0 && (
-            <button className="btn" onClick={() => confirm('Keine weitere Kategorie spielen?') && call('Finish')}>
-              Zur Siegerehrung
-            </button>
-          )}
+          {view.plannedCount > 0 && <FinishButton call={call} />}
         </>
       )
     }
@@ -185,6 +189,8 @@ function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
         <>
           {heading('Zwischenstand')}
           <Rounds view={view} call={call} />
+          <CategoryPicker view={view} call={call} />
+          {view.categoryIndex + 1 < view.roundCount && <FinishButton call={call} />}
         </>
       )
     case 'final':

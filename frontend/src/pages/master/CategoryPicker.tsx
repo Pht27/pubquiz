@@ -7,10 +7,11 @@ import { QuestionPicker, questionCountLabel } from './QuestionPicker'
 export function CategoryPicker({ view, call }: { view: ReceivedView; call: Call }) {
   const [openId, setOpenId] = useState<string | null>(null)
   const { teamsPick } = view
-  const { catalog, options } = view.master!
+  const { catalog, options, settledCount } = view.master!
+  const isRunning = view.phase !== 'lobby'
   const isPicking = view.phase === 'picking'
   const all = view.categories.map((c) => c.id)
-  const played = isPicking ? all.slice(0, view.plannedCount) : []
+  const played = all.slice(0, settledCount)
   const selected = all.slice(played.length)
   const set = (ids: string[]) => call('SetCategories', [...played, ...ids])
   const swap = (a: number, b: number) => set(selected.with(a, selected[b]).with(b, selected[a]))
@@ -20,13 +21,17 @@ export function CategoryPicker({ view, call }: { view: ReceivedView; call: Call 
   return (
     <>
       <section className="space-y-3">
-        <h2 className={isPicking ? 'text-xl font-bold' : 'font-display text-3xl'}>{teamsPick ? 'Pool' : 'Ablauf'}</h2>
-        {selected.length === 0 && <p className="text-muted text-lg">Keine Kategorie ausgewählt.</p>}
+        <h2 className={isRunning ? 'text-xl font-bold' : 'font-display text-3xl'}>
+          {teamsPick ? 'Pool' : isRunning ? 'So geht es weiter' : 'Ablauf'}
+        </h2>
+        {selected.length === 0 && <p className="text-muted text-lg">{isRunning ? 'Keine weitere Kategorie.' : 'Keine Kategorie ausgewählt.'}</p>}
         {teamsPick && (
           <p className="text-muted">
             {isPicking
               ? 'Das Team sieht nur die ausgelosten Kategorien. Entfernst du eine davon, wird eine andere ausgelost.'
-              : 'Nach der ersten Kategorie werden vor jeder Runde drei ausgelost, und das letzte Team wählt eine davon.'}
+              : isRunning
+                ? 'Mit „Spielen“ legst du die nächste Kategorie selbst fest, ohne dass ausgelost wird.'
+                : 'Nach der ersten Kategorie werden vor jeder Runde drei ausgelost, und das letzte Team wählt eine davon.'}
           </p>
         )}
         <ol className="space-y-2">
@@ -41,7 +46,7 @@ export function CategoryPicker({ view, call }: { view: ReceivedView; call: Call 
                     aria-expanded={isOpen}
                     onClick={() => setOpenId(isOpen ? null : id)}
                   >
-                    {!teamsPick && <span className="text-brass w-5 shrink-0 font-bold">{i + 1}</span>}
+                    {!teamsPick && <span className="text-brass w-5 shrink-0 font-bold">{played.length + i + 1}</span>}
                     <span className="flex-1">
                       <span className="block text-lg leading-tight font-semibold">{title(id)}</span>
                       <span className={questions.questions.some((q) => !q.selected) ? 'text-brass' : 'text-muted'}>{questionCountLabel(questions)}</span>
@@ -52,7 +57,7 @@ export function CategoryPicker({ view, call }: { view: ReceivedView; call: Call 
                   </button>
                   <div className="flex items-center gap-2">
                     {isPicking && view.pickOptions.includes(id) && <span className="text-brass font-semibold">ausgelost</span>}
-                    {isPicking && (
+                    {isRunning && (
                       <button className="btn" onClick={() => call('PickCategory', view.step, id)}>
                         Spielen
                       </button>

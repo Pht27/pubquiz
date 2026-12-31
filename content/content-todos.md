@@ -1,0 +1,44 @@
+- Wortwahnsinn...?
+
+---
+- ✅ Exportnationen
+    - ✅ einmal Quellen prüfen, immer top 3 Exportgüter nehmen
+        - ✅ vielleicht noch eine der nicht Köder durch Deutschland ersetzen
+- ✅ Markenmayhem etwas einfacher machen
+    - ✅ Die Autokategorie etwas leichter machen
+    - ✅ Eine einfachere Sparte noch hinzufügen
+- ✅ Tortenschlacht
+    - ✅ Bundestag zu Helmut Kohls erster Amtszeit (das und Jahreszahl dazuschreiben)
+- ✅ Pistengaudi
+    - ✅ Bei Fragen am Anfang Baujahr des neuen Osthangliftes abfragen (2010)
+        - da keine Toleranz
+    - ✅ Almen im Sommer benennen
+        - Jochalm
+        - Rübezahlalm
+        - Brantlalm
+        (Bilder liegen bereit)
+    - ✅ Bei höhen Schätzung noch einen finden, der näher dran liegt (Hexen 6er vielleicht? oder Tanzbodenbahn?) -> damit die Mittelstation ersetzen
+- ✅ "Geografisches Gedächtnis"
+    - ✅ Fotos von Brücken -> wo stehen sie?
+        - Ponte de Rialto
+        - Golden Gate Bridge
+        - Karlsbrücke Prag
+        (Bilder liegen in Downloads)
+    - ✅ Hauptstädte von Ländern (nicht zu einfach und nicht zu schwierig)
+        - Australien
+        - Slowenien
+        - Kolumbien
+        - Norwegen
+        - Ägypten
+        - Thailand
+- ✅ Dinos noch eine Gruppe hinzufügen
+- ✅ Farbverlust noch hinzufügen
+    - ✅ Wickie
+    - ✅ Obelix
+    - ✅ Deutsche Mark Noten (überlegen wie es gehen könnte) : 10, 20, 50, 100, 200
+- ✅ "Mein Vater erklärt mir..." Sonnensystemaufgabe
+    - ✅ Bilder der acht Planeten
+        - man muss sie benennen und in Reihenfolge bringen
+        - Punkte für die Reihenfolge zählen auf die Namen
+        - Reihenfolge wie bei Zahlenstrahl
+    - ✅ Planeten nach Anzahl ihrer Monde ordnen

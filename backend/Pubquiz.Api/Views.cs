@@ -58,7 +58,7 @@ public record ReviewView(CategoryReviewView[] Categories, double Adjustment);
 public record QuestionOptionView(string Key, string Title, string? Detail, string? Image, bool Selected);
 public record QuestionOptionsView(string CategoryId, QuestionOptionView[] Questions);
 /// <summary><paramref name="Options"/> is only filled while categories can be chosen.</summary>
-public record MasterView(CategoryView[] Catalog, QuestionOptionsView[] Options, GradingView[] Grading);
+public record MasterView(int SettledCount, CategoryView[] Catalog, QuestionOptionsView[] Options, GradingView[] Grading);
 
 /// <summary><paramref name="FirstCategoryId"/> is null if the lot decides; teams and screen only get it once the quiz has started.</summary>
 public record QuizView(

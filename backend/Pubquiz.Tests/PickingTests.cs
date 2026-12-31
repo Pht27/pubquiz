@@ -203,4 +203,71 @@ public class PickingTests : GameTests
         Next();
         Assert.Equal(Phase.Final, quiz.State.Phase);
     }
+
+    [Fact]
+    public void Quizmaster_may_choose_the_next_category_without_a_draw()
+    {
+        void ToStandings() { while (quiz.State.Phase != Phase.Standings) quiz.Next(quiz.Step); }
+        foreach (var id in new[] { "c", "d", "e" }) catalog[id] = catalog["b"] with { Id = id };
+        quiz.Join("Team");
+        quiz.SetCategories(["b", "c", "d", "e"]);
+        quiz.SetTeamsPick(true);
+        quiz.SetFirstCategory("b");
+        quiz.SetRounds(2);
+        ToStandings();
+        quiz.Next(quiz.Step);
+        quiz.PickCategory(quiz.Step, "c");
+        ToStandings();
+        Assert.Throws<QuizException>(() => quiz.PickCategory(quiz.Step, "b"));
+
+        // One more than planned
+        quiz.PickCategory(quiz.Step, "e");
+        Assert.Equal(("Rules:2:0", "e", 3), (quiz.Step, quiz.Category!.Id, quiz.RoundCount));
+
+        // Taking it back does not lead to an empty choice.
+        quiz.Previous(quiz.Step);
+        Assert.Equal(("Standings:1:0", 2), (quiz.Step, quiz.RoundCount));
+
+        // Drawing is still possible.
+        quiz.SetRounds(4);
+        quiz.Next(quiz.Step);
+        Assert.Equal(["d", "e"], quiz.State.PickOptions.Order());
+        Assert.NotNull(quiz.State.PickerId);
+    }
+
+    [Fact]
+    public void Fixed_order_can_be_changed_during_the_standings()
+    {
+        void ToStandings() { while (quiz.State.Phase != Phase.Standings) quiz.Next(quiz.Step); }
+        foreach (var id in new[] { "c", "d", "e" }) catalog[id] = catalog["b"] with { Id = id };
+        var team = quiz.Join("Team");
+        quiz.SetCategories(["b", "c", "d"]);
+        quiz.Next(quiz.Step);
+        Assert.Throws<QuizException>(() => quiz.SetCategories(["b"])); // running
+        ToStandings();
+        Assert.Throws<QuizException>(() => quiz.SetCategories(["c", "b", "d"]));
+        quiz.SetCategories(["b", "d", "c", "e"]);
+        quiz.PickCategory(quiz.Step, "c");
+        Assert.Equal(["b", "c", "d", "e"], quiz.State.CategoryIds);
+        Assert.Equal("Rules:1:0", quiz.Step);
+        quiz.Next(quiz.Step);
+        quiz.Submit(team.Id, "c", 0, ["1983"]);
+
+        // Jumping back does not put played categories up for choice again.
+        quiz.JumpToCategory(0);
+        ToStandings();
+        Assert.Equal(2, quiz.SettledCount);
+        Assert.Throws<QuizException>(() => quiz.SetCategories(["b", "d"]));
+        quiz.PickCategory(quiz.Step, "e");
+        Assert.Equal("Rules:2:0", quiz.Step);
+
+        // Shorter than planned
+        ToStandings();
+        quiz.Finish();
+        Assert.Equal("Final:2:0", quiz.Step);
+        quiz.Previous(quiz.Step);
+        quiz.SetCategories(["b", "c", "e"]);
+        quiz.Next(quiz.Step);
+        Assert.Equal(Phase.Final, quiz.State.Phase);
+    }
 }
