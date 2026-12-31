@@ -77,4 +77,37 @@ public class ViewTests : GameTests
 
         Assert.Equal(["Rom"], View(Role.Team, other.Id).Review!.Categories[0].Questions[0].Answer.Values);
     }
+
+    [Fact]
+    public void Results_of_all_teams_are_shown_at_the_end()
+    {
+        var started = time.Now;
+        var team = StartAtFirstQuestion();
+        var other = quiz.Join("Andere");
+        quiz.Submit(team.Id, "a", 0, ["Madrid"]);
+        quiz.Adjust(other.Id, 2);
+        time.Now += TimeSpan.FromDays(1);
+        while (quiz.State.Phase != Phase.Final)
+        {
+            Assert.Null(View(Role.Screen).Results);
+            quiz.Next(quiz.Step);
+        }
+
+        var results = View(Role.Screen).Results!;
+        Assert.Equal(started, results.PlayedAt);
+        var category = Assert.Single(results.Categories); // nobody answered anything in b
+        foreach (var t in new[] { team, other })
+            Assert.Equal(quiz.Scores.Total(t), category.Points[t.Id] + results.Adjustments[t.Id]);
+    }
+
+    [Fact]
+    public void A_try_without_answers_does_not_set_the_date()
+    {
+        quiz.SetCategories(["a"]);
+        quiz.Next(quiz.Step);
+        quiz.Previous(quiz.Step);
+        time.Now += TimeSpan.FromDays(1);
+        quiz.Next(quiz.Step);
+        Assert.Equal(time.Now, quiz.State.StartedAt);
+    }
 }

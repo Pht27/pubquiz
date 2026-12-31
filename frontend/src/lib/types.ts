@@ -130,6 +130,14 @@ export interface CategoryReview {
   questions: { question: Question; answer: Answer }[]
 }
 
+/** Points by team id, converted and doubled by the joker. */
+export interface Results {
+  playedAt: string
+  categories: { id: string; title: string; points: Record<string, number> }[]
+  /** The quizmaster's manual corrections by team id. */
+  adjustments: Record<string, number>
+}
+
 export interface Team {
   id: string
   name: string
@@ -209,6 +217,8 @@ export interface QuizView {
   answers: Answer[]
   /** The team's own answers to everything that was played; only for teams at the very end. */
   review: { categories: CategoryReview[]; adjustment: number } | null
+  /** Only set at the very end. */
+  results: Results | null
   master: {
     /** How many categories are played or running and can no longer be changed. */
     settledCount: number

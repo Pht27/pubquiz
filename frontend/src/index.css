@@ -26,6 +26,32 @@
   }
 }
 
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  body {
+    background: none;
+  }
+}
+
+/* One A4 page. Sizes inside are in cqw, so the preview looks like the print at any width. */
+@utility sheet {
+  @apply text-bottle relative mx-auto aspect-[210/297] w-full max-w-[210mm] overflow-hidden bg-[#fbf6ea];
+  container-type: inline-size;
+  print-color-adjust: exact;
+  @media print {
+    width: 210mm;
+    height: 297mm;
+    break-inside: avoid;
+    &:not(:last-child) {
+      break-after: page;
+    }
+  }
+}
+
 @utility btn {
   @apply border-rail bg-bar hover:border-brass rounded-lg border-2 px-4 py-2 font-semibold transition-colors;
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { QuestionPages } from '../components/Cloze'
 import { Countdown } from '../components/Countdown'
 import { ErrorBoundary } from '../components/ErrorBoundary'
@@ -137,6 +138,9 @@ function TeamContent(props: TeamProps) {
           <section className="space-y-3 py-6 text-center">
             <h1 className="font-display text-brass text-4xl">{title}</h1>
             <p className="text-xl">{text}</p>
+            <Link className="btn inline-block" to={`/${view.code}/ergebnis?team=${teamId}`}>
+              Urkunde und Zusammenfassung
+            </Link>
           </section>
           <Review {...view.review} jokerCategoryId={own.jokerCategoryId} />
         </>

@@ -34,9 +34,8 @@ public class ViewBuilder(Quiz quiz, IReadOnlySet<string> connectedTeams, DateTim
                 withPoints ? quiz.Played(categoryId).Questions[questionIndex].Kind.ItemsInOrder(values) : null);
         }
 
-        // Skips categories without any answer: they were jumped over, or left when the quizmaster ended the quiz early.
         ReviewView BuildReview(Team team) => new(
-            state.CategoryIds.Where(quiz.HasAnswers).Select(quiz.Played).Select(c => new CategoryReviewView(
+            PlayedCategories.Select(c => new CategoryReviewView(
                 ToView(c), quiz.Scores.RawPoints(c.Id, team.Id), quiz.Scores.MaxRawPoints(c.Id), quiz.Scores.CategoryPoints(c.Id, team),
                 c.Questions.Select((q, i) => new QuestionReviewView(
                     ToView(c, q, quiz.HintsShown(c.Id, i), true, false), BuildAnswer(c.Id, i, team, true))).ToArray())).ToArray(),
@@ -62,6 +61,7 @@ public class ViewBuilder(Quiz quiz, IReadOnlySet<string> connectedTeams, DateTim
             teams,
             answers,
             role == Role.Team && state.Phase == Phase.Final && state.Teams.Find(t => t.Id == teamId) is { } own ? BuildReview(own) : null,
+            state.Phase == Phase.Final ? BuildResults() : null,
             !isMaster ? null : new MasterView(
                 quiz.SettledCount,
                 quiz.Catalog.Keys.Where(quiz.IsSelectable).Select(id => ToView(quiz.Played(id))).ToArray(),
@@ -71,6 +71,15 @@ public class ViewBuilder(Quiz quiz, IReadOnlySet<string> connectedTeams, DateTim
                         state.Teams.Select(t => BuildAnswer(category.Id, i, t, true)).ToArray()))
                     .ToArray()));
     }
+
+    /// <summary>Skips categories without any answer: they were jumped over, or left when the quizmaster ended the quiz early.</summary>
+    private IEnumerable<Category> PlayedCategories => state.CategoryIds.Where(quiz.HasAnswers).Select(quiz.Played);
+
+    private ResultsView BuildResults() => new(
+        state.StartedAt ?? state.CreatedAt,
+        PlayedCategories.Select(c => new CategoryResultView(
+            c.Id, c.Title, state.Teams.ToDictionary(t => t.Id, t => quiz.Scores.CategoryPoints(c.Id, t)))).ToArray(),
+        state.Teams.ToDictionary(t => t.Id, t => t.Adjustment));
 
     private static QuestionOptionsView ToOptions(Quiz quiz, string categoryId)
     {

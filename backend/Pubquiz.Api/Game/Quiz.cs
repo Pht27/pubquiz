@@ -36,6 +36,8 @@ public partial class Quiz(QuizState state, IReadOnlyDictionary<string, Category>
             case Phase.Lobby:
                 if (state.CategoryIds.Count == 0) throw new QuizException("Wähle zuerst mindestens eine Kategorie.");
                 if (state.TeamsPick && state.PickedCount == 0) StartFirstCategory();
+                // Until somebody answers, it was only a try.
+                if (state.StartedAt is null || state.Answers.Count == 0) state.StartedAt = time.GetUtcNow();
                 Go(Phase.Rules, 0);
                 break;
             case Phase.Rules: Go(Phase.Question, state.CategoryIndex); break;

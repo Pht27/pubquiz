@@ -12,6 +12,7 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { HomePage } from './pages/HomePage'
 import { MasterPage } from './pages/MasterPage'
 import { QuizPage } from './pages/QuizPage'
+import { ResultsPage } from './pages/ResultsPage'
 import { ScreenPage } from './pages/ScreenPage'
 import { TeamPage } from './pages/TeamPage'
 
@@ -25,6 +26,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/:code/quizmaster" element={<MasterPage />} />
           <Route path="/:code/team" element={<TeamPage />} />
           <Route path="/:code/leinwand" element={<ScreenPage />} />
+          <Route path="/:code/ergebnis" element={<ResultsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

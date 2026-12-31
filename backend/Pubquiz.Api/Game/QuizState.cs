@@ -28,6 +28,8 @@ public class QuizState
 {
     public required string Code { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
+    /// <summary>Quizzes are often prepared days before; null until the start.</summary>
+    public DateTimeOffset? StartedAt { get; set; }
     /// <summary>Increases with every change, so clients can drop outdated views.</summary>
     public long Version { get; set; }
     public Phase Phase { get; set; }

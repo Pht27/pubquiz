@@ -194,6 +194,13 @@ function MasterContent({ view, call }: { view: ReceivedView; call: Call }) {
         </>
       )
     case 'final':
-      return heading('Siegerehrung')
+      return (
+        <>
+          {heading('Siegerehrung')}
+          <a className="btn inline-block" href={`/${view.code}/ergebnis`} target="_blank" rel="noreferrer">
+            Zusammenfassung und Urkunden
+          </a>
+        </>
+      )
   }
 }

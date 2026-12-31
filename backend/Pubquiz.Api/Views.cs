@@ -54,6 +54,10 @@ public record QuestionReviewView(QuestionView Question, AnswerView Answer);
 public record CategoryReviewView(CategoryView Category, double RawPoints, double MaxRawPoints, double Points, QuestionReviewView[] Questions);
 /// <summary>A team's own answers to everything that was played. <paramref name="Adjustment"/> is the quizmaster's manual correction.</summary>
 public record ReviewView(CategoryReviewView[] Categories, double Adjustment);
+/// <summary><paramref name="Points"/> by team id, converted and doubled by the joker.</summary>
+public record CategoryResultView(string Id, string Title, Dictionary<string, double> Points);
+/// <summary>For the summary and the certificates. <paramref name="Adjustments"/> are the quizmaster's manual corrections by team id.</summary>
+public record ResultsView(DateTimeOffset PlayedAt, CategoryResultView[] Categories, Dictionary<string, double> Adjustments);
 /// <summary><paramref name="Selected"/>: whether the question is played in this quiz.</summary>
 public record QuestionOptionView(string Key, string Title, string? Detail, string? Image, bool Selected);
 public record QuestionOptionsView(string CategoryId, QuestionOptionView[] Questions);
@@ -85,4 +89,5 @@ public record QuizView(
     TeamView[] Teams,
     AnswerView[] Answers,
     ReviewView? Review,
+    ResultsView? Results,
     MasterView? Master);
