@@ -1,0 +1,37 @@
+{
+  "title": "Geografisches Gedächtnis",
+  "subtitle": "Wo war das noch mal?",
+  "rules": [
+    "Brücken: Ihr seht drei Brücken. In welcher Stadt steht sie jeweils?",
+    "Hauptstädte: Ihr bekommt sechs Länder und nennt die Hauptstadt.",
+    "1 Punkt pro richtiger Antwort. Kleine Tippfehler sind erlaubt."
+  ],
+  "seconds": 90,
+  "questions": [
+    {
+      "text": "In welcher Stadt stehen diese Brücken?",
+      "media": [
+        { "type": "image", "file": "bruecke-1.webp" },
+        { "type": "image", "file": "bruecke-2.webp" },
+        { "type": "image", "file": "bruecke-3.webp" }
+      ],
+      "solutionText": "Rialtobrücke, Golden Gate Bridge und Karlsbrücke",
+      "fields": [
+        { "label": "Bild 1", "solution": "Venedig", "accepted": ["Venezia", "Venice"] },
+        { "label": "Bild 2", "solution": "San Francisco", "accepted": ["San Fran", "Frisco"] },
+        { "label": "Bild 3", "solution": "Prag", "accepted": ["Praha", "Prague"] }
+      ]
+    },
+    {
+      "text": "Wie heißen die Hauptstädte dieser Länder?",
+      "fields": [
+        { "label": "Australien", "solution": "Canberra" },
+        { "label": "Slowenien", "solution": "Ljubljana", "accepted": ["Laibach"] },
+        { "label": "Kolumbien", "solution": "Bogotá" },
+        { "label": "Norwegen", "solution": "Oslo" },
+        { "label": "Ägypten", "solution": "Kairo", "accepted": ["Cairo"] },
+        { "label": "Thailand", "solution": "Bangkok" }
+      ]
+    }
+  ]
+}
