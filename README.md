@@ -132,7 +132,7 @@ Mit `"titleDecoys": [{ "title": "Unilever", "image": "unilever.webp" }]` tippen 
 Die Länderteile für `content/gespaltene-staaten` erzeugt `tools/gespaltene-staaten.py`.
 Die Aktienkurse für `content/boersenkurven` holt und zeichnet `tools/boersenkurven.py`.
 
-Quellen: Umrisse aus [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei), Flaggen aus [flag-icons](https://github.com/lipis/flag-icons) (MIT), Wortkurven aus dem Google Books Ngram Viewer, Aktienkurse von Yahoo Finance, Firmenlogos aus Wikipedia und Wikimedia Commons (Marken ihrer Inhaber), Planeten von der NASA (gemeinfrei), Urzeittiere aus Wikimedia Commons (Urheber und Lizenzen in [QUELLEN.md](content/urzeitpokedex/QUELLEN.md)).
+Quellen: Umrisse aus [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei), Flaggen aus [flag-icons](https://github.com/lipis/flag-icons) (MIT), Wortkurven aus dem Google Books Ngram Viewer, Aktienkurse von Yahoo Finance, Exportgüter vom [OEC](https://oec.world/) (Daten: BACI), Firmenlogos aus Wikipedia und Wikimedia Commons (Marken ihrer Inhaber), Planeten von der NASA (gemeinfrei), Urzeittiere aus Wikimedia Commons (Urheber und Lizenzen in [QUELLEN.md](content/urzeitpokedex/QUELLEN.md)).
 
 ## Deployment
 

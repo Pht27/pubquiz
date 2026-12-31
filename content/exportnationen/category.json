@@ -1,20 +1,19 @@
 {
   "title": "Exportnationen",
   "subtitle": "Wer verkauft was?",
-  "unfinished": true,
   "rules": [
-    "Links seht ihr typische Exportgüter eines Landes.",
+    "Ihr seht, mit welchen drei Exportgütern ein Land am meisten Geld verdient, das einträglichste zuerst.",
     "Ordnet das passende Land zu. Zwei Länder bleiben übrig.",
     "1 Punkt pro richtiger Zuordnung."
   ],
   "seconds": 180,
   "questions": [
     {
-      "note": "Filler ohne Quelle, vor dem Quiz prüfen!",
+      "note": "Quelle: OEC (oec.world), Warenexporte 2024 nach Wert, verwandte Waren zusammengefasst (z. B. Kupfererz und Kupfer, Autos und Autoteile). Obst: in Chile vor allem Kirschen, in Neuseeland Kiwis. Fisch aus Chile ist vor allem Lachs. Top 3 der Köder: Peru Kupfer, Gold, andere Erze; Norwegen Öl und Gas, Fisch, Aluminium.",
       "matching": {
         "pairs": [
           {
-            "prompt": "Kupfer, Lachs, Kirschen, Lithium",
+            "prompt": "Kupfer, Kirschen, Fisch",
             "answers": [
               {
                 "text": "Chile",
@@ -25,7 +24,7 @@
             ]
           },
           {
-            "prompt": "Aluminium, Fischfilet, Ferrosilizium",
+            "prompt": "Aluminium, Fisch, Prothesen",
             "answers": [
               {
                 "text": "Island",
@@ -36,7 +35,7 @@
             ]
           },
           {
-            "prompt": "Kakaobohnen, Kautschuk, Gold, Cashewkerne",
+            "prompt": "Kakao, Gold, Erdöl",
             "answers": [
               {
                 "text": "Elfenbeinküste",
@@ -47,7 +46,7 @@
             ]
           },
           {
-            "prompt": "T-Shirts, Hosen, Pullover",
+            "prompt": "Hosen, T-Shirts, Pullover",
             "answers": [
               {
                 "text": "Bangladesch",
@@ -58,7 +57,7 @@
             ]
           },
           {
-            "prompt": "Milchpulver, Butter, Lammfleisch, Holz",
+            "prompt": "Milchprodukte, Fleisch, Kiwis",
             "answers": [
               {
                 "text": "Neuseeland",
@@ -69,12 +68,12 @@
             ]
           },
           {
-            "prompt": "Diamanten, Kupfer, Rindfleisch",
+            "prompt": "Autos, Maschinen, Elektrotechnik",
             "answers": [
               {
-                "text": "Botswana",
+                "text": "Deutschland",
                 "images": [
-                  "bw.svg"
+                  "de.svg"
                 ]
               }
             ]
