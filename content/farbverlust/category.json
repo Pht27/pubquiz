@@ -97,6 +97,54 @@
       ]
     },
     {
+      "text": "Wickie",
+      "coloring": "wickie.svg",
+      "fields": [
+        {
+          "label": "Haare",
+          "solution": "#f8bb30"
+        },
+        {
+          "label": "Helm",
+          "solution": "#017088"
+        },
+        {
+          "label": "Oberteil",
+          "solution": "#026f85"
+        },
+        {
+          "label": "Ärmel, Beine und Rocksaum",
+          "solution": "#dea7c7"
+        }
+      ]
+    },
+    {
+      "text": "Obelix",
+      "coloring": "obelix.svg",
+      "fields": [
+        {
+          "label": "Haare",
+          "solution": "#e8461f"
+        },
+        {
+          "label": "Hose: dunkle Streifen",
+          "solution": "#8dbee7"
+        },
+        {
+          "label": "Hose: helle Streifen",
+          "solution": "#ffffff"
+        },
+        {
+          "label": "Gürtel",
+          "solution": "#64b541"
+        },
+        {
+          "label": "Schnalle und Nieten",
+          "solution": "#feea19"
+        }
+      ]
+    },
+    {
       "text": "Microsoft",
       "coloring": "microsoft.svg",
       "fields": [
